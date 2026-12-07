@@ -1,5 +1,5 @@
-import { noteName, pitchLabel, standardGuitar, ascendingTuning } from "./core.js";
-import { isNatural, positionKey } from "./pilot.js";
+import { noteName, pitchLabel, standardGuitar, ascendingTuning } from './core.js';
+import { isNatural, positionKey } from './pilot.js';
 
 const NATURALS = [0, 2, 4, 5, 7, 9, 11];
 const at = (profile, string, fret) => ({
@@ -7,19 +7,17 @@ const at = (profile, string, fret) => ({
   fret,
   midi: profile.tuning[string] + fret,
 });
-const choice = (answer, choices) => ({ kind: "choice", answer, choices });
+const choice = (answer, choices) => ({ kind: 'choice', answer, choices });
 const option = (value, label) => ({ value, label });
 
 /** Visual, short courses. No course interaction is a timed practice answer. */
-export function betaCourses(profile, catalog, notation = "international") {
-  const reentrant = profile.tuning.some(
-    (m, i) => i > 0 && m < profile.tuning[i - 1],
-  );
+export function betaCourses(profile, catalog, notation = 'international') {
+  const reentrant = profile.tuning.some((m, i) => i > 0 && m < profile.tuning[i - 1]);
   const n = profile.tuning.length,
     p = at(profile, 0, 0),
     pressed = at(profile, 0, 2),
     courses = new Map();
-  const add = (id, title, goal, pages, scopeId = "z1") =>
+  const add = (id, title, goal, pages, scopeId = 'z1') =>
     courses.set(id, {
       id,
       title,
@@ -33,27 +31,26 @@ export function betaCourses(profile, catalog, notation = "international") {
       strings: catalog.byScope.get(scopeId)?.plan.strings,
     });
   const features = [
-    ["neck", "manche", "Voici le manche."],
-    ["string", "corde", "Une corde : une ligne sur le dessin."],
-    ["fret", "frette", "Une frette : la barre métallique."],
-    ["cell", "case", "Une case : l’espace entre deux frettes."],
-    ["nut", "sillet", "Le sillet : la barre verticale épaisse au départ."],
+    ['neck', 'manche', 'Voici le manche.'],
+    ['string', 'corde', 'Une corde : une ligne sur le dessin.'],
+    ['fret', 'frette', 'Une frette : la barre métallique.'],
+    ['cell', 'case', 'Une case : l’espace entre deux frettes.'],
+    ['nut', 'sillet', 'Le sillet : la barre verticale épaisse au départ.'],
   ];
   const elementPages = features.flatMap(([feature, label, text], i) => [
     {
-      id: "element-" + feature,
-      title:
-        (["corde", "frette", "case"].includes(label) ? "La " : "Le ") + label,
+      id: 'element-' + feature,
+      title: (['corde', 'frette', 'case'].includes(label) ? 'La ' : 'Le ') + label,
       text,
-      visual: "feature",
+      visual: 'feature',
       feature,
       photo: i === 0,
     },
     {
-      id: "check-" + feature,
-      title: "Quel élément est en couleur ?",
-      text: "Touchez son nom.",
-      visual: "feature",
+      id: 'check-' + feature,
+      title: 'Quel élément est en couleur ?',
+      text: 'Touchez son nom.',
+      visual: 'feature',
       feature,
       quiz: choice(
         feature,
@@ -63,39 +60,33 @@ export function betaCourses(profile, catalog, notation = "international") {
   ]);
   elementPages.push(
     {
-      id: "open",
-      title: "À vide : sans appuyer",
-      text: "La corde est libre. Le zéro signifie « à vide ».",
-      visual: "open-comparison",
+      id: 'open',
+      title: 'À vide : sans appuyer',
+      text: 'La corde est libre. Le zéro signifie « à vide ».',
+      visual: 'open-comparison',
       points: [p, pressed],
     },
     {
-      id: "open-check",
-      title: "Quelle corde est jouée à vide ?",
-      text: "Choisissez le bon dessin.",
-      visual: "open-choice",
+      id: 'open-check',
+      title: 'Quelle corde est jouée à vide ?',
+      text: 'Choisissez le bon dessin.',
+      visual: 'open-choice',
       points: [pressed, p],
-      quiz: choice("right", [
-        option("left", "À gauche"),
-        option("right", "À droite"),
-      ]),
+      quiz: choice('right', [option('left', 'À gauche'), option('right', 'À droite')]),
     },
     {
-      id: "pressed-check",
-      title: "Où le doigt appuie-t-il ?",
-      text: "Trouvez la note appuyée.",
-      visual: "open-choice",
+      id: 'pressed-check',
+      title: 'Où le doigt appuie-t-il ?',
+      text: 'Trouvez la note appuyée.',
+      visual: 'open-choice',
       points: [p, pressed],
-      quiz: choice("right", [
-        option("left", "À gauche"),
-        option("right", "À droite"),
-      ]),
+      quiz: choice('right', [option('left', 'À gauche'), option('right', 'À droite')]),
     },
   );
   add(
-    "gd-01",
-    "Votre instrument",
-    "Reconnaître le manche, les cordes, les cases, les frettes et le sillet.",
+    'gd-01',
+    'Votre instrument',
+    'Reconnaître le manche, les cordes, les cases, les frettes et le sillet.',
     elementPages,
   );
   const coordinates = [
@@ -104,15 +95,15 @@ export function betaCourses(profile, catalog, notation = "international") {
     at(profile, Math.min(1, n - 1), 3),
   ];
   add(
-    "gd-02",
-    "Le diagramme du manche",
-    "Lire une corde et une case ; distinguer les repères fixes des notes.",
+    'gd-02',
+    'Le diagramme du manche',
+    'Lire une corde et une case ; distinguer les repères fixes des notes.',
     [
       {
-        id: "link",
-        title: "Votre manche, en dessin",
-        text: "Même corde en couleur. Le dessin commence au sillet, à gauche.",
-        visual: "instrument-link",
+        id: 'link',
+        title: 'Votre manche, en dessin',
+        text: 'Même corde en couleur. Le dessin commence au sillet, à gauche.',
+        visual: 'instrument-link',
         photo: true,
         points: [at(profile, n - 1, 0)],
         showNames: false,
@@ -120,144 +111,131 @@ export function betaCourses(profile, catalog, notation = "international") {
       ...(reentrant
         ? [
             {
-              id: "reentrant",
-              title: "Les numéros suivent les cordes",
-              text: "Cet accordage ne va pas toujours du grave vers l’aigu. Gardez les numéros : la corde 1 reste en haut.",
-              visual: "neck",
+              id: 'reentrant',
+              title: 'Les numéros suivent les cordes',
+              text: 'Cet accordage ne va pas toujours du grave vers l’aigu. Gardez les numéros : la corde 1 reste en haut.',
+              visual: 'neck',
               points: [],
               showNames: false,
             },
           ]
         : []),
       {
-        id: "address",
-        title: "Une corde + une case = une place",
+        id: 'address',
+        title: 'Une corde + une case = une place',
         text: `Exemple : corde ${n}, case 2.`,
-        visual: "neck",
+        visual: 'neck',
         points: [pressed],
         showNames: false,
       },
       ...coordinates.map((target, i) => ({
-        id: "coordinate-" + i,
-        title: `Corde ${n - target.string} · ${target.fret ? "case " + target.fret : "à vide"}`,
-        text: "Touchez cette place sur le dessin.",
-        visual: "neck",
+        id: 'coordinate-' + i,
+        title: `Corde ${n - target.string} · ${target.fret ? 'case ' + target.fret : 'à vide'}`,
+        text: 'Touchez cette place sur le dessin.',
+        visual: 'neck',
         points: [],
-        quiz: { kind: "position", target },
+        quiz: { kind: 'position', target },
       })),
       {
-        id: "markers",
-        title: "Un repère n’est pas une note",
-        text: "Le repère fixe aide à compter. La pastille est posée sur une corde.",
-        visual: "markers",
+        id: 'markers',
+        title: 'Un repère n’est pas une note',
+        text: 'Le repère fixe aide à compter. La pastille est posée sur une corde.',
+        visual: 'markers',
         points: [pressed],
       },
       {
-        id: "markers-check",
-        title: "Quel point indique la note ?",
-        text: "Le petit repère reste fixe entre les cordes.",
-        visual: "markers",
+        id: 'markers-check',
+        title: 'Quel point indique la note ?',
+        text: 'Le petit repère reste fixe entre les cordes.',
+        visual: 'markers',
         points: [pressed],
-        quiz: choice("note", [
-          option("inlay", "Le repère fixe"),
-          option("note", "La pastille sur la corde"),
+        quiz: choice('note', [
+          option('inlay', 'Le repère fixe'),
+          option('note', 'La pastille sur la corde'),
         ]),
       },
       {
-        id: "higher",
-        title: "Vers les grandes cases : plus aigu",
-        text: "Suivez la même corde vers la droite.",
-        visual: "direction",
+        id: 'higher',
+        title: 'Vers les grandes cases : plus aigu',
+        text: 'Suivez la même corde vers la droite.',
+        visual: 'direction',
         points: [at(profile, 0, 1), at(profile, 0, 4)],
       },
       {
-        id: "higher-check",
-        title: "Sur cette corde, vers où est-ce plus aigu ?",
-        text: "Regardez les numéros des cases.",
-        visual: "neck",
+        id: 'higher-check',
+        title: 'Sur cette corde, vers où est-ce plus aigu ?',
+        text: 'Regardez les numéros des cases.',
+        visual: 'neck',
         points: [at(profile, 1, 2)],
         showNames: false,
-        quiz: choice("right", [
-          option("left", "← Vers le sillet"),
-          option("right", "Vers les grandes cases →"),
+        quiz: choice('right', [
+          option('left', '← Vers le sillet'),
+          option('right', 'Vers les grandes cases →'),
         ]),
       },
     ],
   );
-  const altered = profile.tuning.find((m) => !isNatural(m));
-  add(
-    "gd-03",
-    "Les noms des notes",
-    "Reconnaître votre notation et votre accordage.",
-    [
-      {
-        id: "names",
-        title: "Sept notes, deux écritures",
-        text: "Do et C : deux noms pour la même note.",
-        visual: "notation",
-      },
-      ...NATURALS.map((pc, i) => ({
-        id: "name-" + pc,
-        title: "Quel nom manque ?",
-        text: "Complétez la ronde des sept notes.",
-        visual: "note-cycle",
-        missing: pc,
-        quiz: choice(
-          String(pc),
-          NATURALS.map((value) =>
-            option(String(value), noteName(value, notation)),
-          ),
-        ),
-      })),
-      {
-        id: "tuning",
-        title: "Voici votre accordage",
-        text: "Du bas vers le haut : vos cordes réelles. Écoutez si vous le souhaitez.",
-        visual: "tuning",
-        listen: profile.tuning,
-      },
-      ...(altered === undefined
-        ? []
-        : [
-            {
-              id: "accidental",
-              title: "Ce signe fait partie de votre accordage",
-              text: `${noteName(altered, notation)} se lit « ${noteName(
-                altered,
-                {
-                  system: "latin",
-                  accidentals:
-                    typeof notation === "object"
-                      ? notation.accidentals
-                      : "sharp",
-                },
-              )
-                .replace("♯", " dièse")
-                .replace("♭", " bémol")} ».`,
-              visual: "tuning",
-              highlight: altered % 12,
-            },
-            {
-              id: "accidental-check",
-              title: "Quel est le nom complet de cette corde ?",
-              text: "Le signe fait partie du nom.",
-              visual: "single-note",
-              points: [{ midi: altered }],
-              quiz: choice("full", [
-                option("plain", noteName(altered - 1, notation)),
-                option("full", noteName(altered, notation)),
-              ]),
-            },
-          ]),
-    ],
-  );
-  const all = catalog.byScope.get("z1").plan.natural;
-  const anchor = all.find((p) => p.fret === 0) || all[0];
-  const otherPitch = [1, 2].map((d) => anchor.midi + d).find(isNatural);
+  const altered = profile.tuning.find(m => !isNatural(m));
+  add('gd-03', 'Les noms des notes', 'Reconnaître votre notation et votre accordage.', [
+    {
+      id: 'names',
+      title: 'Sept notes, deux écritures',
+      text: 'Do et C : deux noms pour la même note.',
+      visual: 'notation',
+    },
+    ...NATURALS.map((pc, i) => ({
+      id: 'name-' + pc,
+      title: 'Quel nom manque ?',
+      text: 'Complétez la ronde des sept notes.',
+      visual: 'note-cycle',
+      missing: pc,
+      quiz: choice(
+        String(pc),
+        NATURALS.map(value => option(String(value), noteName(value, notation))),
+      ),
+    })),
+    {
+      id: 'tuning',
+      title: 'Voici votre accordage',
+      text: 'Du bas vers le haut : vos cordes réelles. Écoutez si vous le souhaitez.',
+      visual: 'tuning',
+      listen: profile.tuning,
+    },
+    ...(altered === undefined
+      ? []
+      : [
+          {
+            id: 'accidental',
+            title: 'Ce signe fait partie de votre accordage',
+            text: `${noteName(altered, notation)} se lit « ${noteName(altered, {
+              system: 'latin',
+              accidentals: typeof notation === 'object' ? notation.accidentals : 'sharp',
+            })
+              .replace('♯', ' dièse')
+              .replace('♭', ' bémol')} ».`,
+            visual: 'tuning',
+            highlight: altered % 12,
+          },
+          {
+            id: 'accidental-check',
+            title: 'Quel est le nom complet de cette corde ?',
+            text: 'Le signe fait partie du nom.',
+            visual: 'single-note',
+            points: [{ midi: altered }],
+            quiz: choice('full', [
+              option('plain', noteName(altered - 1, notation)),
+              option('full', noteName(altered, notation)),
+            ]),
+          },
+        ]),
+  ]);
+  const all = catalog.byScope.get('z1').plan.natural;
+  const anchor = all.find(p => p.fret === 0) || all[0];
+  const otherPitch = [1, 2].map(d => anchor.midi + d).find(isNatural);
   const octave = [anchor, at(profile, anchor.string, anchor.fret + 12)];
   let pair;
   for (const a of all) {
-    const b = all.find((b) => b.string !== a.string && b.midi === a.midi);
+    const b = all.find(b => b.string !== a.string && b.midi === a.midi);
     if (b) {
       pair = [a, b];
       break;
@@ -265,193 +243,196 @@ export function betaCourses(profile, catalog, notation = "international") {
   }
   const nameTarget = anchor,
     findTarget =
-      all.find((p) => p.string !== anchor.string) ||
-      all.find((p) => p.fret !== anchor.fret) ||
-      anchor;
-  add(
-    "gd-04",
-    "Nom, hauteur et octave",
-    "Distinguer le nom, le chiffre d’octave et la position.",
-    [
-      {
-        id: "octave",
-        title: "Un nom, plusieurs hauteurs",
-        text: `${pitchLabel(anchor.midi, notation)} et ${pitchLabel(anchor.midi + 12, notation)} : même nom, une octave plus haut.`,
-        visual: "pitch-cards",
-        points: octave,
-        listen: octave.map((p) => p.midi),
-      },
-      {
-        id: "same-name",
-        title: "Quelles notes ont le même nom ?",
-        text: "Regardez les lettres, puis les chiffres.",
-        visual: "pitch-cards",
-        points: [...octave, { midi: otherPitch }],
-        quiz: choice("pair", [
-          option(
-            "pair",
-            `${pitchLabel(anchor.midi, notation)} et ${pitchLabel(anchor.midi + 12, notation)}`,
-          ),
-          option(
-            "other",
-            `${pitchLabel(anchor.midi, notation)} et ${pitchLabel(otherPitch, notation)}`,
-          ),
-        ]),
-      },
-      {
-        id: "higher-pitch",
-        title: "Quelle note est la plus aiguë ?",
-        text: "Le chiffre repère l’octave.",
-        visual: "pitch-cards",
-        points: octave,
-        quiz: choice("higher", [
-          option("lower", pitchLabel(anchor.midi, notation)),
-          option("higher", pitchLabel(anchor.midi + 12, notation)),
-        ]),
-      },
-      {
-        id: "actions-example",
-        title: "Un point à nommer, une note à retrouver",
-        text: `Voici ${pitchLabel(nameTarget.midi, notation)} et ${pitchLabel(findTarget.midi, notation)}. Le nom dit quoi chercher ; le numéro dit sur quelle corde.`,
-        visual: "neck",
-        points: [nameTarget, findTarget],
-        showNames: true,
-      },
-      {
-        id: "name-point",
-        title: "Quel est le nom de ce point ?",
-        text: "Choisissez son nom avec le chiffre.",
-        visual: "neck",
-        points: [nameTarget],
-        showNames: false,
-        quiz: choice(String(nameTarget.midi), [
-          option(
-            String(nameTarget.midi),
-            pitchLabel(nameTarget.midi, notation),
-          ),
-          option(
-            String(nameTarget.midi + 12),
-            pitchLabel(nameTarget.midi + 12, notation),
-          ),
-        ]),
-      },
-      {
-        id: "find-point",
-        title: `Retrouvez ${pitchLabel(findTarget.midi, notation)} · corde ${n - findTarget.string}`,
-        text: "Touchez sa place sur le dessin.",
-        visual: "neck",
-        points: [],
-        quiz: { kind: "position", target: findTarget },
-      },
-      ...(pair
-        ? [
-            {
-              id: "same-height",
-              title: "Une hauteur, deux places",
-              text: `Ces deux positions donnent ${pitchLabel(pair[0].midi, notation)}. La consigne précise la corde.`,
-              visual: "neck",
-              points: pair,
-              showNames: true,
-            },
-            {
-              id: "same-height-check",
-              title: `Retrouvez ${pitchLabel(pair[1].midi, notation)} · corde ${n - pair[1].string}`,
-              text: "Cette fois, choisissez bien la corde demandée.",
-              visual: "neck",
-              points: [],
-              quiz: { kind: "position", target: pair[1] },
-            },
-          ]
-        : []),
-    ],
-  );
+      all.find(p => p.string !== anchor.string) || all.find(p => p.fret !== anchor.fret) || anchor;
+  add('gd-04', 'Nom, hauteur et octave', 'Distinguer le nom, le chiffre d’octave et la position.', [
+    {
+      id: 'octave',
+      title: 'Un nom, plusieurs hauteurs',
+      text: `${pitchLabel(anchor.midi, notation)} et ${pitchLabel(anchor.midi + 12, notation)} : même nom, une octave plus haut.`,
+      visual: 'pitch-cards',
+      points: octave,
+      listen: octave.map(p => p.midi),
+    },
+    {
+      id: 'same-name',
+      title: 'Quelles notes ont le même nom ?',
+      text: 'Regardez les lettres, puis les chiffres.',
+      visual: 'pitch-cards',
+      points: [...octave, { midi: otherPitch }],
+      quiz: choice('pair', [
+        option(
+          'pair',
+          `${pitchLabel(anchor.midi, notation)} et ${pitchLabel(anchor.midi + 12, notation)}`,
+        ),
+        option(
+          'other',
+          `${pitchLabel(anchor.midi, notation)} et ${pitchLabel(otherPitch, notation)}`,
+        ),
+      ]),
+    },
+    {
+      id: 'higher-pitch',
+      title: 'Quelle note est la plus aiguë ?',
+      text: 'Le chiffre repère l’octave.',
+      visual: 'pitch-cards',
+      points: octave,
+      quiz: choice('higher', [
+        option('lower', pitchLabel(anchor.midi, notation)),
+        option('higher', pitchLabel(anchor.midi + 12, notation)),
+      ]),
+    },
+    {
+      id: 'actions-example',
+      title: 'Un point à nommer, une note à retrouver',
+      text: `Voici ${pitchLabel(nameTarget.midi, notation)} et ${pitchLabel(findTarget.midi, notation)}. Le nom dit quoi chercher ; le numéro dit sur quelle corde.`,
+      visual: 'neck',
+      points: [nameTarget, findTarget],
+      showNames: true,
+    },
+    {
+      id: 'name-point',
+      title: 'Quel est le nom de ce point ?',
+      text: 'Choisissez son nom avec le chiffre.',
+      visual: 'neck',
+      points: [nameTarget],
+      showNames: false,
+      quiz: choice(String(nameTarget.midi), [
+        option(String(nameTarget.midi), pitchLabel(nameTarget.midi, notation)),
+        option(String(nameTarget.midi + 12), pitchLabel(nameTarget.midi + 12, notation)),
+      ]),
+    },
+    {
+      id: 'find-point',
+      title: `Retrouvez ${pitchLabel(findTarget.midi, notation)} · corde ${n - findTarget.string}`,
+      text: 'Touchez sa place sur le dessin.',
+      visual: 'neck',
+      points: [],
+      quiz: { kind: 'position', target: findTarget },
+    },
+    ...(pair
+      ? [
+          {
+            id: 'same-height',
+            title: 'Une hauteur, deux places',
+            text: `Ces deux positions donnent ${pitchLabel(pair[0].midi, notation)}. La consigne précise la corde.`,
+            visual: 'neck',
+            points: pair,
+            showNames: true,
+          },
+          {
+            id: 'same-height-check',
+            title: `Retrouvez ${pitchLabel(pair[1].midi, notation)} · corde ${n - pair[1].string}`,
+            text: 'Cette fois, choisissez bien la corde demandée.',
+            visual: 'neck',
+            points: [],
+            quiz: { kind: 'position', target: pair[1] },
+          },
+        ]
+      : []),
+  ]);
   for (const scope of catalog.scopes) {
-    if (scope.id !== "z1") {
+    if (scope.id !== 'z1') {
       const target = at(profile, scope.strings?.[0] ?? 0, scope.zone.start),
-        isString = scope.kind === "string",
-        isZone = scope.kind === "zone",
+        isString = scope.kind === 'string',
+        isZone = scope.kind === 'zone',
         lastString = scope.plan.strings.at(-1);
       const pages = isString
         ? [
             {
-              id: "string",
+              id: 'string',
               title: `Voici la corde ${n - target.string}`,
-              text: `À vide : ${pitchLabel(target.midi, notation)}. Nous gardons son numéro sur l’instrument.${reentrant ? " Cet accordage ne suit pas toujours l’ordre des hauteurs." : ""}`,
-              visual: "neck",
+              text: `À vide : ${pitchLabel(target.midi, notation)}. Nous gardons son numéro sur l’instrument.${reentrant ? ' Cet accordage ne suit pas toujours l’ordre des hauteurs.' : ''}`,
+              visual: 'neck',
               points: [target],
               showNames: true,
               zone: { start: 0, end: 4 },
               strings: profile.tuning.map((_, s) => s),
             },
             {
-              id: "line",
+              id: 'line',
               title: `Une seule corde, jusqu’à la case ${scope.zone.end}`,
-              text: scope.zone.end > 12 ? "Glissez le manche pour voir la suite. Toutes les cordes restent visibles ; seule la corde en couleur est demandée." : "Suivez la corde en couleur. Toutes les cordes restent visibles.",
-              visual: "neck",
+              text:
+                scope.zone.end > 12
+                  ? 'Glissez le manche pour voir la suite. Toutes les cordes restent visibles ; seule la corde en couleur est demandée.'
+                  : 'Suivez la corde en couleur. Toutes les cordes restent visibles.',
+              visual: 'neck',
               points: [target, at(profile, target.string, scope.zone.end)],
               showNames: true,
             },
-            ...[0, Math.floor(scope.zone.end/2), scope.zone.end].map((fret) => ({
-              id: "address-" + fret,
-              title: `Corde ${n - target.string} · ${fret ? "case " + fret : "à vide"}`,
-              text: "Touchez sa place. Les boutons restent disponibles.",
-              visual: "neck",
+            ...[0, Math.floor(scope.zone.end / 2), scope.zone.end].map(fret => ({
+              id: 'address-' + fret,
+              title: `Corde ${n - target.string} · ${fret ? 'case ' + fret : 'à vide'}`,
+              text: 'Touchez sa place. Les boutons restent disponibles.',
+              visual: 'neck',
               points: [],
               quiz: {
-                kind: "position",
+                kind: 'position',
                 target: at(profile, target.string, fret),
               },
             })),
           ]
         : [
             {
-              id: "boundary",
-              title: isZone ? `Votre nouvelle zone : ${scope.zone.start} à ${scope.zone.end}` : scope.title,
-              text: isZone ? (scope.zone.start ? `La case ${scope.zone.start} reste la même place dans les deux dessins.` : "Retrouvez les cordes à vide, puis suivez leurs cases.") : scope.kind === "duo" ? "Deux cordes voisines. Regardez le numéro demandé avant de toucher une case." : "Toutes les cordes jouent. Le numéro vous indique laquelle chercher.",
-              visual: scope.zone.start ? "boundary" : "neck",
+              id: 'boundary',
+              title: isZone
+                ? `Votre nouvelle zone : ${scope.zone.start} à ${scope.zone.end}`
+                : scope.title,
+              text: isZone
+                ? scope.zone.start
+                  ? `La case ${scope.zone.start} reste la même place dans les deux dessins.`
+                  : 'Retrouvez les cordes à vide, puis suivez leurs cases.'
+                : scope.kind === 'duo'
+                  ? 'Deux cordes voisines. Regardez le numéro demandé avant de toucher une case.'
+                  : 'Toutes les cordes jouent. Le numéro vous indique laquelle chercher.',
+              visual: scope.zone.start ? 'boundary' : 'neck',
               points: [target],
             },
             {
-              id: "start",
-              title: "Où commence cette zone ?",
-              text: scope.zone.start ? "La première case affichée n’est pas une corde à vide." : "Le départ des cordes se trouve avant le sillet.",
-              visual: "neck",
+              id: 'start',
+              title: 'Où commence cette zone ?',
+              text: scope.zone.start
+                ? 'La première case affichée n’est pas une corde à vide.'
+                : 'Le départ des cordes se trouve avant le sillet.',
+              visual: 'neck',
               points: [],
               quiz: choice(String(scope.zone.start), [
-                option(scope.zone.start ? "0" : "1", scope.zone.start ? "À vide" : "Case 1"),
-                option(String(scope.zone.start), scope.zone.start ? "Case " + scope.zone.start : "À vide"),
+                option(scope.zone.start ? '0' : '1', scope.zone.start ? 'À vide' : 'Case 1'),
+                option(
+                  String(scope.zone.start),
+                  scope.zone.start ? 'Case ' + scope.zone.start : 'À vide',
+                ),
               ]),
             },
-            ...[target, at(profile, lastString, scope.zone.end)].map(
-              (target, i) => ({
-                id: "address-" + i,
-                title: `Corde ${n - target.string} · ${target.fret ? "case " + target.fret : "à vide"}`,
-                text: "Retrouvez ce croisement.",
-                visual: "neck",
-                points: [],
-                quiz: { kind: "position", target },
-              }),
-            ),
+            ...[target, at(profile, lastString, scope.zone.end)].map((target, i) => ({
+              id: 'address-' + i,
+              title: `Corde ${n - target.string} · ${target.fret ? 'case ' + target.fret : 'à vide'}`,
+              text: 'Retrouvez ce croisement.',
+              visual: 'neck',
+              points: [],
+              quiz: { kind: 'position', target },
+            })),
           ];
       add(
-        scope.id + "-entry",
-        isString ? scope.title + " : vos repères" : isZone ? "Votre nouvelle zone" : scope.title + " : vos repères",
-        "Lire les coordonnées du nouveau périmètre.",
+        scope.id + '-entry',
+        isString
+          ? scope.title + ' : vos repères'
+          : isZone
+            ? 'Votre nouvelle zone'
+            : scope.title + ' : vos repères',
+        'Lire les coordonnées du nouveau périmètre.',
         pages,
         scope.id,
       );
     }
     for (const alteredOnly of [false, true]) {
-      if (alteredOnly && !(scope.zone.end === 12 && scope.plan.altered.length))
-        continue;
+      if (alteredOnly && !(scope.zone.end === 12 && scope.plan.altered.length)) continue;
       const pairs = [];
       if (!alteredOnly)
         for (const pc of scope.plan.order.filter(isNatural)) {
           const family = scope.plan.natural
-            .filter((p) => p.midi % 12 === pc)
+            .filter(p => p.midi % 12 === pc)
             .sort((a, b) => a.midi - b.midi || a.string - b.string);
-          for (let i = 1; i < family.length; i++)
-            pairs.push([family[i - 1], family[i]]);
+          for (let i = 1; i < family.length; i++) pairs.push([family[i - 1], family[i]]);
         }
       if (scope.zone.end === 12)
         for (const string of scope.plan.strings) {
@@ -459,58 +440,47 @@ export function betaCourses(profile, catalog, notation = "international") {
           pairs.push([at(profile, string, 0), at(profile, string, 12)]);
         }
       const unique = [
-        ...new Map(
-          pairs.map((pair) => [pair.map(positionKey).join("~"), pair]),
-        ).values(),
+        ...new Map(pairs.map(pair => [pair.map(positionKey).join('~'), pair])).values(),
       ];
-      const id = scope.id + (alteredOnly ? "-altered-octaves" : "-co");
-      const explained = new Set(), compared = new Set();
+      const id = scope.id + (alteredOnly ? '-altered-octaves' : '-co');
+      const explained = new Set(),
+        compared = new Set();
       const pages = unique.flatMap((pair, i) => {
         const steps = Math.abs(pair[1].midi - pair[0].midi) / 12;
         const relation = `${pair[0].midi % 12}:${steps}`;
         if (compared.has(relation)) return [];
         compared.add(relation);
-        const key = "oct-" + steps,
-          answer =
-            steps === 0
-              ? "Même hauteur"
-              : steps === 1
-                ? "Une octave"
-                : steps + " octaves";
+        const key = 'oct-' + steps,
+          answer = steps === 0 ? 'Même hauteur' : steps === 1 ? 'Une octave' : steps + ' octaves';
         const choices = [
-          option("oct-0", "Même hauteur"),
-          option("oct-1", "Une octave"),
-          option(
-            steps > 1 ? key : "oct-2",
-            steps > 1 ? answer : "Deux octaves",
-          ),
+          option('oct-0', 'Même hauteur'),
+          option('oct-1', 'Une octave'),
+          option(steps > 1 ? key : 'oct-2', steps > 1 ? answer : 'Deux octaves'),
         ];
-        const visual = pair.some((p) => p.fret < scope.zone.start)
-          ? "octave-ends"
-          : "neck";
+        const visual = pair.some(p => p.fret < scope.zone.start) ? 'octave-ends' : 'neck';
         const teach = !explained.has(steps);
         explained.add(steps);
         return [
           ...(teach
             ? [
                 {
-                  id: "relation-" + i,
+                  id: 'relation-' + i,
                   title: `Les ${noteName(pair[0].midi, notation)} se retrouvent ici`,
                   text:
                     steps === 0
-                      ? "Même nom et même chiffre : exactement la même hauteur."
-                      : `Même nom, ${steps === 1 ? "une octave" : steps + " octaves"} d’écart. Regardez les chiffres.`,
+                      ? 'Même nom et même chiffre : exactement la même hauteur.'
+                      : `Même nom, ${steps === 1 ? 'une octave' : steps + ' octaves'} d’écart. Regardez les chiffres.`,
                   visual,
                   points: pair,
                   showNames: true,
-                  listen: pair.map((p) => p.midi),
+                  listen: pair.map(p => p.midi),
                 },
               ]
             : []),
           {
-            id: "check-" + i,
+            id: 'check-' + i,
             title: `Comparez ces deux ${noteName(pair[0].midi, notation)}`,
-            text: "Même hauteur ou autre octave ?",
+            text: 'Même hauteur ou autre octave ?',
             visual,
             points: pair,
             showNames: true,
@@ -520,114 +490,123 @@ export function betaCourses(profile, catalog, notation = "international") {
       });
       if (!pages.length)
         pages.push({
-          id: "one-place",
-          title: "Une place par nom dans ce cadre",
-          text: "Ici, aucune paire naturelle à comparer. Vos repères restent disponibles dans les mélanges.",
-          visual: "neck",
+          id: 'one-place',
+          title: 'Une place par nom dans ce cadre',
+          text: 'Ici, aucune paire naturelle à comparer. Vos repères restent disponibles dans les mélanges.',
+          visual: 'neck',
           points: scope.plan.natural.slice(0, 1),
           showNames: true,
         });
       add(
         id,
-        alteredOnly
-          ? "Vos cordes à la douzième case"
-          : "Un même nom, plusieurs places",
-        "Relier les noms, les hauteurs et les octaves réellement présents.",
+        alteredOnly ? 'Vos cordes à la douzième case' : 'Un même nom, plusieurs places',
+        'Relier les noms, les hauteurs et les octaves réellement présents.',
         pages,
         scope.id,
       );
       courses.get(id).pairs = unique;
     }
   }
-  const heightPages=[{
-    id:'height-frets', title:'Grave et aigu sur une corde',
-    text:'Sur une même corde, vers le sillet et les petits numéros de case, la note devient plus grave. Vers les cases élevées, elle devient plus aiguë. Écoutez les cases 0, 2 puis 4.',
-    visual:'neck',points:[0,2,4].map(f=>at(profile,0,f)),showNames:true,listen:[0,2,4].map(f=>profile.tuning[0]+f)
-  }];
-  if(ascendingTuning(profile))heightPages.push({id:'height-strings',title:'Grave et aigu entre les cordes',text:'Dans cet accordage, à case égale, les cordes aux petits numéros sonnent plus aigu. Vers les grands numéros, le son devient plus grave. Comparez ces cordes à vide. Pour deux cases différentes, il faut calculer leur hauteur avec l’accordage.',visual:'neck',points:[0,1,2].map(s=>at(profile,s,0)),showNames:true,listen:profile.tuning.slice(0,3)});
-  if(standardGuitar(profile))heightPages.push({id:'g-b-interval',title:'Sol–Si : le petit décalage',text:'En accordage standard, les cordes voisines sont séparées par cinq demi-tons, sauf Sol (corde 3) vers Si (corde 2) : quatre demi-tons. Sol case 4 donne donc Si3, exactement comme la corde de Si à vide. Deux places, une même hauteur sonore. Cette organisation facilite des doigtés d’accords usuels. Une quarte au-dessus de Sol donnerait Do.',visual:'neck',points:[at(profile,3,4),at(profile,4,0)],showNames:true,listen:[59,59]});
+  const heightPages = [
+    {
+      id: 'height-frets',
+      title: 'Grave et aigu sur une corde',
+      text: 'Sur une même corde, vers le sillet et les petits numéros de case, la note devient plus grave. Vers les cases élevées, elle devient plus aiguë. Écoutez les cases 0, 2 puis 4.',
+      visual: 'neck',
+      points: [0, 2, 4].map(f => at(profile, 0, f)),
+      showNames: true,
+      listen: [0, 2, 4].map(f => profile.tuning[0] + f),
+    },
+  ];
+  if (ascendingTuning(profile))
+    heightPages.push({
+      id: 'height-strings',
+      title: 'Grave et aigu entre les cordes',
+      text: 'Dans cet accordage, à case égale, les cordes aux petits numéros sonnent plus aigu. Vers les grands numéros, le son devient plus grave. Comparez ces cordes à vide. Pour deux cases différentes, il faut calculer leur hauteur avec l’accordage.',
+      visual: 'neck',
+      points: [0, 1, 2].map(s => at(profile, s, 0)),
+      showNames: true,
+      listen: profile.tuning.slice(0, 3),
+    });
+  if (standardGuitar(profile))
+    heightPages.push({
+      id: 'g-b-interval',
+      title: 'Sol–Si : le petit décalage',
+      text: 'En accordage standard, les cordes voisines sont séparées par cinq demi-tons, sauf Sol (corde 3) vers Si (corde 2) : quatre demi-tons. Sol case 4 donne donc Si3, exactement comme la corde de Si à vide. Deux places, une même hauteur sonore. Cette organisation facilite des doigtés d’accords usuels. Une quarte au-dessus de Sol donnerait Do.',
+      visual: 'neck',
+      points: [at(profile, 3, 4), at(profile, 4, 0)],
+      showNames: true,
+      listen: [59, 59],
+    });
   courses.get('gd-04').pages.unshift(...heightPages);
   return courses;
 }
 
 export function courseCompleted(course, record) {
   return (
-    course.pages
-      .filter((p) => p.quiz)
-      .every((p) => (record?.correct || []).includes(p.id)) &&
-    course.pages
-      .filter((p) => !p.quiz)
-      .every((p) => (record?.visited || []).includes(p.id))
+    course.pages.filter(p => p.quiz).every(p => (record?.correct || []).includes(p.id)) &&
+    course.pages.filter(p => !p.quiz).every(p => (record?.visited || []).includes(p.id))
   );
 }
 
 /** A missed concept is checked on a changed figure, not just the identical correction. */
 export function coursePage(course, record) {
   const base = course.pages[Math.min(record.index, course.pages.length - 1)],
-    variant =
-      (record.variants?.[base.id] || 0) +
-      (base.quiz && base.visual === "feature" ? 1 : 0);
+    variant = (record.variants?.[base.id] || 0) + (base.quiz && base.visual === 'feature' ? 1 : 0);
   if (!variant || !base.quiz) return { ...base, variant };
   const p = structuredClone(base);
   p.variant = variant;
-  p.text = "Un autre exemple. À vous de repérer !";
-  if (p.visual === "open-choice" && variant % 2) {
+  p.text = 'Un autre exemple. À vous de repérer !';
+  if (p.visual === 'open-choice' && variant % 2) {
     p.points.reverse();
-    p.quiz.answer = p.quiz.answer === "left" ? "right" : "left";
+    p.quiz.answer = p.quiz.answer === 'left' ? 'right' : 'left';
   }
-  if (p.quiz.kind === "position") {
+  if (p.quiz.kind === 'position') {
     const t = p.quiz.target,
-      zone = p.zone ||
-        course.zone || { start: 0, end: course.id.startsWith("cs") ? 12 : 4 };
+      zone = p.zone || course.zone || { start: 0, end: course.id.startsWith('cs') ? 12 : 4 };
     p.quiz.target = { ...t };
-    const strings = p.strings || course.strings || Array.from({ length: course.stringCount || 6 }, (_, i) => i);
+    const strings =
+      p.strings || course.strings || Array.from({ length: course.stringCount || 6 }, (_, i) => i);
     if (strings.length > 1 && t.fret === zone.start) {
       p.quiz.target.string = strings[(strings.indexOf(t.string) + variant) % strings.length];
     } else
       p.quiz.target.fret =
-        zone.start +
-        ((t.fret - zone.start + variant) % (zone.end - zone.start + 1));
-    p.quiz.target.midi =
-      (course.tuning || [])[p.quiz.target.string] + p.quiz.target.fret;
+        zone.start + ((t.fret - zone.start + variant) % (zone.end - zone.start + 1));
+    p.quiz.target.midi = (course.tuning || [])[p.quiz.target.string] + p.quiz.target.fret;
     p.title =
-      course.id === "gd-04"
+      course.id === 'gd-04'
         ? `Retrouvez ${pitchLabel(p.quiz.target.midi, course.notation)} · corde ${(course.stringCount || 6) - p.quiz.target.string}`
-        : `Corde ${(course.stringCount || 6) - p.quiz.target.string} · ${p.quiz.target.fret ? "case " + p.quiz.target.fret : "à vide"}`;
+        : `Corde ${(course.stringCount || 6) - p.quiz.target.string} · ${p.quiz.target.fret ? 'case ' + p.quiz.target.fret : 'à vide'}`;
   }
-  if (course.pairs?.length && p.quiz?.kind === "choice") {
-    const index = Number(base.id.split("-").at(-1)) || 0,
+  if (course.pairs?.length && p.quiz?.kind === 'choice') {
+    const index = Number(base.id.split('-').at(-1)) || 0,
       pair = course.pairs[(index + variant) % course.pairs.length];
     p.points = pair;
-    p.visual = pair.some((pt) => pt.fret < (course.zone?.start || 0))
-      ? "octave-ends"
-      : "neck";
+    p.visual = pair.some(pt => pt.fret < (course.zone?.start || 0)) ? 'octave-ends' : 'neck';
     const steps = Math.abs(pair[1].midi - pair[0].midi) / 12;
-    p.quiz.answer = "oct-" + steps;
+    p.quiz.answer = 'oct-' + steps;
     p.title = `Comparez ces deux ${noteName(pair[0].midi, course.notation)}`;
     p.quiz.choices = [
-      option("oct-0", "Même hauteur"),
-      option("oct-1", "Une octave"),
-      option(
-        steps > 1 ? "oct-" + steps : "oct-2",
-        steps > 1 ? steps + " octaves" : "Deux octaves",
-      ),
+      option('oct-0', 'Même hauteur'),
+      option('oct-1', 'Une octave'),
+      option(steps > 1 ? 'oct-' + steps : 'oct-2', steps > 1 ? steps + ' octaves' : 'Deux octaves'),
     ];
-    if (course.pairs.length === 1 && variant % 2) p.visual = "pitch-cards";
+    if (course.pairs.length === 1 && variant % 2) p.visual = 'pitch-cards';
   }
-  if (p.quiz.kind === "choice" && variant % 2) p.quiz.choices.reverse();
-  if (p.visual === "note-cycle") p.cycleOffset = variant;
-  if (p.visual === "pitch-cards" && variant % 2) {
+  if (p.quiz.kind === 'choice' && variant % 2) p.quiz.choices.reverse();
+  if (p.visual === 'note-cycle') p.cycleOffset = variant;
+  if (p.visual === 'pitch-cards' && variant % 2) {
     p.points = p.points.slice().reverse();
   }
 
-  if (p.visual === "markers")
-    p.points = p.points.map((pt) => ({
+  if (p.visual === 'markers')
+    p.points = p.points.map(pt => ({
       ...pt,
       fret: 1 + ((pt.fret + variant) % 4),
       midi: course.tuning[pt.string] + 1 + ((pt.fret + variant) % 4),
     }));
-  if (base.id === "higher-check")
-    p.points = p.points.map((pt) => ({
+  if (base.id === 'higher-check')
+    p.points = p.points.map(pt => ({
       ...pt,
       string: (pt.string + variant) % course.stringCount,
       midi: course.tuning[(pt.string + variant) % course.stringCount] + pt.fret,

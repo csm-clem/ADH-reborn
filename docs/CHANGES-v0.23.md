@@ -71,4 +71,4 @@ Les récompenses reviennent à la tonalité et au registre de leur référence, 
 
 [Contrôles effectués et captures](v0.23/validation.md).
 
-[Archive FTP v0.23](../downloads/daily-fretboard-trainer-v0.23.zip) — déposer son contenu, dossier `api/` compris. Pour les dossiers versionnés, [annonce latest.json](../downloads/latest.json) à déposer dans `adh-pwa/`.
+[Archive FTP v0.23](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/daily-fretboard-trainer-v0.23.zip) — déposer son contenu, dossier `api/` compris. Pour les dossiers versionnés, [annonce latest.json](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/latest.json) à déposer dans `adh-pwa/`.

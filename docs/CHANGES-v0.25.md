@@ -104,8 +104,8 @@ Les durées de préparation audio relevées par le navigateur mesurent le travai
 
 ## Livraison et vérification sur appareils
 
-Télécharger [le ZIP v0.25](../downloads/daily-fretboard-trainer-v0.25.zip), puis déposer **son contenu**, dossier `api/` compris, sur l’hébergement HTTPS. Exporter une sauvegarde avant le transfert. Ne pas supprimer les données du navigateur.
+Télécharger [le ZIP v0.25](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/daily-fretboard-trainer-v0.25.zip), puis déposer **son contenu**, dossier `api/` compris, sur l’hébergement HTTPS. Exporter une sauvegarde avant le transfert. Ne pas supprimer les données du navigateur.
 
-Pour un dossier versionné : `adh-pwa/v0.25/`. Placer [latest.json](../downloads/latest.json) dans `adh-pwa/` si ce mécanisme de mise à jour y est utilisé. Une URL stable reste préférable pour les prochaines versions.
+Pour un dossier versionné : `adh-pwa/v0.25/`. Placer [latest.json](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/latest.json) dans `adh-pwa/` si ce mécanisme de mise à jour y est utilisé. Une URL stable reste préférable pour les prochaines versions.
 
 Aucun transfert FTP ni email réel n’a été effectué. Restent à vérifier sur appareils : réveil audio Windows après silence, équilibre des timbres à l’oreille sur petites enceintes, audio/rotation/Safari et installation PWA sur iPhone réel. La fidélité musicale des transcriptions existantes n’est pas certifiée par cette recette logicielle.

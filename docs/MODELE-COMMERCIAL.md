@@ -1,5 +1,7 @@
 # Modèle commercial — Daily Fretboard Trainer
 
+> **Document historique.** Le pilotage (roadmap, décisions, statuts, conditions commerciales) se trouve uniquement dans le suivi [dft-roadmap](https://github.com/csm-clem/dft-roadmap). En cas de différence, le suivi fait foi.
+
 Décision du 16 octobre 2026, planification actualisée le 17 octobre 2026.
 
 Référence de livraison : [roadmap générale V1 / V2 / V3](ROADMAP-GENERALE.md). Le parcours complet des notes appuyées est inclus dans la V1. L’essai, le paiement, la restauration des droits et la conservation des progrès entre mises à jour stables sont requis en V1. Les comptes de jeu et la synchronisation des progrès arrivent en V2, si le bilan de la V1 est concluant.

@@ -627,11 +627,11 @@ La PWA peut fonctionner hors ligne après chargement des ressources requises. Un
 
 ## 20. Économie et relation commerciale
 
-**Cadre documenté.** Le modèle public prévoit un essai gratuit de sept jours, accès complet pendant l’essai, puis accès payant à l’application entière. Il n’y a pas d’achat par zone, instrument ou réussite pédagogique.
+**Conditions commerciales.** Elles ne sont plus décrites ici : la seule référence est le suivi [dft-roadmap](https://github.com/csm-clem/dft-roadmap), tâches V1-16 (offre et essai) et V1-17 (paiement, comptes, stockage). Les versions antérieures de ce document et `docs/MODELE-COMMERCIAL.md` mentionnaient un essai de sept jours ; ne pas s’y fier.
 
 **Existant :** la bêta n’applique pas encore de paiement ni d’expiration commerciale. Un compteur local ne doit pas être considéré comme une preuve fiable de droits d’accès.
 
-**À arbitrer avant commercialisation :** prix, paiement unique ou abonnement, commencement de l’essai, identité du bénéficiaire, vérification des droits, restauration, conditions hors ligne et accès aux progrès après expiration. Un compte servant les droits commerciaux n’est pas la même fonction que la synchronisation des progrès.
+**Points techniques encore ouverts :** voir V1-17, V1-18, V1-19 et V2-01 dans le suivi. Un compte servant les droits commerciaux n’est pas la même fonction que la synchronisation des progrès.
 
 Les points Arcade et les vies n’ont pas de valeur monétaire. Le système actuel n’emploie ni monnaie virtuelle, achat de vie, publicité récompensée, coffre aléatoire ou série quotidienne punitive. L’expiration commerciale ne doit pas effacer les données d’apprentissage.
 

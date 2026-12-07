@@ -12,7 +12,9 @@
     "release": "node tools/release.mjs",
     "release:production": "node tools/release.mjs --production",
     "qa:ui": "python3 tools/qa/ui-consistency.py",
-    "qa:ui:update": "python3 tools/qa/ui-consistency.py --update"
+    "qa:ui:update": "python3 tools/qa/ui-consistency.py --update",
+    "format": "npx --yes prettier@3.10.2 --write .",
+    "format:check": "npx --yes prettier@3.10.2 --check ."
   },
   "engines": {
     "node": ">=20"
