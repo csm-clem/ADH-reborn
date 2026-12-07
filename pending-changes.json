@@ -96,6 +96,11 @@
       "id": "result-landscape-accessibility-20261104",
       "type": "bug",
       "text": "La carte de résultat enrichie reste entièrement accessible en mode paysage sur les écrans de faible hauteur."
+    },
+    {
+      "id": "octave-digits-solfege-20261207",
+      "type": "improvement",
+      "text": "En notation Do · Ré · Mi, les octaves suivent la convention française : la corde grave de la guitare est Mi1 et le La du diapason La3. En C · D · E, rien ne change (E2, A4). Les Réglages expliquent l’équivalence."
     }
   ]
 }

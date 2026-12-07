@@ -532,7 +532,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     heightPages.push({
       id: 'g-b-interval',
       title: 'Sol–Si : le petit décalage',
-      text: 'En accordage standard, les cordes voisines sont séparées par cinq demi-tons, sauf Sol (corde 3) vers Si (corde 2) : quatre demi-tons. Sol case 4 donne donc Si3, exactement comme la corde de Si à vide. Deux places, une même hauteur sonore. Cette organisation facilite des doigtés d’accords usuels. Une quarte au-dessus de Sol donnerait Do.',
+      text: `En accordage standard, les cordes voisines sont séparées par cinq demi-tons, sauf Sol (corde 3) vers Si (corde 2) : quatre demi-tons. La corde 3, case 4, donne donc ${pitchLabel(59, notation)}, exactement comme la corde de Si à vide. Deux places, une même hauteur sonore. Cette organisation facilite des doigtés d’accords usuels. Une quarte au-dessus de Sol donnerait Do.`,
       visual: 'neck',
       points: [at(profile, 3, 4), at(profile, 4, 0)],
       showNames: true,

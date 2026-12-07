@@ -84,7 +84,23 @@ test('Preset data is returned independently for each draft', () => {
 test('Flat presets keep their written note names without changing pitch or scientific octaves', () => {
   assert.equal(tuningPresets('guitar6').find(p => p.id === 'eb').flats, true);
   assert.equal(tuningPitchLabel(39, 'international', true), 'E♭2');
-  assert.equal(tuningPitchLabel(39, 'latin', true), 'Mi♭2');
+  assert.equal(tuningPitchLabel(39, 'latin', true), 'Mi♭1');
   assert.equal(tuningPitchLabel(39), 'D♯2');
-  assert.equal(tuningPitchLabel(48, 'latin', true), 'Do3');
+  assert.equal(tuningPitchLabel(48, 'latin', true), 'Do2');
+});
+test('Octave digits follow the chosen notation: French solfège counts one octave lower', async () => {
+  const { pitchLabel, octaveNumber } = await import('../core.js');
+  assert.equal(pitchLabel(40, 'international'), 'E2');
+  assert.equal(pitchLabel(40, 'latin'), 'Mi1');
+  assert.equal(pitchLabel(69, 'international'), 'A4');
+  assert.equal(pitchLabel(69, 'latin'), 'La3');
+  assert.equal(pitchLabel(69, { system: 'latin', accidentals: 'flat' }), 'La3');
+  assert.equal(pitchLabel(23, 'international'), 'B0');
+  assert.equal(pitchLabel(23, 'latin'), 'Si−1');
+  assert.equal(pitchLabel(22, { system: 'latin', accidentals: 'flat' }), 'Si♭−1');
+  assert.equal(pitchLabel(30, 'latin'), 'Fa♯0');
+  assert.equal(octaveNumber(12, 'international'), '0');
+  assert.equal(tuningPitchLabel(22, 'latin', true), 'Si♭−1');
+  // Parsing and stored tunings stay in international scientific notation.
+  assert.equal(tuningText([23, 28, 33, 38, 43]), 'B0 E1 A1 D2 G2');
 });

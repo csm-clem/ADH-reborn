@@ -34,8 +34,19 @@ export function noteName(midi, notation = 'international', accidentals = 'sharp'
     ((midi % 12) + 12) % 12
   ];
 }
+/**
+ * Octave number shown to the player. International (C·D·E) notation uses scientific pitch
+ * (A4 = 440 Hz, low guitar string E2). French solfège (Do·Ré·Mi) counts one octave lower
+ * (La3 = 440 Hz, low guitar string Mi1). Same sound, same fret: only the digit differs.
+ * Below zero, a typographic minus is used (Si−1 for B0). Parsing stays international.
+ */
+export function octaveNumber(midi, notation = 'international') {
+  const system = typeof notation === 'object' ? notation?.system : notation;
+  const octave = Math.floor(midi / 12) - 1 - (system === 'latin' ? 1 : 0);
+  return octave < 0 ? `−${-octave}` : String(octave);
+}
 export function pitchLabel(midi, notation = 'international') {
-  return `${noteName(midi, notation)}${Math.floor(midi / 12) - 1}`;
+  return `${noteName(midi, notation)}${octaveNumber(midi, notation)}`;
 }
 export function frequency(midi) {
   return 440 * 2 ** ((midi - 69) / 12);

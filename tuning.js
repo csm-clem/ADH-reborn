@@ -1,5 +1,5 @@
 /** Tuning library and semitone edits. Physical order is low edge → high edge. */
-import { INSTRUMENTS, makeProfile, pitchLabel } from './core.js';
+import { INSTRUMENTS, makeProfile, octaveNumber, pitchLabel } from './core.js';
 export const MIN_TUNING_MIDI = 12,
   MAX_TUNING_MIDI = 119;
 const entry = (id, label, notes) => ({ id, label, notes });
@@ -63,7 +63,7 @@ export function tuningPitchLabel(midi, notation = 'international', flats = false
     notation === 'latin'
       ? ['Do', 'Ré♭', 'Ré', 'Mi♭', 'Mi', 'Fa', 'Sol♭', 'Sol', 'La♭', 'La', 'Si♭', 'Si']
       : ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
-  return `${names[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
+  return `${names[((midi % 12) + 12) % 12]}${octaveNumber(midi, notation)}`;
 }
 export function tuningText(tuning) {
   return tuning.map(n => pitchLabel(n)).join(' ');
