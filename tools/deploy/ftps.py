@@ -126,7 +126,7 @@ def deploy(ftp,archive,meta,channel,force_full=False):
  print(f'DFT {channel} : {len(files)} fichiers statiques par copie, TLS strict. API exclue, aucune suppression. Live inchangé.' if channel=='sandbox' else f'DFT live {meta["version"]} : {len(files)} fichiers statiques promus, TLS strict, aucune suppression.')
 def main():
  p=argparse.ArgumentParser();p.add_argument('--channel',choices=['sandbox','live'],required=True);p.add_argument('--archive',required=True);mode=p.add_mutually_exclusive_group();mode.add_argument('--verify-reuse',action='store_true');mode.add_argument('--full',action='store_true');a=p.parse_args();archive=Path(a.archive);meta=json.loads(archive.with_suffix('.json').read_text())
- host=os.environ['DFT_FTP_HOST'];assert host=='gout.o2switch.net','Hôte inattendu';ftp=ftplib.FTP_TLS(context=verified_context(),timeout=60)
+ host=os.environ['DFT_FTP_HOST'];assert host=='gout.o2switch.net','Hôte inattendu';ftp=ftplib.FTP_TLS(context=verified_context(host),timeout=60)
  try:
   ftp.connect(host,21);ftp.auth();ftp.login(os.environ['DFT_FTP_USERNAME'],os.environ['DFT_FTP_PASSWORD']);ftp.prot_p();ftp.cwd('/');assert ftp.pwd()=='/'
   assert not any(x.strip('/').lower()in {'wp-admin','wp-content','wp-config.php','public_html','media.lecompositeur.com'}for x in ftp.nlst()),'Racine trop large'
