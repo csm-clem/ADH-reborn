@@ -116,3 +116,5 @@ Les recettes `beta-browser.py` et `beta-offline.py` restent utiles ; pour la rè
 Après `npm start` : `npm run qa:ui` compare les 32 références de `tests/visual/ui-consistency/` ; `python3 tools/qa/game-controls.py` vérifie les commandes sur les deux vrais modes. Playwright et Pillow 12 sont nécessaires. `npm run qa:ui:update` régénère explicitement des références candidates à examiner ; ne pas l’utiliser pour masquer une divergence.
 
 La galerie est à `/component-gallery.html`. Les commandes, scénarios et règles de contribution sont détaillés dans `docs/ui-consistency.md`. Elle utilise les vrais composants avec des données isolées en mémoire et est retirée du paquet de production.
+
+`octave-wheel.py` : roue de hauteurs en notation Do · Ré · Mi avec octaves négatives (basses 5/6 cordes graves, guitare 8 cordes), libellés contenus dans les pastilles et cibles distinctes, en 390×844, 320×568, 844×390 et 1280×720.

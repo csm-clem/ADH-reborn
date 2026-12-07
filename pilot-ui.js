@@ -1452,7 +1452,7 @@ export class PilotController {
               this.notation,
             ),
       listen = ['family', 'motif'].includes(help.kind);
-    return `<main id="main-content" tabindex="-1" class="instruction-page"><header class="game-header"><button class="icon-button" data-pilot-action="home" aria-label="Retour au parcours">${this.host.icon('back')}</button><div><strong>${esc(this.module.title)}</strong></div><button class="icon-button sound-toggle" data-pilot-action="mute" aria-label="${this.muted ? 'Activer' : 'Couper'} le son" aria-pressed="${this.muted}">${this.host.icon(this.muted ? 'mute' : 'sound')}</button></header><section class="instruction-content"><div class="instruction-heading"><p class="new-exercise-label">Nouvel exercice !</p><h1>${esc(help.title)}</h1></div><div class="instruction-visual"><div class="interaction-cue" aria-hidden="true">${esc(interactionCue(help, this.module))}</div>${visual}${help.kind !== 'motif' ? `<p class="discovery-direction" aria-live="polite">${this.lessonTrial?.key === help.key ? esc(this.lessonTrial.text) : 'Touchez le manche pour essayer.'}</p>` : ''}</div><div class="instruction-summary">${help.kind === 'find' ? `<p class="lesson-target">Exemple : ${esc(pitchLabel(example.midi, this.notation))} · corde ${this.profile.tuning.length - example.string}</p>` : ''}${help.kind === 'motif' && this.melody() ? `<p class="melody-attribution"><strong>${esc(this.melody().title)}</strong><small class="melody-passage">${esc(this.melody().section)}</small></p>` : ''}${this.module.baseId === 'opens' ? `<div class="lesson-tuning-reminder"><small>Votre accordage · ${this.profile.tuning.every((n, i) => !i || n >= this.profile.tuning[i - 1]) ? 'du grave à l’aigu' : 'cordes ' + this.profile.tuning.length + ' → 1'}</small><strong>${this.profile.tuning.map(n => esc(pitchLabel(n, this.notation))).join(' · ')}</strong></div>` : ''}<p>${esc(help.text)}</p>${standardTreble(this.profile) && this.module.pitchClass === 11 && this.zone.start === 0 && this.zone.end === 4 ? `<section><h2>Si3 : deux places, un même son</h2><p>Sol, corde 3, case 4 et Si, corde 2 à vide produisent Si3. L’écart Sol–Si vaut quatre demi-tons ; En accordage standard, les autres intervalles voisins valent cinq demi-tons. Si la consigne demande une hauteur, les deux positions conviennent. Si elle précise une corde, respectez cette position.</p><button class="button secondary" data-pilot-action="compare-si" ${this.muted ? 'disabled' : ''}>Comparer Sol case 4 et Si à vide</button></section>` : ''}</div></section><footer class="lesson-actions">${listen ? `<button class="button secondary" data-pilot-action="help-listen" ${this.muted ? 'disabled aria-describedby="listen-condition"' : ''}>Écouter</button>${this.muted ? '<span id="listen-condition" class="disabled-reason">Activez le son pour écouter.</span>' : ''}` : ''}<button class="button primary" data-pilot-action="help-next">À moi d’essayer</button></footer></main>`;
+    return `<main id="main-content" tabindex="-1" class="instruction-page"><header class="game-header"><button class="icon-button" data-pilot-action="home" aria-label="Retour au parcours">${this.host.icon('back')}</button><div><strong>${esc(this.module.title)}</strong></div><button class="icon-button sound-toggle" data-pilot-action="mute" aria-label="${this.muted ? 'Activer' : 'Couper'} le son" aria-pressed="${this.muted}">${this.host.icon(this.muted ? 'mute' : 'sound')}</button></header><section class="instruction-content"><div class="instruction-heading"><p class="new-exercise-label">Nouvel exercice !</p><h1>${esc(help.title)}</h1></div><div class="instruction-visual"><div class="interaction-cue" aria-hidden="true">${esc(interactionCue(help, this.module))}</div>${visual}${help.kind !== 'motif' ? `<p class="discovery-direction" aria-live="polite">${this.lessonTrial?.key === help.key ? esc(this.lessonTrial.text) : 'Touchez le manche pour essayer.'}</p>` : ''}</div><div class="instruction-summary">${help.kind === 'find' ? `<p class="lesson-target">Exemple : ${esc(pitchLabel(example.midi, this.notation))} · corde ${this.profile.tuning.length - example.string}</p>` : ''}${help.kind === 'motif' && this.melody() ? `<p class="melody-attribution"><strong>${esc(this.melody().title)}</strong><small class="melody-passage">${esc(this.melody().section)}</small></p>` : ''}${this.module.baseId === 'opens' ? `<div class="lesson-tuning-reminder"><small>Votre accordage · ${this.profile.tuning.every((n, i) => !i || n >= this.profile.tuning[i - 1]) ? 'du grave à l’aigu' : 'cordes ' + this.profile.tuning.length + ' → 1'}</small><strong>${this.profile.tuning.map(n => esc(pitchLabel(n, this.notation))).join(' · ')}</strong></div>` : ''}<p>${esc(help.text)}</p>${standardTreble(this.profile) && this.module.pitchClass === 11 && this.zone.start === 0 && this.zone.end === 4 ? `<section><h2>${esc(pitchLabel(59, this.notation))} : deux places, un même son</h2><p>Sol, corde 3, case 4 et Si, corde 2 à vide produisent ${esc(pitchLabel(59, this.notation))}. L’écart Sol–Si vaut quatre demi-tons ; en accordage standard, les autres intervalles voisins valent cinq demi-tons. Si la consigne demande une hauteur, les deux positions conviennent. Si elle précise une corde, respectez cette position.</p><button class="button secondary" data-pilot-action="compare-si" ${this.muted ? 'disabled' : ''}>Comparer corde 3, case 4 et Si à vide</button></section>` : ''}</div></section><footer class="lesson-actions">${listen ? `<button class="button secondary" data-pilot-action="help-listen" ${this.muted ? 'disabled aria-describedby="listen-condition"' : ''}>Écouter</button>${this.muted ? '<span id="listen-condition" class="disabled-reason">Activez le son pour écouter.</span>' : ''}` : ''}<button class="button primary" data-pilot-action="help-next">À moi d’essayer</button></footer></main>`;
   }
   wheel() {
     const exact = this.question?.answerKind === 'pitch',
@@ -1467,13 +1467,21 @@ export class PilotController {
           : [],
       rings = exact ? [choices] : [NATURAL_PITCHES, ...(altered.length ? [altered] : [])],
       dual = altered.length > 0,
-      label = n => (exact ? pitchLabel(n, this.notation) : noteName(n, this.notation));
+      label = n => (exact ? pitchLabel(n, this.notation) : noteName(n, this.notation)),
+      // Long exact pitches (Sol♯3, La♯−1 in Do·Ré·Mi) shrink inside the round target.
+      text = n => {
+        const value = label(n),
+          size = [...value].length;
+        return size >= 5
+          ? `<span class="wheel-label ${size >= 6 ? 'is-longer' : 'is-long'}">${esc(value)}</span>`
+          : esc(value);
+      };
     return `<div class="answer-wheel pilot-wheel ${dual ? 'dual-wheel' : ''}" role="group" aria-label="${exact ? 'Choisir la hauteur de la note' : 'Choisir le nom de la note'}"><div class="wheel-orbit" aria-hidden="true"></div>${dual ? '<div class="wheel-orbit outer" aria-hidden="true"></div>' : ''}${wheelChoices(
       rings,
       { dual, exact },
     )
       .map(({ n, x, y }) => {
-        return `<button data-pilot-action="note" data-question="${esc(this.answerIdentity)}" data-note="${n}" style="left:${x}%;top:${y}%">${esc(label(n))}</button>${this.effects
+        return `<button data-pilot-action="note" data-question="${esc(this.answerIdentity)}" data-note="${n}" style="left:${x}%;top:${y}%" aria-label="${esc(label(n))}">${text(n)}</button>${this.effects
           .filter(
             e =>
               e.mode === 'name' &&
@@ -1482,7 +1490,7 @@ export class PilotController {
           )
           .map(
             e =>
-              `<span aria-hidden="true" data-animation-owned class="wheel-echo ${!e.correct && e.value === n ? 'wrong' : ''}" data-echo-id="${e.id}" style="left:${x}%;top:${y}%;${this.effectStyle(e)}">${esc(label(n))}</span>`,
+              `<span aria-hidden="true" data-animation-owned class="wheel-echo ${!e.correct && e.value === n ? 'wrong' : ''}" data-echo-id="${e.id}" style="left:${x}%;top:${y}%;${this.effectStyle(e)}">${text(n)}</span>`,
           )
           .join('')}`;
       })
