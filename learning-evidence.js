@@ -1,10 +1,9 @@
 /** Durable learning proofs outlive the bounded, detailed attempt journal. */
-const key = (p) => `${p.string}:${p.fret}`;
-export const autonomousAnswer = (e) => e.correct && !e.retry && !e.aids?.length;
+const key = p => `${p.string}:${p.fret}`;
+export const autonomousAnswer = e => e.correct && !e.retry && !e.aids?.length;
 export function activityContract(module) {
-  const exact =
-    module.mode === "name" && ["family", "opens"].includes(module.kind);
-  return `v1|${module.mode}|${exact ? "pitch" : "class"}|${module.pool.map(key).sort().join(",")}`;
+  const exact = module.mode === 'name' && ['family', 'opens'].includes(module.kind);
+  return `v1|${module.mode}|${exact ? 'pitch' : 'class'}|${module.pool.map(key).sort().join(',')}`;
 }
 export function successfulAttempt(a, module) {
   return (
@@ -13,14 +12,14 @@ export function successfulAttempt(a, module) {
     a.passed === true &&
     a.events?.length >= 20 &&
     a.events.every(
-      (e) =>
+      e =>
         !e.retry &&
         !e.aids?.length &&
         e.mode === module.mode &&
-        module.pool.some((p) => key(p) === key(e.target)) &&
-        (module.mode !== "name" ||
-          !["family", "opens"].includes(module.kind) ||
-          e.answerKind === "pitch"),
+        module.pool.some(p => key(p) === key(e.target)) &&
+        (module.mode !== 'name' ||
+          !['family', 'opens'].includes(module.kind) ||
+          e.answerKind === 'pitch'),
     )
   );
 }
@@ -35,22 +34,29 @@ export function learningProofs(catalog, data) {
     stats = structuredClone(previous.stats || {}),
     recent = structuredClone(previous.recent || {}),
     processed = new Set(previous.processed || []),
-    modules = new Map(catalog.activities.map((a) => [a.id, a]));
+    modules = new Map(catalog.activities.map(a => [a.id, a]));
   for (const a of data.attempts || []) {
     if (processed.has(a.id)) {
-      if(!previous.recent)for(const e of a.events||[])if(!e.retry&&coverage[e.mode]){const list=(recent[key(e.target)]||=[]);list.push({mode:e.mode,correct:!!e.correct});if(list.length>20)list.shift();}
+      if (!previous.recent)
+        for (const e of a.events || [])
+          if (!e.retry && coverage[e.mode]) {
+            const list = (recent[key(e.target)] ||= []);
+            list.push({ mode: e.mode, correct: !!e.correct });
+            if (list.length > 20) list.shift();
+          }
       continue;
     }
     processed.add(a.id);
     for (const e of a.events || []) {
-      if (coverage[e.mode] && autonomousAnswer(e))
-        coverage[e.mode].add(key(e.target));
+      if (coverage[e.mode] && autonomousAnswer(e)) coverage[e.mode].add(key(e.target));
       if (!e.retry && coverage[e.mode]) {
         const cell = (stats[key(e.target)] ||= {
           name: { total: 0, correct: 0 },
           find: { total: 0, correct: 0 },
         });
-        const list=(recent[key(e.target)]||=[]);list.push({mode:e.mode,correct:!!e.correct});if(list.length>20)list.shift();
+        const list = (recent[key(e.target)] ||= []);
+        list.push({ mode: e.mode, correct: !!e.correct });
+        if (list.length > 20) list.shift();
         cell[e.mode].total++;
         cell[e.mode].correct += Number(e.correct);
       }
@@ -61,19 +67,15 @@ export function learningProofs(catalog, data) {
         contract: activityContract(module),
         at: Math.max(a.at || 0, activities[a.activity]?.at || 0),
       };
-    if (a.finished && a.events?.some((e) => !e.retry)) {
-      const es = a.events.filter((e) => !e.retry),
-        cs = es.filter((e) => e.correct),
-        times = cs
-          .filter((e) => !e.aids?.length && e.timingInterpretable !== false)
-          .map((e) => e.ms);
+    if (a.finished && a.events?.some(e => !e.retry)) {
+      const es = a.events.filter(e => !e.retry),
+        cs = es.filter(e => e.correct),
+        times = cs.filter(e => !e.aids?.length && e.timingInterpretable !== false).map(e => e.ms);
       const metrics = {
         total: es.length,
         correct: cs.length,
         accuracy: cs.length / es.length,
-        meanMs: times.length
-          ? times.reduce((s, t) => s + t, 0) / times.length
-          : null,
+        meanMs: times.length ? times.reduce((s, t) => s + t, 0) / times.length : null,
       };
       const context = a.comparisonKey || a.activity,
         entry = {
@@ -85,7 +87,7 @@ export function learningProofs(catalog, data) {
           metrics,
         };
       records[context] = [...(records[context] || []), entry]
-        .filter((r, i, all) => all.findIndex((x) => x.id === r.id) === i)
+        .filter((r, i, all) => all.findIndex(x => x.id === r.id) === i)
         .sort(
           (a, b) =>
             b.metrics.accuracy - a.metrics.accuracy ||

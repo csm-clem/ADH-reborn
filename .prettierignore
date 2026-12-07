@@ -1,0 +1,16 @@
+# Seuls les fichiers JS/MJS/CSS/HTML de l'application, des tests et des outils sont formatés.
+docs/
+downloads/
+output/
+dist/
+dist-sandbox/
+work/
+node_modules/
+*.json
+*.webmanifest
+*.md
+# Fichiers réécrits par expressions régulières lors du packaging et de la publication
+# (tools/release.mjs, tools/package.mjs, tools/environments.py) : garder leur forme compacte.
+sw.js
+release.js
+release-history.js
