@@ -23,6 +23,16 @@
   font: 650 21px var(--font-heading);
   box-shadow: 0 3px 10px #26324708;
 }
+.answer-wheel .wheel-label {
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.answer-wheel .wheel-label.is-long {
+  font-size: 0.8em;
+}
+.answer-wheel .wheel-label.is-longer {
+  font-size: 0.68em;
+}
 .answer-wheel button {
   cursor: pointer;
   touch-action: manipulation;

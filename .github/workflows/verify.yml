@@ -90,6 +90,7 @@ jobs:
           python tools/qa/launch-integrated.py
           python tools/qa/ui-consistency.py
           python tools/qa/game-controls.py
+          python tools/qa/octave-wheel.py
           python tools/qa/update-current.py
           ADH_BASE_URL=http://localhost:4173/dist/ ADH_QA_OUTPUT=work/ci python tools/qa/beta-offline.py
       - run: npm run release:production

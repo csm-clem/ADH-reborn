@@ -1467,13 +1467,21 @@ export class PilotController {
           : [],
       rings = exact ? [choices] : [NATURAL_PITCHES, ...(altered.length ? [altered] : [])],
       dual = altered.length > 0,
-      label = n => (exact ? pitchLabel(n, this.notation) : noteName(n, this.notation));
+      label = n => (exact ? pitchLabel(n, this.notation) : noteName(n, this.notation)),
+      // Long exact pitches (Sol♯3, La♯−1 in Do·Ré·Mi) shrink inside the round target.
+      text = n => {
+        const value = label(n),
+          size = [...value].length;
+        return size >= 5
+          ? `<span class="wheel-label ${size >= 6 ? 'is-longer' : 'is-long'}">${esc(value)}</span>`
+          : esc(value);
+      };
     return `<div class="answer-wheel pilot-wheel ${dual ? 'dual-wheel' : ''}" role="group" aria-label="${exact ? 'Choisir la hauteur de la note' : 'Choisir le nom de la note'}"><div class="wheel-orbit" aria-hidden="true"></div>${dual ? '<div class="wheel-orbit outer" aria-hidden="true"></div>' : ''}${wheelChoices(
       rings,
       { dual, exact },
     )
       .map(({ n, x, y }) => {
-        return `<button data-pilot-action="note" data-question="${esc(this.answerIdentity)}" data-note="${n}" style="left:${x}%;top:${y}%">${esc(label(n))}</button>${this.effects
+        return `<button data-pilot-action="note" data-question="${esc(this.answerIdentity)}" data-note="${n}" style="left:${x}%;top:${y}%" aria-label="${esc(label(n))}">${text(n)}</button>${this.effects
           .filter(
             e =>
               e.mode === 'name' &&
@@ -1482,7 +1490,7 @@ export class PilotController {
           )
           .map(
             e =>
-              `<span aria-hidden="true" data-animation-owned class="wheel-echo ${!e.correct && e.value === n ? 'wrong' : ''}" data-echo-id="${e.id}" style="left:${x}%;top:${y}%;${this.effectStyle(e)}">${esc(label(n))}</span>`,
+              `<span aria-hidden="true" data-animation-owned class="wheel-echo ${!e.correct && e.value === n ? 'wrong' : ''}" data-echo-id="${e.id}" style="left:${x}%;top:${y}%;${this.effectStyle(e)}">${text(n)}</span>`,
           )
           .join('')}`;
       })
