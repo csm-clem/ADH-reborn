@@ -637,16 +637,7 @@ Les points Arcade et les vies n’ont pas de valeur monétaire. Le système actu
 
 ## 21. Périmètre actuel et extensions
 
-| Sujet | État à retenir dans cette édition |
-| --- | --- |
-| Notes du manche, profils, zones jusqu’à 24, cordes, duos et mélanges | Implémentés dans la référence ; recette pédagogique exhaustive distincte. |
-| Guidé, débutant, cours, découvertes et révisions | Implémentés, avec formats et portée décrits ici. |
-| Résultats, preuves, carte, collection et audio | Implémentés ; compréhension, plaisir et transfert à mesurer. |
-| Arcade quatre modes | Présent dans le code expérimental ; ne pas le décrire comme seulement une idée future. |
-| Paiement / essai / restauration commerciale | Cadre produit ; ne pas annoncer une ouverture commerciale fonctionnelle. |
-| Synchronisation, révision adaptative avancée | Extensions à cadrer ; ne pas assimiler la recommandation à 24 h à ces systèmes. |
-| Explorer librement, mode Créatif, gammes / arpèges / accords avancés | Pistes documentées, sans contrat détaillé universel validé dans ce GDD. |
-| Microphone / détection de hauteur | Exploration future ; aucune preuve instrumentale automatique actuelle. |
+L’état de chaque fonctionnalité (implémentée, à vérifier, planifiée) n’est plus tenu dans ce document. La seule référence est le suivi [dft-roadmap](https://github.com/csm-clem/dft-roadmap/issues), avec ses jalons J0 à J5 et ses labels `statut:*`. Ce GDD décrit les règles et les intentions, pas l’avancement.
 
 Une fonctionnalité expérimentée plus tôt que sa place dans une roadmap ne déplace pas automatiquement les autres engagements de cette roadmap. La présence de code ne vaut ni acceptation finale ni disponibilité commerciale.
 
@@ -701,6 +692,8 @@ Les critères suivants sont des **portes de décision proposées**, non des rés
 Un pilote réduit ne permet pas de déclarer l’absence générale de problème. Conserver les cas d’échec et leurs conditions pour le test suivant.
 
 ## 24. Registre courant
+
+Les décisions sont désormais consignées dans le suivi [dft-roadmap](https://github.com/csm-clem/dft-roadmap/issues?q=label%3Astatut%3Adecision) (issues `statut:decision`, identifiants DEC-xx), avec leur date et leurs preuves. Le tableau ci-dessous est le registre du 4 novembre 2026, conservé pour l’historique.
 
 | Sujet | Décision |
 | --- | --- |
