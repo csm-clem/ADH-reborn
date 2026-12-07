@@ -5,7 +5,7 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 import zipfile,json
 base=Path.cwd();old=base/'work/v029/previous';old.mkdir(parents=True,exist_ok=True)
-with zipfile.ZipFile(base/'downloads/daily-fretboard-trainer-v0.28.zip') as z:z.extractall(old)
+with zipfile.ZipFile(base/'tests/fixtures/daily-fretboard-trainer-v0.28.zip') as z:z.extractall(old)
 root=old
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(root),**kw)

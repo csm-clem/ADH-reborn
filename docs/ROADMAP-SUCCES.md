@@ -1,5 +1,7 @@
 # Collection des succès — proposition et roadmap
 
+> **Document historique.** Le pilotage (roadmap, décisions, statuts, conditions commerciales) se trouve uniquement dans le suivi [dft-roadmap](https://github.com/csm-clem/dft-roadmap). En cas de différence, le suivi fait foi.
+
 **Priorité actualisée au 17 octobre 2026 :** la [roadmap générale V1 / V2 / V3](ROADMAP-GENERALE.md) prévaut. Stabiliser les succès existants en V1, les évaluer avec les utilisateurs après V1, raccorder leur synchronisation aux comptes en V2. Les enrichissements de collection sont réservés à V3.
 
 ## Collectionneur ou accomplisseur ?

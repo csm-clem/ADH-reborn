@@ -1,5 +1,7 @@
 # Intervention guidée par le tableau de bord
 
+> **Document historique.** Le pilotage (roadmap, décisions, statuts, conditions commerciales) se trouve uniquement dans le suivi [dft-roadmap](https://github.com/csm-clem/dft-roadmap). En cas de différence, le suivi fait foi.
+
 Référence unique : https://daily-fretboard-roadmap.quirkybison9.chatgpt.site/.
 
 La source Sites est `dist/roadmap.json`, projet `appgprj_6ade3258098881919406d2d8ac6ec20b`. Statuts partagés côté serveur, pas de copie de travail dans le navigateur. Audience propriétaire conservée.

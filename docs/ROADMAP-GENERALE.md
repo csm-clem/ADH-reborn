@@ -1,5 +1,7 @@
 # Daily Fretboard Trainer — Roadmap générale V1 / V2 / V3
 
+> **Document historique.** Le pilotage (roadmap, décisions, statuts, conditions commerciales) se trouve uniquement dans le suivi [dft-roadmap](https://github.com/csm-clem/dft-roadmap). En cas de différence, le suivi fait foi.
+
 Décision produit du **17 octobre 2026**, à partir de la v0.19.
 
 Cette roadmap remplace l’ordre de priorité des huit phases pédagogiques initiales. Les anciens dossiers restent des références historiques ; leurs tâches ne constituent plus des prérequis automatiques à la V1. Les décisions prises ensuite dans la conversation priment sur leurs anciennes prescriptions.

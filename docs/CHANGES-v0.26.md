@@ -86,7 +86,7 @@ Les rapports JSON et captures sont dans [v0.26](v0.26/). Les performances matér
 
 ## Mise en ligne
 
-Archive : [daily-fretboard-trainer-v0.26.zip](../downloads/daily-fretboard-trainer-v0.26.zip).
+Archive : [daily-fretboard-trainer-v0.26.zip](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/daily-fretboard-trainer-v0.26.zip).
 
 Copier son **contenu** dans le dossier choisi sur le serveur. Le dossier `achievement-art/`, les nouveaux modules et le nouveau `sw.js` font partie de la version : ne transférer uniquement ni le CSS ni les anciennes maquettes.
 

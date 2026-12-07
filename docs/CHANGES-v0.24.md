@@ -103,8 +103,8 @@ Les résultats de recette sont conservés dans [le dossier de validation](beta-v
 
 ## Déploiement
 
-Télécharger [l’archive FTP v0.24](../downloads/daily-fretboard-trainer-v0.24.zip), puis déposer **son contenu** sur l’hébergement HTTPS, dossier `api/` compris.
+Télécharger [l’archive FTP v0.24](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/daily-fretboard-trainer-v0.24.zip), puis déposer **son contenu** sur l’hébergement HTTPS, dossier `api/` compris.
 
-Une URL stable telle que `adh-pwa/app/` facilite les mises à jour. Pour garder un dossier versionné, déposer dans `adh-pwa/v0.24/` et placer [latest.json](../downloads/latest.json) dans `adh-pwa/`. La nouvelle version sera proposée aux versions qui connaissent ce mécanisme ; elle n’est pas activée de force.
+Une URL stable telle que `adh-pwa/app/` facilite les mises à jour. Pour garder un dossier versionné, déposer dans `adh-pwa/v0.24/` et placer [latest.json](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/latest.json) dans `adh-pwa/`. La nouvelle version sera proposée aux versions qui connaissent ce mécanisme ; elle n’est pas activée de force.
 
 Exporter une sauvegarde depuis l’application avant le transfert. Les données du navigateur doivent être conservées. Le code est livré dans le dépôt ; aucun transfert FTP vers o2switch n’a été effectué automatiquement.

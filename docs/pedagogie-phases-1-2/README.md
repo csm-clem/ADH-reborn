@@ -11,9 +11,9 @@ Référence : roadmap pédagogique fournie par l’utilisateur, comparée à la 
 - [Couverture des 30 positions en deux sens](couverture-30-positions.csv)
 - [Contrôles et empreintes des fichiers produit](verification-conception.json)
 - [Rapport complet en Markdown](rapport-complet.md)
-- [Rapport complet PDF](../../downloads/adh-phases-1-2-rapport.pdf)
-- [Rapport complet Word](../../downloads/adh-phases-1-2-rapport.docx)
-- [Dossier complet ZIP](../../downloads/adh-phases-1-2-dossier.zip)
+- [Rapport complet PDF](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/adh-phases-1-2-rapport.pdf)
+- [Rapport complet Word](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/adh-phases-1-2-rapport.docx)
+- [Dossier complet ZIP](https://github.com/csm-clem/ADH-reborn/raw/b498fc7d48756a5630b733f75cf0d4ee5abc7a68/downloads/adh-phases-1-2-dossier.zip)
 
 Les CSV utilisent le séparateur point-virgule et l’UTF-8 avec BOM pour une ouverture simple dans Excel/LibreOffice. Les identifiants anciens sont qualifiés par instrument. `EXT7` est une réserve de conception pour la phase 6, pas une extension déjà développée.
 
