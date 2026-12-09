@@ -415,11 +415,11 @@ export function betaCourses(profile, catalog, notation = 'international') {
       add(
         scope.id + '-entry',
         isString
-          ? scope.title + ' : vos repères'
+          ? scope.title + ' : vos notes'
           : isZone
             ? 'Votre nouvelle zone'
-            : scope.title + ' : vos repères',
-        'Lire les coordonnées du nouveau périmètre.',
+            : scope.title + ' : vos notes',
+        'Lire les cordes et les cases de cette nouvelle partie du manche.',
         pages,
         scope.id,
       );

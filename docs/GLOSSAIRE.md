@@ -1,0 +1,37 @@
+# Glossaire des termes affichés
+
+Ce sont les seuls termes techniques qu'un écran peut afficher sans les expliquer sur place. Tout autre mot du GDD reste interne au code et à la documentation (PED-01, csm-clem/dft-roadmap#50). L'app vouvoie l'utilisateur.
+
+| Terme à l'écran | Sens pour l'utilisateur | Où il est enseigné |
+|---|---|---|
+| Corde 1, corde 6… | Les cordes sont numérotées de l'aiguë (corde 1, en haut du schéma) vers la grave. | Guide débutant ; cours « Le diagramme du manche » |
+| Case | Espace entre deux barrettes. Son numéro grandit en allant vers le corps de l'instrument ; plus grand = plus aigu. Une case = un demi-ton. | Cours « Le diagramme du manche » ; « une case = un demi-ton » **pas encore enseigné** |
+| Sillet | Barre épaisse au début du manche. | Guide débutant |
+| À vide | Corde jouée sans appuyer sur une case (case 0). | Guide débutant |
+| Repère fixe | Point incrusté sur le manche, qui aide à compter les cases. Ce n'est jamais une note. | Guide débutant ; cours « Le diagramme du manche » |
+| Pastille | Point posé sur une corde : la note à nommer ou à trouver. | Guide débutant |
+| Position | Un endroit précis du manche : une corde et une case. | Cours « Nom, hauteur et octave » |
+| Zone I, II, III | Groupe de cases travaillé ensemble (0–4, 4–8, 8–12). | Sous-titre de chaque zone (« Cases 0 → 4 ») |
+| Note naturelle | Do, Ré, Mi, Fa, Sol, La, Si, sans dièse ni bémol. | Cours « Les noms des notes » |
+| Dièse ♯, bémol ♭ | Note un demi-ton plus haut (♯) ou plus bas (♭). | Découverte de chaque note altérée (« ♯ = dièse ») ; article des Réglages |
+| Chiffre d'octave | Indique la hauteur : Mi1 est plus grave que Mi2. En Do·Ré·Mi, La3 = 440 Hz. En C·D·E, A4 = 440 Hz. | Cours « Nom, hauteur et octave » ; Réglages |
+| Nommer / Retrouver | Les deux sens d'un exercice : donner le nom d'une position, ou toucher la position d'un nom. | Consigne de chaque exercice |
+| Exercice final | Dernier exercice d'une zone ou d'une corde, qui mélange toutes ses notes. | Succès uniquement (à relire avec l'étape 3) |
+| Récapitulatif | Exercice qui mélange les notes de plusieurs chapitres déjà faits. | Succès uniquement (à relire avec l'étape 3) |
+| Notes apprises | Les notes déjà vues dans les chapitres précédents. | — (langage courant) |
+
+## Mots retirés de l'interface le 9 déc. 2026
+
+| Ancien mot | Remplacé par |
+|---|---|
+| bilan (naturel, complet) | exercice final (des notes naturelles, de toutes les notes) ; « Voir le détail » |
+| couverture, couvrir | réussir chacune des positions |
+| famille (de notes) | toutes les positions d'une note |
+| contrat d'exercice | exercice |
+| synthèse | récapitulatif |
+| périmètre | partie du manche |
+| vos repères (au sens « notes apprises ») | vos notes, les notes apprises. « Repère » désigne seulement le repère fixe du manche. |
+| votre première corde | le numéro réel de la corde (« corde 6 ») |
+| grandes cases | numéros de case plus grands |
+
+La colonne « Où il est enseigné » est vérifiée dans le code au 9 déc. 2026. Les mentions **pas encore enseigné** sont les trous à combler à l'étape 3 de PED-01 (consignes et micro-leçons, avec V1-09).

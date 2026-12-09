@@ -34,7 +34,7 @@ export function reviewRecommendation(catalog, data, route, now = Date.now()) {
     return {
       activity: valid.activity,
       kind: 'return',
-      text: 'Après cette pause, retrouvons vos repères.',
+      text: 'Après cette pause, retrouvons les notes apprises.',
     };
   return null;
 }

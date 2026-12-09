@@ -57,7 +57,7 @@ test('Duo entry teaches its own strings; 24-fret entry explicitly introduces scr
     catalog = betaCatalog(p, { full: true }),
     courses = betaCourses(p, catalog);
   const duo = courses.get('duo1-entry');
-  assert.equal(duo.title, 'Cordes 6 et 5 : vos repères');
+  assert.equal(duo.title, 'Cordes 6 et 5 : vos notes');
   assert.equal(duo.pages.find(p => p.id === 'address-1').quiz.target.string, 1);
   assert.match(courses.get('c24s1-entry').pages.find(p => p.id === 'line').text, /Glissez/);
 });

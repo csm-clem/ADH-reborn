@@ -34,7 +34,7 @@ with sync_playwright() as p:
  assert page.locator('.result-record').evaluate('(e)=>{const r=e.getBoundingClientRect();return r.bottom<=document.documentElement.scrollHeight}')
  assert page.locator('.result-record').evaluate('(e)=>{e.scrollIntoView();const r=e.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight}')
  page.set_viewport_size({'width':1280,'height':900})
- page.get_by_role('button',name='Mon bilan de maîtrise').click();assert page.get_by_role('heading',name='Vos repères, en détail').count()==1
+ page.get_by_role('button',name='Le détail de mes réponses').click();assert page.get_by_role('heading',name='Vos notes, en détail').count()==1
  assert not errors,errors
  page.screenshot(path=str(out/'mastery-desktop.png'))
  result=page.evaluate('''()=>{const c=window.designQA;const d=c.catalog.discoveries.find(d=>d.pitchClass===4&&d.scopeId==='z1');c.data.seenInstructions=['family-4'];c.session={id:'discovery-qa',activity:d.id,stage:'discovery',queue:[],index:0,explored:[]};c.feedback=null;c.host.showPilot();c.neckTap(0,1);return {selected:document.querySelector('.note-tag[data-string="0"][data-fret="1"]')?.textContent,correct:document.querySelectorAll('.pilot-marker.tone-correct').length,events:c.session.events};}''')

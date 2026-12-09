@@ -116,6 +116,11 @@
       "id": "landscape-wheel-side-20261209",
       "type": "improvement",
       "text": "Téléphone à l’horizontale : le manche et la consigne passent à gauche, la roue des réponses à droite. Tout tient à l’écran sans défiler."
+    },
+    {
+      "id": "ped01-glossary-plain-words-20261209",
+      "type": "improvement",
+      "text": "Vocabulaire simplifié : les écrans et les succès ne parlent plus de bilan, couverture, famille, contrat ou synthèse, mais d’exercice final, de récapitulatif et de positions réussies. « Repère » désigne seulement les points fixes du manche ; vos acquis s’appellent désormais vos notes."
     }
   ]
 }

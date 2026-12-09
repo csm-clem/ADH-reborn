@@ -115,10 +115,10 @@ export function betaCatalog(profile, { notation = 'international', full = true }
         courseId: scope.id + '-entry',
         title:
           scope.kind === 'string'
-            ? scope.title + ' : vos repères'
+            ? scope.title + ' : vos notes'
             : scope.kind === 'zone'
               ? 'Votre nouvelle zone'
-              : scope.title + ' : vos repères',
+              : scope.title + ' : vos notes',
         subtitle: scope.subtitle,
         phase: 'natural',
         activityIds: [],
@@ -216,7 +216,7 @@ export function betaCatalog(profile, { notation = 'international', full = true }
   const guided = [
     {
       id: 'g1-a',
-      title: 'Vos premiers repères',
+      title: 'Vos premières notes',
       chapterIds: subset('z1', 'natural'),
       reviewIds: [],
     },

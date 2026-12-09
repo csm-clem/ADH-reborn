@@ -60,7 +60,7 @@ if (!specimen) {
               ? 'Retrouver les notes sur toutes les cordes du manche'
               : mode === 'arcade'
                 ? 'Cordes · Notes naturelles'
-                : 'E et vos repères',
+                : 'E et les notes apprises',
           subtitle: mode === 'course' ? 'Question 4 / 21' : '',
           ...values,
           actions,

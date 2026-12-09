@@ -85,7 +85,7 @@ export function introductionFor(
     if (module.kind === 'mix' && !seen.includes('mix-intro')) {
       key = 'mix-intro';
       title = 'Vos notes se mélangent';
-      text = `Les ${noteName(module.pitchClass, notation)} rejoignent vos anciens repères. Retrouvez-les dans le désordre.`;
+      text = `Les ${noteName(module.pitchClass, notation)} rejoignent les notes déjà apprises. Retrouvez-les dans le désordre.`;
       kind = 'mix';
     }
   } else if (stage === 'motif') {

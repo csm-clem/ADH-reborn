@@ -163,7 +163,7 @@ test('Only three branch tiles appear at root; every path is nested and the guide
   assert.equal((directory.match(/class="catalogue-section"/g) || []).length, 4);
   c.data.navigation = { branch: 'guided', route: 'guided' };
   const route = betaHome(c);
-  assert.match(route, /Vos repères du Niveau 1/);
+  assert.match(route, /Vos notes du Niveau 1/);
   assert.match(route, /positions vérifiées/);
 });
 test('Return recommendations react to a real delay or a failed attempt, without locking chapters', () => {
