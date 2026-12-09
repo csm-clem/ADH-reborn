@@ -81,7 +81,7 @@ export function pilotPlan(
         ? 'Toutes les notes'
         : naturalEnd
           ? 'Toutes les notes naturelles'
-          : name + ' et vos repères';
+          : name + ' et les notes apprises';
     modules.push({
       id: 'mix-' + pc,
       kind: 'mix',
@@ -310,8 +310,8 @@ export function correction(profile, q, value, notation = 'international') {
   }
   const pc = Number.isInteger(value) ? value : null;
   if (pc !== null && [1, 11].includes((pc - (target.midi % 12) + 12) % 12))
-    return `${name} se trouve ${spot}. Retrouvez ce repère après d’autres notes.`;
-  return `La réponse est ${name}, ${spot}. La corde à vide donne ${noteName(profile.tuning[target.string], notation)} : utilisez ce départ pour reconstruire le repère, puis essayez sans compter.`;
+    return `${name} se trouve ${spot}. Retenez sa place pour la prochaine fois.`;
+  return `La réponse est ${name}, ${spot}. La corde à vide donne ${noteName(profile.tuning[target.string], notation)} : comptez les cases à partir d’elle, puis essayez sans compter.`;
 }
 export function parseNoteAnswer(text) {
   const value = String(text)

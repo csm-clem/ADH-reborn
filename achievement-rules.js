@@ -121,8 +121,8 @@ export function achievementContext({
       ...ids.map(id =>
         done(
           (modules.get(id).mode === 'name' ? 'Nommer' : 'Retrouver') +
-            ' · bilan ' +
-            (nat ? 'naturel' : 'complet'),
+            ' · exercice final, ' +
+            (nat ? 'notes naturelles' : 'toutes les notes'),
           passed(id),
           activity(id),
         ),
@@ -138,7 +138,7 @@ export function achievementContext({
   const scopeCheck = id => {
     const r = beta.scopes.get(id);
     return check(
-      catalog.byScope.get(id).title + ' · chapitres et couverture',
+      catalog.byScope.get(id).title + ' · chapitres et positions',
       r?.chapters || 0,
       r?.total || 1,
       nextScope(id),
@@ -167,7 +167,7 @@ export function achievementContext({
     groups
       .slice()
       .sort((a, b) => sum(b) / Math.max(1, total(b)) - sum(a) / Math.max(1, total(a)))[0] || [
-      check('Terminer une famille', 0, 1, nextScope('z1')),
+      check('Réussir toutes les positions d’une note', 0, 1, nextScope('z1')),
     ];
   const recs = [...modules].map(([id, m]) => ({ id, m, r: record(id) })).filter(x => x.r),
     fallback = activity(catalog.activities[0]?.id || 'opens');
@@ -247,7 +247,7 @@ export function achievementContext({
       case 'first-discovery':
         return [
           done(
-            'Retrouver tous les emplacements d’une famille',
+            'Retrouver toutes les positions d’une note',
             catalog.discoveries.some(m => data.discoveredModules?.includes(m.baseId)),
             activity(catalog.discoveries[0]?.id),
           ),
@@ -313,7 +313,7 @@ export function achievementContext({
             coverTarget(points, id),
           ),
           done(
-            'Un bilan validé · ' + catalog.byScope.get(id).title,
+            'Un exercice final réussi · ' + catalog.byScope.get(id).title,
             summaryIds(id).some(passed),
             activity(summaryIds(id).find(id => !passed(id)) || summaryIds(id)[0]),
           ),
@@ -341,7 +341,7 @@ export function achievementContext({
         const ids = summaryIds(s, nat),
           success = ids.find(id => record(id)?.perfect);
         return [
-          done('Un bilan à 100 %, sans aide', !!success, activity(success || ids[0])),
+          done('Un exercice final à 100 %, sans aide', !!success, activity(success || ids[0])),
           check(
             'Chaque emplacement nommé et retrouvé',
             coverage(positions),
@@ -402,7 +402,7 @@ export function achievementContext({
             ),
           ),
           check(
-            'Couverture complète · ' + catalog.byScope.get(id).title,
+            'Toutes les positions réussies · ' + catalog.byScope.get(id).title,
             coverage(catalog.byScope.get(id).plan.all),
             catalog.byScope.get(id).plan.all.length * 2,
             coverTarget(catalog.byScope.get(id).plan.all, id),

@@ -13,3 +13,5 @@ Chaque modification destinée à une future publication doit ajouter un identifi
 Numérotation validée le 27 octobre 2026 : releases affichées `v0.x`, essais préparatoires `v0.x.y`. Le compteur y avance à chaque essai et repart à 1 pour la prochaine release. Les identifiants techniques de builds restent immuables ; les métadonnées PWA conservent trois composantes numériques pour les mises à jour.
 
 Rôle des branches (décision DEC-04 de Clément, 7 décembre 2026) : `sandbox/dft` = lab, toutes les modifications y arrivent et chaque push publie un essai. `main` = miroir du live : elle pointe sur le commit source de l’essai actuellement publié en live (v0.39 = `1a81e4d`), et n’avance, en avance rapide, qu’après une promotion live vérifiée, jusqu’au commit source de l’essai promu. Ne jamais pousser de travail en cours sur `main`.
+
+Vocabulaire de l’interface (PED-01, 9 décembre 2026) : un écran n’affiche que les termes de `docs/GLOSSAIRE.md`, ou les explique sur place. Les mots internes du GDD (bilan, couverture, famille, contrat, synthèse, périmètre) ne s’affichent pas. « Repère » désigne uniquement le repère fixe du manche. Toujours vouvoyer.
