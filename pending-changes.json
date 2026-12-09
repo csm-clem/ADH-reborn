@@ -106,6 +106,11 @@
       "id": "wheel-fits-small-portrait-20261209",
       "type": "bug",
       "text": "Sur les petits téléphones en portrait, la roue des réponses tient dans son cadre et ne recouvre plus le lien « Afficher les noms… »."
+    },
+    {
+      "id": "ped01-factual-wording-20261209",
+      "type": "bug",
+      "text": "Les titres du Niveau 1 nomment la corde réelle (« Le long de la corde 6 ») au lieu de « votre première corde », qui se confondait avec la corde 1. La leçon sur l’aigu parle de numéros de case plus grands, et non de « grandes cases »."
     }
   ]
 }

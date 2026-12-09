@@ -67,7 +67,7 @@ export class BeginnerGuide {
           showNames: names,
           notation,
           lesson: true,
-          label: 'Le manche vu de face',
+          label: 'Schéma du manche, corde 1 en haut',
         }),
       pages = [
         [

@@ -210,6 +210,9 @@ export function betaCatalog(profile, { notation = 'international', full = true }
       m = s.plan.modules.find(m => m.kind === 'mix' && (natural ? m.naturalEnd : m.fullEnd));
     return m ? [m.id, m.id + '-find'] : [];
   };
+  // Name the physical string (string N = the low string of the course), never « votre première corde »,
+  // which reads as string 1 (the highest) in the app's own numbering.
+  const stringTitle = id => byScope.get(id).title.toLowerCase();
   const guided = [
     {
       id: 'g1-a',
@@ -219,13 +222,13 @@ export function betaCatalog(profile, { notation = 'international', full = true }
     },
     {
       id: 'g1-b',
-      title: 'Le long de votre première corde',
+      title: `Le long de la ${stringTitle('cs1')}`,
       chapterIds: subset('cs1', 'natural'),
       reviewIds: lastMix('z1', true),
     },
     {
       id: 'g1-c',
-      title: 'Une deuxième corde, les mêmes noms',
+      title: `La ${stringTitle('cs2')}, les mêmes noms`,
       chapterIds: subset('cs2', 'natural'),
       reviewIds: lastMix('cs1', true),
     },
@@ -237,13 +240,13 @@ export function betaCatalog(profile, { notation = 'international', full = true }
     },
     {
       id: 'g1-e',
-      title: 'Toutes les notes de votre première corde',
+      title: `Toutes les notes de la ${stringTitle('cs1')}`,
       chapterIds: subset('cs1', 'altered'),
       reviewIds: lastMix('z1', false),
     },
     {
       id: 'g1-f',
-      title: 'Toutes les notes de votre deuxième corde',
+      title: `Toutes les notes de la ${stringTitle('cs2')}`,
       chapterIds: subset('cs2', 'altered'),
       reviewIds: [],
     },
