@@ -156,7 +156,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
       },
       {
         id: 'higher',
-        title: 'Vers les grandes cases : plus aigu',
+        title: 'Vers les numéros de case plus grands : plus aigu',
         text: 'Suivez la même corde vers la droite.',
         visual: 'direction',
         points: [at(profile, 0, 1), at(profile, 0, 4)],
@@ -170,7 +170,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
         showNames: false,
         quiz: choice('right', [
           option('left', '← Vers le sillet'),
-          option('right', 'Vers les grandes cases →'),
+          option('right', 'Vers les numéros plus grands →'),
         ]),
       },
     ],

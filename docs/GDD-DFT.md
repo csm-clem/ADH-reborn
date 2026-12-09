@@ -217,11 +217,11 @@ Les activités de famille isolée existent encore comme formats et pour compatib
 | Étape | Contenu principal | Rappel associé |
 | --- | --- | --- |
 | Vos premiers repères | Naturelles de zone I | — |
-| Le long de votre première corde | Naturelles de la première corde physique du parcours, 0–12 | Synthèse naturelle de zone I |
-| Une deuxième corde, les mêmes noms | Naturelles de la deuxième corde, 0–12 | Synthèse naturelle de la première corde |
+| Le long de la corde N (la corde grave du parcours) | Naturelles de la première corde physique du parcours, 0–12 | Synthèse naturelle de zone I |
+| La corde N−1, les mêmes noms | Naturelles de la deuxième corde, 0–12 | Synthèse naturelle de la première corde |
 | Compléter votre première zone | Altérations de zone I | Synthèse naturelle de la deuxième corde |
-| Toutes les notes de votre première corde | Altérations de la première corde | Synthèse complète de zone I |
-| Toutes les notes de votre deuxième corde | Altérations de la deuxième corde | — |
+| Toutes les notes de la corde N | Altérations de la première corde | Synthèse complète de zone I |
+| Toutes les notes de la corde N−1 | Altérations de la deuxième corde | — |
 
 « Première corde » du parcours désigne ici la première traitée par le catalogue depuis le bas du diagramme ; ce n’est pas nécessairement la corde numérotée 1. Les mêmes objets d’activité et preuves sont réutilisés entre guidé et ciblé.
 
