@@ -32,7 +32,7 @@ Conserver un seul centre, les notes naturelles à l’extérieur et les altérat
 
 ## Hauteur et hiérarchie
 
-En paysage, regrouper navigation, progression et consigne dans une bande compacte, tout en gardant les boutons de commande touchables. Garder la corde demandée visible. Le manche reste au-dessus des réponses sur une seule colonne.
+En paysage, regrouper navigation, progression et consigne dans une bande compacte, tout en gardant les boutons de commande touchables. Garder la corde demandée visible. Le manche reste au-dessus des réponses sur une seule colonne, sauf en paysage court (hauteur ≤ 600 px) pour les questions à roue : le manche et la consigne passent à gauche et la roue à droite, pour que la roue et son lien d'aide tiennent sans défiler (décision de Clément du 9 déc. 2026).
 
 Retirer l’aide permanente « Faites glisser… » du jeu après sa première explication. Réduire les marges verticales et la grande boîte blanche autour des réponses. Une aide à la demande peut utiliser l’espace libre sur les côtés de la roue ovale, sans ajouter une ligne obligatoire.
 

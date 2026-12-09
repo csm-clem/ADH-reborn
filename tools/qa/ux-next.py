@@ -1,4 +1,4 @@
-"""One-column layouts, usable long teaching necks, keyboard-only focus and collection gesture."""
+"""One-column layouts (side by side in short landscape naming), usable long teaching necks, keyboard-only focus and collection gesture."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json
@@ -9,7 +9,9 @@ with sync_playwright() as p:
  for w,height in [(320,568),(390,844),(844,390),(1366,768),(1920,1080),(2560,1440)]:
   q.set_viewport_size({'width':w,'height':height});h['launch'](q,'mix-4')
   boxes=q.evaluate('''()=>{const box=s=>{const r=document.querySelector(s).getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,b:r.bottom}};return {neck:box('#pilot-neck'),answer:box('.answer-workspace'),question:box('.question-copy')}}''')
-  assert boxes['answer']['y']>=boxes['neck']['b']-1,(w,boxes)
+  # One column everywhere except short landscape naming: answers to the right of the neck (9 Dec 2026).
+  if w>height and height<=600:assert boxes['answer']['x']>=boxes['neck']['x']+boxes['neck']['w']-1,(w,boxes)
+  else:assert boxes['answer']['y']>=boxes['neck']['b']-1,(w,boxes)
   if height==1080:assert 245<=boxes['neck']['h']<=255,boxes
   assert q.evaluate("document.documentElement.dataset.keyboard==='false'")
   q.keyboard.press('Tab');assert q.evaluate("document.documentElement.dataset.keyboard==='true'")
