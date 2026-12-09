@@ -1746,22 +1746,17 @@ export class PilotController {
     }
 
     if (stage) {
-      const landscape = window.innerWidth > window.innerHeight,
-        size = Math.max(
-          this.question?.mode === 'name' &&
-            (this.module.choices?.length > 7 ||
-              this.module.pool.some(p => !NATURAL_PITCHES.includes(p.midi % 12)))
-            ? landscape
-              ? 218
-              : 270
-            : 192,
-          Math.min(420, stage.clientWidth - 4, stage.clientHeight - 4),
-        );
+      // The wheel fills its stage; it only grows past it when round targets would otherwise collide.
+      const wheel = stage.querySelector('.answer-wheel'),
+        targets = wheel ? wheel.querySelectorAll('button').length : 0,
+        note = wheel?.querySelector('button')?.offsetWidth || 44,
+        dual = wheel?.classList.contains('dual-wheel'),
+        // Radii from wheelChoices(): dual rings at 40% and 25%, a single ring at 38%.
+        spacing = dual ? 0.206 : 0.76 * Math.sin(Math.PI / Math.max(targets, 2)),
+        contained = note / (1 - 2 * (dual ? 0.4 : 0.38)),
+        needed = targets ? Math.ceil(Math.max((note + 4) / spacing, contained)) : 0,
+        size = Math.max(needed, Math.min(420, stage.clientWidth - 4, stage.clientHeight - 4));
       game.style.setProperty('--wheel-size', `${size}px`);
-      game.style.setProperty(
-        '--note-size',
-        `${landscape ? 40 : Math.max(44, Math.min(56, size * 0.2))}px`,
-      );
     }
     if (
       Math.abs((this.longNeckWidth || 0) - viewport.clientWidth) > 2 ||

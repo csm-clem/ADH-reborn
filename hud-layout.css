@@ -80,7 +80,7 @@
 @media (orientation: portrait) and (max-height: 650px) {
   #main-content.pilot-game.is-name {
     --neck-target: 104px;
-    --neck-slot: 158px;
+    --neck-slot: 120px;
   }
   #main-content.pilot-game.is-name .answer-area {
     padding-block: 0;

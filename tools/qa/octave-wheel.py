@@ -2,7 +2,8 @@
 
 Low instruments in Do·Ré·Mi notation show octaves below zero (B0 -> Si−1). This recipe opens the
 open-string naming activity, whose answers are exact pitches, on the lowest configurations and
-checks every wheel button at phone and desktop sizes.
+checks every wheel button at phone and desktop sizes: no answer covers the hint link, and in
+portrait or on desktop everything is visible without scrolling.
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -24,9 +25,10 @@ CONFIGS = [
     ('bass6', 'A♯0 D♯1 G♯1 C♯2 F♯2 B2', ['La♯−1', 'Ré♯0', 'Sol♯0', 'Do♯1', 'Fa♯1', 'Si1']),
     ('guitar8', None, ['Fa♯0', 'Si0', 'Mi1', 'La1', 'Ré2', 'Sol2', 'Si2', 'Mi3']),
 ]
-SIZES = [(390, 844), (320, 568), (844, 390), (1280, 720)]
+# Phones in both orientations (iPhone SE/15, Moto g35 class), a 320px phone and a desktop.
+SIZES = [(390, 844), (320, 568), (360, 800), (844, 390), (852, 393), (800, 360), (667, 375), (1280, 720)]
 MEASURE = '''()=>{const w=document.querySelector('.pilot-wheel');if(!w)return null;const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,r:r.right,b:r.bottom}};
- return {wheel:box(w),buttons:[...w.querySelectorAll('button')].map(e=>({text:e.textContent,box:box(e),overflow:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1})),view:[innerWidth,innerHeight],doc:document.documentElement.scrollWidth}}'''
+ return {wheel:box(w),buttons:[...w.querySelectorAll('button')].map(e=>({text:e.textContent,box:box(e),overflow:e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1})),hint:(h=>h&&box(h))(document.querySelector('[data-pilot-action=hint]')),view:[innerWidth,innerHeight],doc:document.documentElement.scrollWidth,docH:document.documentElement.scrollHeight}}'''
 checks, errors = [], []
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
@@ -45,20 +47,28 @@ with sync_playwright() as p:
             m = q.evaluate(MEASURE)
             labels = [x['text'] for x in m['buttons']]
             assert sorted(labels) == sorted(expected), (instrument, tuning, labels)
+            hint = m['hint']
+            # Portrait and desktop: every answer and the hint link are visible without scrolling, and
+            # no answer covers the hint. Short landscape keeps the one-column layout and scrolls
+            # (docs/ux-navigation/NECK-24-MOBILE.md); there the answers must be reachable once scrolled.
+            short_landscape = w > h and h <= 600
             below_fold = []
             for i, x in enumerate(m['buttons']):
                 assert not x['overflow'], (instrument, w, h, x)
                 bx = x['box']
                 assert bx['x'] >= -1 and bx['r'] <= w + 1, (instrument, w, h, x)
+                assert bx['b'] <= hint['y'] + 1 or bx['y'] >= hint['b'] - 1 or bx['r'] <= hint['x'] + 1 or bx['x'] >= hint['r'] - 1, (instrument, w, h, x['text'], 'covers hint')
                 if bx['b'] > h + 1:
-                    # Known since v0.40 on short landscape screens: the page scrolls to reach the
-                    # lowest answers. They must at least be reachable and fully visible once scrolled.
+                    assert short_landscape, (instrument, w, h, x['text'], 'below the fold')
                     below_fold.append(x['text'])
                     btn = q.locator('.pilot-wheel button').nth(i)
                     btn.scroll_into_view_if_needed()
                     r = btn.bounding_box()
                     assert r and r['y'] >= -1 and r['y'] + r['height'] <= h + 1, (instrument, w, h, x['text'], r)
             if below_fold: q.evaluate('scrollTo(0,0)')
+            if not short_landscape:
+                assert hint and hint['y'] >= -1 and hint['b'] <= h + 1, (instrument, w, h, 'hint', hint)
+                assert m['docH'] <= h + 1, (instrument, w, h, m['docH'])
             for i, a in enumerate(m['buttons']):
                 for d in m['buttons'][i + 1:]:
                     A, D = a['box'], d['box']
