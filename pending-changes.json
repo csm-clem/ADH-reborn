@@ -111,6 +111,11 @@
       "id": "ped01-factual-wording-20261209",
       "type": "bug",
       "text": "Les titres du Niveau 1 nomment la corde réelle (« Le long de la corde 6 ») au lieu de « votre première corde », qui se confondait avec la corde 1. La leçon sur l’aigu parle de numéros de case plus grands, et non de « grandes cases »."
+    },
+    {
+      "id": "landscape-wheel-side-20261209",
+      "type": "improvement",
+      "text": "Téléphone à l’horizontale : le manche et la consigne passent à gauche, la roue des réponses à droite. Tout tient à l’écran sans défiler."
     }
   ]
 }

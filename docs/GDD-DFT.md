@@ -572,7 +572,7 @@ Obtenir une carte ne déverrouille pas l’accès à une activité. Un objectif 
 
 ### 17.1 Disposition et commandes
 
-**Existant.** Le manche reste au-dessus des réponses dans une colonne de jeu. Les roues sont rondes et concentriques lorsqu’il existe un anneau d’altérations. Les exercices longs utilisent un manche continu défilable, de vrais numéros de cases et une fin physique à 24. Les boutons de position restent facultatifs.
+**Existant.** Le manche reste au-dessus des réponses dans une colonne de jeu, sauf en paysage court pour les questions à roue (manche à gauche, roue à droite, depuis le 9 déc. 2026). Les roues sont rondes et concentriques lorsqu’il existe un anneau d’altérations. Les exercices longs utilisent un manche continu défilable, de vrais numéros de cases et une fin physique à 24. Les boutons de position restent facultatifs.
 
 Le HUD partage les commandes de retour, relance, plein écran, pause et son selon le contexte. La relance recommence la séance ou partie en cours ; elle n’efface pas les acquis. L’utilisateur doit pouvoir distinguer cette relance d’une remise à zéro des données.
 

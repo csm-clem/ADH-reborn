@@ -13,10 +13,13 @@ with sync_playwright() as p:
    boxes=q.evaluate('''()=>{const box=s=>{const b=document.querySelector(s).getBoundingClientRect();return {x:b.x,y:b.y,right:b.right,bottom:b.bottom,width:b.width,height:b.height}};return {question:box('.question-copy'),neck:box('#pilot-neck'),body:box('.game-body')}}''')
    assert boxes['question']['bottom']<=boxes['neck']['y']+2,(activity,w,boxes)
    assert q.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(w,activity)
-   assert abs(boxes['neck']['x']+boxes['neck']['width']/2-w/2)<15
+   # Short landscape naming puts the neck on the left and the wheel on the right (decided 9 Dec 2026).
+   side=q.evaluate("document.querySelector('#main-content').classList.contains('is-name')") and w>height and height<=600
+   centre=(boxes['body']['x']+boxes['body']['width']/4) if side else w/2
+   assert abs(boxes['neck']['x']+boxes['neck']['width']/2-centre)<15,(activity,w,boxes)
    if 'c24' in activity and w<=844:assert q.locator('#pilot-neck').evaluate('e=>e.scrollWidth>e.clientWidth')
    for button in q.locator('.pilot-wheel button').all():
-    r=button.bounding_box();assert r and r['x']>=-1 and r['x']+r['width']<=w+1 and (height<=430 or r['y']>=-1 and r['y']+r['height']<=height+1),(w,activity,r)
+    r=button.bounding_box();assert r and r['x']>=-1 and r['x']+r['width']<=w+1 and r['y']>=-1 and r['y']+r['height']<=height+1,(w,activity,r)
    q.screenshot(path=str(out/f'{activity}-{w}.png'));checks.append({'layout':activity,'size':[w,height],'instruction_above_hand':True})
  # A 24-fret board must share the same graphic scale as the four-fret instrument.
  q.set_viewport_size({'width':390,'height':844});styles=[]

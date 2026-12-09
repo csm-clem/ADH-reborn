@@ -2,8 +2,8 @@
 
 Low instruments in Do·Ré·Mi notation show octaves below zero (B0 -> Si−1). This recipe opens the
 open-string naming activity, whose answers are exact pitches, on the lowest configurations and
-checks every wheel button at phone and desktop sizes: no answer covers the hint link, and in
-portrait or on desktop everything is visible without scrolling.
+checks every wheel button at phone and desktop sizes: all answers and the hint link visible
+without scrolling, no answer covering the hint.
 """
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -48,27 +48,14 @@ with sync_playwright() as p:
             labels = [x['text'] for x in m['buttons']]
             assert sorted(labels) == sorted(expected), (instrument, tuning, labels)
             hint = m['hint']
-            # Portrait and desktop: every answer and the hint link are visible without scrolling, and
-            # no answer covers the hint. Short landscape keeps the one-column layout and scrolls
-            # (docs/ux-navigation/NECK-24-MOBILE.md); there the answers must be reachable once scrolled.
-            short_landscape = w > h and h <= 600
-            below_fold = []
-            for i, x in enumerate(m['buttons']):
+            assert hint and hint['y'] >= -1 and hint['b'] <= h + 1, (instrument, w, h, 'hint', hint)
+            for x in m['buttons']:
                 assert not x['overflow'], (instrument, w, h, x)
                 bx = x['box']
-                assert bx['x'] >= -1 and bx['r'] <= w + 1, (instrument, w, h, x)
+                # Every answer is visible without scrolling, and none covers the hint link.
+                assert bx['x'] >= -1 and bx['r'] <= w + 1 and bx['y'] >= -1 and bx['b'] <= h + 1, (instrument, w, h, x)
                 assert bx['b'] <= hint['y'] + 1 or bx['y'] >= hint['b'] - 1 or bx['r'] <= hint['x'] + 1 or bx['x'] >= hint['r'] - 1, (instrument, w, h, x['text'], 'covers hint')
-                if bx['b'] > h + 1:
-                    assert short_landscape, (instrument, w, h, x['text'], 'below the fold')
-                    below_fold.append(x['text'])
-                    btn = q.locator('.pilot-wheel button').nth(i)
-                    btn.scroll_into_view_if_needed()
-                    r = btn.bounding_box()
-                    assert r and r['y'] >= -1 and r['y'] + r['height'] <= h + 1, (instrument, w, h, x['text'], r)
-            if below_fold: q.evaluate('scrollTo(0,0)')
-            if not short_landscape:
-                assert hint and hint['y'] >= -1 and hint['b'] <= h + 1, (instrument, w, h, 'hint', hint)
-                assert m['docH'] <= h + 1, (instrument, w, h, m['docH'])
+            assert m['docH'] <= h + 1, (instrument, w, h, m['docH'])
             for i, a in enumerate(m['buttons']):
                 for d in m['buttons'][i + 1:]:
                     A, D = a['box'], d['box']
@@ -77,7 +64,7 @@ with sync_playwright() as p:
             assert m['doc'] <= w + 1, (instrument, w, h, m['doc'])
             name = f"{instrument}-{(tuning or 'standard').replace(' ', '_')}-{w}x{h}.png"
             q.screenshot(path=str(OUT / name))
-            checks.append({'instrument': instrument, 'tuning': tuning or 'standard', 'size': [w, h], 'labels': labels, 'below_fold': below_fold})
+            checks.append({'instrument': instrument, 'tuning': tuning or 'standard', 'size': [w, h], 'labels': labels})
             q.close()
     b.close()
 assert not errors, errors
