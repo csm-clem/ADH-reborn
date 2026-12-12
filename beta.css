@@ -1978,19 +1978,55 @@
     radial-gradient(ellipse at 50% 40%, #ffffff 0%, #eef2f7 75%);
   border: 1px solid var(--line);
   overflow: hidden;
+  position: relative;
 }
+/* Format large (2,5:1) : la largeur du téléphone suffit, la hauteur reste aux explications. */
 .anatomy-svg {
   display: block;
   width: 100%;
   height: auto;
-  max-height: min(48dvh, 430px);
+  max-height: min(40dvh, 400px);
   margin: auto;
+}
+/* Vitesse ×1 / ×2 : deux petits boutons discrets dans le coin de la scène. */
+.anatomy-speed[hidden] {
+  display: none;
+}
+.anatomy-speed {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.82);
+  box-shadow: 0 1px 3px rgb(20 30 50 / 0.18);
+}
+.anatomy-speed button {
+  min-width: 34px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #44516b;
+  font: 700 12px/1 var(--font-heading);
+  cursor: pointer;
+}
+.anatomy-speed button[aria-pressed='true'] {
+  background: #e8540f;
+  color: #fff;
+}
+.anatomy-speed button:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 1px;
 }
 .anatomy-chip text {
   font-family: var(--font-heading);
 }
 .anatomy-caption {
-  min-height: 3.1em;
+  /* Titre + deux lignes : la mise en page ne saute pas d'une légende à l'autre. */
+  min-height: 4.6em;
   max-width: 46ch;
   margin: 2px auto 0;
   font-size: 16px;
@@ -2023,8 +2059,19 @@
 .anatomy-controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 4px 16px;
+  gap: 6px 14px;
+}
+.anatomy-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.anatomy-skip svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 .anatomy-controls [hidden] {
   display: none;
@@ -2075,10 +2122,16 @@
     margin: 4px 0 0;
   }
   .anatomy {
-    gap: 4px;
+    gap: 2px;
+  }
+  .anatomy-caption {
+    margin-top: 0;
+  }
+  .anatomy-controls {
+    gap: 2px 14px;
   }
   .anatomy-svg {
-    max-height: 46dvh;
+    max-height: 52dvh;
   }
   .anatomy-caption {
     min-height: 0;

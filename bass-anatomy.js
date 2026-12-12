@@ -1,3 +1,4 @@
+import { icon } from './ui-icons.js';
 /**
  * Scène animée « anatomie de la basse » du cours « Votre instrument » (basse 4 cordes).
  * Une seule scène SVG : le dessin vectorisé (instruments/bass4-anatomy.svg) est filmé par une
@@ -9,9 +10,14 @@
  * à gauche et la corde 1 (la plus aiguë) en haut, comme sur les schémas de l'application.
  */
 export const ANATOMY_ART = './instruments/bass4-anatomy.svg';
-export const VIEW = { width: 1000, height: 560 };
+// Format large (2,5:1) : peu de hauteur perdue sur un téléphone tenu verticalement.
+export const VIEW = { width: 1000, height: 400 };
 const HL = '#ff5b14';
 const SVGNS = 'http://www.w3.org/2000/svg';
+// Vitesse choisie (×1 ou ×2), gardée d'une page à l'autre pendant la session.
+let SPEED = 1;
+const SKIP_ICON =
+  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5v13l8.5-6.5zm9 0v13l8.5-6.5z"/></svg>';
 
 /** Mesures relevées sur la photo, en unités du dessin. */
 export const GEOMETRY = {
@@ -108,7 +114,7 @@ export function mixCamera(a, b, t) {
  */
 export const TOUR_CAPTIONS = {
   intro: { text: 'Voici une basse électrique à 4 cordes, vue de face.' },
-  turn: { text: 'Tournons-la comme sur les schémas de l’application : la tête à gauche.' },
+  turn: { text: 'Tournons-la comme sur les schémas de l’application : la tête à gauche.' },
   body: { title: 'Le corps', text: 'Il porte les micros, qui captent la vibration des cordes.' },
   head: { title: 'La tête', text: 'Ses mécaniques servent à accorder les cordes.' },
   neck: { title: 'Le manche', text: 'C’est là que vos doigts appuient sur les cordes.' },
@@ -122,26 +128,26 @@ export const TOUR_CAPTIONS = {
   },
   stringNumbers: {
     title: 'Les numéros de corde',
-    text: 'De l’aiguë à la grave : corde 1 en haut, corde 4 en bas.',
+    text: 'De l’aiguë à la grave : corde 1 en haut, corde 4 en bas.',
   },
   cellNumbers: {
     title: 'Les numéros de case',
-    text: 'Ils partent du sillet : case 1, case 2, case 3…',
+    text: 'Ils partent du sillet : case 1, case 2, case 3…',
   },
   open: {
     title: 'Le sillet, case 0',
-    text: 'Une corde jouée sans appuyer sonne « à vide » : on dit qu’elle est jouée à la case 0.',
+    text: 'Une corde jouée sans appuyer sonne « à vide » : on dit qu’elle est jouée à la case 0.',
   },
   inlays: {
     title: 'Les repères de touche',
-    text: 'Ces points fixes incrustés aident à compter : ici cases 3 et 5.',
+    text: 'Ces points fixes incrustés aident à compter : ici cases 3 et 5.',
   },
   travel: { text: 'Plus loin sur le manche…' },
   twelve: {
     title: 'Case 12',
-    text: 'Le repère de touche a deux points : il marque le milieu de la corde.',
+    text: 'Ce repère de touche a deux points : il marque le milieu de la corde.',
   },
-  end: { text: 'Voilà votre basse. À vous de repérer ces éléments !' },
+  end: { text: 'Voilà votre basse. À vous de repérer ces éléments !' },
 };
 
 /** Rappel affiché après une bonne réponse : le terme et sa description. */
@@ -181,7 +187,18 @@ export function anatomyMarkup(page) {
     label = tour
       ? 'Animation : la basse, puis chacune de ses parties en surbrillance.'
       : 'La basse, avec un élément en surbrillance.';
-  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}"><div class="anatomy-stage"><svg class="anatomy-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><g class="anatomy-camera"><g class="anatomy-art"></g><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg></div>${tour ? `<p class="anatomy-caption" aria-live="polite"></p><div class="anatomy-controls"><button type="button" class="text-button" data-anatomy-action="pause" aria-pressed="false">Pause</button><button type="button" class="text-button" data-anatomy-action="replay" hidden>Revoir l’animation</button><button type="button" class="text-button" data-anatomy-action="skip">Passer l’animation</button></div>` : ''}</div>`;
+  const speed = tour
+    ? `<div class="anatomy-speed" role="group" aria-label="Vitesse de l’animation">${[1, 2]
+        .map(
+          v =>
+            `<button type="button" data-anatomy-speed="${v}" aria-pressed="${SPEED === v}">×${v}</button>`,
+        )
+        .join('')}</div>`
+    : '';
+  const controls = tour
+    ? `<p class="anatomy-caption" aria-live="polite"></p><div class="anatomy-controls"><button type="button" class="icon-button accent" data-anatomy-action="pause" aria-label="Mettre en pause">${icon('pause')}</button><button type="button" class="text-button anatomy-skip" data-anatomy-action="skip">${SKIP_ICON}Passer l’animation</button><button type="button" class="text-button anatomy-skip" data-anatomy-action="replay" hidden>${icon('replay')}Revoir l’animation</button></div>`
+    : '';
+  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}"><div class="anatomy-stage"><svg class="anatomy-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><g class="anatomy-camera"><g class="anatomy-art"></g><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg>${speed}</div>${controls}</div>`;
 }
 
 let artRequest = null;
@@ -224,6 +241,8 @@ class AnatomyScene {
     this.anims = [];
     this.cam = { ...fit(FRAMES.full, 0), z: fitRotated(0) };
     root.addEventListener('click', e => {
+      const v = e.target.closest('[data-anatomy-speed]');
+      if (v) return this.setSpeed(Number(v.dataset.anatomySpeed));
       const b = e.target.closest('[data-anatomy-action]');
       if (!b) return;
       e.preventDefault();
@@ -252,7 +271,7 @@ class AnatomyScene {
       this.gen++;
       return;
     }
-    if (this.last != null && !this.paused) this.time += Math.min(now - this.last, 64);
+    if (this.last != null && !this.paused) this.time += Math.min(now - this.last, 64) * SPEED;
     this.last = now;
     for (const task of [...this.tasks]) task(this.time);
     this.raf = requestAnimationFrame(t => this.loop(t));
@@ -331,6 +350,7 @@ class AnatomyScene {
       easing: 'cubic-bezier(.2,.8,.2,1)',
       ...options,
     });
+    a.playbackRate = SPEED;
     if (this.paused) a.pause();
     this.anims.push(a);
     a.finished.then(
@@ -458,7 +478,11 @@ class AnatomyScene {
       w = 2;
     } else if (kind === 'inlay') {
       for (const [x, y, r, f] of G.inlays.filter(i => i[3] === value)) {
-        const c = el('circle', { cx: x, cy: y, r: r + 2.2, fill: HL, 'fill-opacity': '.25' }, g);
+        const c = el(
+          'circle',
+          { cx: x, cy: y, r: r + 2.2, fill: HL, 'fill-opacity': '.25', class: 'hl-main' },
+          g,
+        );
         stroke(c, 3);
         halo(c, 3);
         shape ||= c;
@@ -466,6 +490,7 @@ class AnatomyScene {
       this.reveal(g, pulse);
       return g;
     }
+    shape.classList.add('hl-main');
     stroke(shape, w);
     halo(shape, w);
     if (kind === 'string')
@@ -478,46 +503,119 @@ class AnatomyScene {
     this.reveal(g, pulse);
     return g;
   }
+  /**
+   * Surbrillance dynamique (d'après la vidéo de Clément) : l'élément apparaît d'un coup avec un
+   * léger rebond, puis une onde part de lui, grandit et s'efface. En question, l'onde revient à
+   * chaque battement et l'élément pulse franchement (opacité 1 → 0,3).
+   */
   reveal(g, pulse) {
+    const big = g.dataset.kind === 'part';
+    g.style.transformBox = 'fill-box';
+    g.style.transformOrigin = 'center';
     this.animate(
       g,
       [
-        { opacity: 0 },
-        { opacity: 1, offset: 0.45 },
-        { opacity: 0.75, offset: 0.7 },
-        { opacity: 1 },
+        { opacity: 0, transform: `scale(${big ? 0.94 : 0.55})` },
+        { opacity: 1, transform: `scale(${big ? 1.02 : 1.12})`, offset: 0.55 },
+        { opacity: 1, transform: 'scale(1)' },
       ],
-      {
-        duration: 900,
-      },
+      { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.2)' },
     );
-    if (pulse)
-      setTimeout(
-        () =>
-          g.isConnected &&
-          this.animate(g, [{ opacity: 1 }, { opacity: 0.82 }], {
-            duration: 1100,
-            iterations: Infinity,
-            direction: 'alternate',
-            easing: 'ease-in-out',
-            fill: 'none',
-          }),
-        this.reduced ? 0 : 900,
+    const beat = 1600;
+    for (const main of g.querySelectorAll('.hl-main')) {
+      const ring = main.cloneNode();
+      ring.classList.remove('hl-main');
+      ring.classList.add('hl-ripple');
+      ring.removeAttribute('stroke-dasharray');
+      ring.setAttribute(
+        'fill-opacity',
+        main.tagName === 'path' && !main.getAttribute('fill-opacity') ? '0' : '.35',
       );
+      ring.style.transformBox = 'fill-box';
+      ring.style.transformOrigin = 'center';
+      ring.style.opacity = '0';
+      g.insertBefore(ring, g.firstChild);
+      const line = g.dataset.kind === 'string',
+        grow = big ? 1.12 : main.tagName === 'circle' ? 2.6 : 1.6,
+        width = Number(main.getAttribute('stroke-width')) || 1,
+        from = line
+          ? { opacity: 0.7, strokeWidth: width }
+          : { opacity: 0.7, transform: 'scale(1)' },
+        to = line
+          ? { opacity: 0, strokeWidth: width * 7 }
+          : { opacity: 0, transform: `scale(${grow})` };
+      this.animate(ring, pulse ? [from, { ...to, offset: 0.6 }, to] : [from, to], {
+        duration: pulse ? beat : 900,
+        delay: 160,
+        iterations: pulse ? Infinity : 1,
+        easing: 'cubic-bezier(.15,.7,.3,1)',
+        fill: 'none',
+      });
+    }
+    // Pulsation franche, sur l'élément seul : l'onde garde son propre fondu.
+    if (pulse)
+      for (const node of g.querySelectorAll(':scope > :not(.hl-ripple)'))
+        this.animate(
+          node,
+          [
+            { opacity: 1, offset: 0 },
+            { opacity: 1, offset: 0.15 },
+            { opacity: 0.3, offset: 0.6 },
+            { opacity: 1, offset: 1 },
+          ],
+          { duration: beat, delay: 520, iterations: Infinity, easing: 'ease-in-out', fill: 'none' },
+        );
+  }
+  /** Rayon des pastilles à l'écran : 14 px, un peu moins sur un téléphone tenu verticalement. */
+  chipPx() {
+    const w = this.svg.getBoundingClientRect().width || VIEW.width;
+    return Math.max(10, Math.min(14, w / 32));
+  }
+  /** Écart, en unités du monde, entre un bord et le centre d'une pastille posée à côté. */
+  chipGap() {
+    return (this.chipPx() + 4) / this.px();
+  }
+  /**
+   * Numéro de corde : au sillet, les cordes sont trop serrées pour y poser 4 pastilles. Elles
+   * s'alignent donc en éventail à gauche du sillet, chacune reliée à sa corde par un trait.
+   */
+  stringChip(n) {
+    const s = 1 / this.px(),
+      r = this.chipPx(),
+      pitch = (2 * r + 5) * s,
+      mid = (stringY(1, G.nut[1]) + stringY(4, G.nut[1])) / 2,
+      x = G.nut[1] + (r + 16) * s,
+      y = mid + (2.5 - n) * pitch;
+    const line = el(
+      'line',
+      {
+        x1: G.nut[1] + 0.5,
+        y1: stringY(n, G.nut[1]),
+        x2: x - r * s,
+        y2: y,
+        stroke: HL,
+        'stroke-width': (1.6 * s).toFixed(3),
+        'stroke-linecap': 'round',
+      },
+      this.labels,
+    );
+    this.animate(line, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+    return this.chip(x, y, String(n));
   }
   /** Pastille numérotée, toujours lisible : tournée à l'endroit, taille fixe à l'écran. */
   chip(x, y, text) {
     const s = 1 / this.px(),
-      r = 14 * s,
+      k = this.chipPx() / 14,
+      r = 14 * k * s,
       outer = el('g', { transform: `translate(${x} ${y}) rotate(${-this.cam.r})` }, this.labels),
       inner = el('g', { class: 'anatomy-chip' }, outer);
     el('circle', { r: r, fill: HL, stroke: '#fff', 'stroke-width': (2 * s).toFixed(3) }, inner);
     const t = el(
       'text',
       {
-        y: (5.6 * s).toFixed(3),
+        y: (5.6 * k * s).toFixed(3),
         'text-anchor': 'middle',
-        'font-size': (16 * s).toFixed(3),
+        'font-size': (16 * k * s).toFixed(3),
         'font-weight': '700',
         fill: '#fff',
       },
@@ -550,22 +648,24 @@ class AnatomyScene {
     this.syncControls(false);
     this.clear();
     this.time = 0;
-    this.setCamera({ ...fit(FRAMES.full, 0), z: fitRotated(0) * 0.9 });
+    this.setCamera({ ...fit(FRAMES.full, 0), z: fitRotated(0) * 0.82 });
     this.art.style.opacity = '0';
     try {
       // Chaque texte reste affiché 2 s de plus que le mouvement qui l'accompagne (retour du 12 déc.).
       const READ = 2000;
       // 1. Apparition, corps à gauche.
+      // Zoom avant continu, sans temps mort, jusqu'au début de la rotation.
       this.say(C.intro);
+      const z0 = fitRotated(0);
       await this.tween(
-        900,
+        2400 + READ,
         t => {
-          this.art.style.opacity = String(t);
-          this.setCamera({ ...this.cam, z: fitRotated(0) * lerp(0.9, 1, t) });
+          this.art.style.opacity = String(Math.min(1, t * 5));
+          this.setCamera({ ...this.cam, z: z0 * lerp(0.82, 1, t) });
         },
         gen,
+        t => 1 - (1 - t) ** 1.6,
       );
-      await this.wait(1500 + READ, gen);
       // 2. Rotation de 180°.
       this.say(C.turn);
       await this.rotate(1700, gen);
@@ -598,7 +698,7 @@ class AnatomyScene {
       // 7. Numéros de corde, numéros de case, sillet = case 0, repères de touche.
       this.say(C.stringNumbers);
       for (let n = 1; n <= 4; n++) {
-        this.chip(G.nut[1] + 13, stringY(n, G.nut[1]), String(n));
+        this.stringChip(n);
         const line = this.highlight('string', n);
         line.style.opacity = '.55';
         await this.wait(380, gen);
@@ -607,13 +707,13 @@ class AnatomyScene {
       this.clear('overlay');
       this.say(C.cellNumbers);
       for (let k = 1; k <= 5; k++) {
-        this.chip(cellX(k), neckTop(cellX(k)) - 12, String(k));
+        this.chip(cellX(k), neckTop(cellX(k)) - this.chipGap(), String(k));
         await this.wait(300, gen);
       }
       await this.wait(2300 + READ, gen);
       this.say(C.open);
       this.highlight('nut', 0);
-      this.chip((G.nut[0] + G.nut[1]) / 2, neckTop(G.nut[0]) - 12, '0');
+      this.chip((G.nut[0] + G.nut[1]) / 2, neckTop(G.nut[0]) - this.chipGap(), '0');
       await this.wait(3200 + READ, gen);
       this.clear('overlay');
       this.say(C.inlays);
@@ -627,7 +727,7 @@ class AnatomyScene {
       this.clear();
       await this.moveCamera(fit(FRAMES.twelve), 1900, gen);
       this.highlight('inlay', 12);
-      this.chip(cellX(12), neckTop(cellX(12)) - 12, '12');
+      this.chip(cellX(12), neckTop(cellX(12)) - this.chipGap(), '12');
       await this.step(gen, C.twelve, 3600 + READ);
       // 8. Dézoom sur la basse entière, puis le bouton Suivant.
       await this.fadeOut('labels', 250, gen);
@@ -649,6 +749,12 @@ class AnatomyScene {
     this.syncControls(true);
     this.onDone?.();
   }
+  setSpeed(v) {
+    SPEED = v;
+    for (const a of this.anims) a.playbackRate = v;
+    for (const b of this.root.querySelectorAll('[data-anatomy-speed]'))
+      b.setAttribute('aria-pressed', String(Number(b.dataset.anatomySpeed) === v));
+  }
   togglePause() {
     this.paused = !this.paused;
     for (const a of this.anims) this.paused ? a.pause() : a.play();
@@ -659,8 +765,10 @@ class AnatomyScene {
       pause = q('pause');
     if (!pause) return;
     pause.hidden = done;
-    pause.textContent = this.paused ? 'Reprendre' : 'Pause';
-    pause.setAttribute('aria-pressed', String(this.paused));
+    const speed = this.root.querySelector('.anatomy-speed');
+    if (speed) speed.hidden = done;
+    pause.innerHTML = icon(this.paused ? 'play' : 'pause');
+    pause.setAttribute('aria-label', this.paused ? 'Reprendre' : 'Mettre en pause');
     q('skip').hidden = done;
     q('replay').hidden = !done;
   }

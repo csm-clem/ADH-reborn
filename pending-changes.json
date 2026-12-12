@@ -130,7 +130,12 @@
     {
       "id": "course-answer-green-20261212",
       "type": "improvement",
-      "text": "Cours : la bonne réponse s’affiche désormais en vert franc, et non plus avec un simple contour."
+      "text": "Réponses des cours animées : la réponse s’enfonce sous le doigt, la bonne rebondit en vert avec une onde, la mauvaise tremble brièvement en rouge pendant une seconde avant un nouvel exemple."
+    },
+    {
+      "id": "bass-anatomy-controls-20261212",
+      "type": "improvement",
+      "text": "Visite de la basse : format large adapté au téléphone, vitesse ×1 ou ×2, bouton pause rond et « Passer l’animation », surbrillance qui jaillit en onde puis pulse nettement, numéros de corde en éventail lisibles, bout du manche arrondi au sillet."
     }
   ]
 }

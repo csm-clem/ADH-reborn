@@ -10,6 +10,7 @@ import {
   anatomyMarkup,
   anatomyRecall,
   TOUR_CAPTIONS,
+  VIEW,
   anatomyTarget,
   cellX,
   fit,
@@ -134,4 +135,16 @@ test('Une bonne réponse rappelle le terme et sa description ; les éléments no
     assert.ok(TOUR_CAPTIONS[key].title, key);
   assert.equal(TOUR_CAPTIONS.inlays.title, 'Les repères de touche');
   assert.match(TOUR_CAPTIONS.open.text, /case 0/);
+  assert.match(TOUR_CAPTIONS.twelve.text, /^Ce repère de touche a deux points/);
+  // Typographie française : jamais de retour à la ligne avant « : », « ! », « ? » ou « ».
+  for (const [key, c] of Object.entries(TOUR_CAPTIONS))
+    assert.doesNotMatch(`${c.title || ''} ${c.text}`, / [:!?»]|« /, key);
+});
+
+test('Le format de la scène est large, pour laisser la hauteur aux explications sur téléphone', () => {
+  assert.ok(VIEW.width / VIEW.height >= 2.4);
+  const html = anatomyMarkup({ id: 'anatomy-tour', visual: 'anatomy-tour', anatomy: {} });
+  assert.match(html, /data-anatomy-speed="2"/);
+  assert.match(html, /class="icon-button accent" data-anatomy-action="pause"/);
+  assert.match(html, /data-anatomy-action="skip"/);
 });
