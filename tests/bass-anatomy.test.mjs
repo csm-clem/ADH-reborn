@@ -8,6 +8,8 @@ import {
   FRAMES,
   GEOMETRY,
   anatomyMarkup,
+  anatomyRecall,
+  TOUR_CAPTIONS,
   anatomyTarget,
   cellX,
   fit,
@@ -114,4 +116,22 @@ test('La scène appartient au script entre deux rendus et le dessin est livré h
   for (const id of ['bo-body', 'bo-head', 'bo-fb', 'bass-strings', 'bass-nut'])
     assert.match(art, new RegExp(`id="${id}"`));
   assert.doesNotMatch(art, /squier|fender|j-bass/i);
+});
+
+test('Une bonne réponse rappelle le terme et sa description ; les éléments nommés ont un titre', () => {
+  const course = gd01('bass4');
+  course.pages.forEach((page, index) => {
+    if (page.visual !== 'anatomy') return;
+    for (let variant = 0; variant < 4; variant++) {
+      const p = coursePage(course, { index, variants: { [page.id]: variant } }),
+        r = anatomyRecall(p);
+      assert.ok(r?.title && r?.text, `${page.id} #${variant}`);
+    }
+  });
+  const p = coursePage(course, { index: 1, variants: { 'anatomy-part': 1 } });
+  assert.equal(anatomyRecall(p).title, 'Le corps');
+  for (const key of ['body', 'head', 'neck', 'string', 'cell', 'fret', 'nut', 'open', 'inlays'])
+    assert.ok(TOUR_CAPTIONS[key].title, key);
+  assert.equal(TOUR_CAPTIONS.inlays.title, 'Les repères de touche');
+  assert.match(TOUR_CAPTIONS.open.text, /case 0/);
 });

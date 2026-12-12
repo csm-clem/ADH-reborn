@@ -102,26 +102,60 @@ export function mixCamera(a, b, t) {
   };
 }
 
-/** Légendes de la visite, dans l'ordre. Vouvoiement, vocabulaire de docs/GLOSSAIRE.md. */
+/**
+ * Légendes de la visite, dans l'ordre. Un élément nommé a un titre (le terme technique, mis en
+ * valeur) et une description en mots simples. Vouvoiement, termes de docs/GLOSSAIRE.md.
+ */
 export const TOUR_CAPTIONS = {
-  intro: 'Voici une basse électrique à 4 cordes, vue de face.',
-  turn: 'Tournons-la comme sur les schémas de l’application : la tête à gauche.',
-  body: 'Le corps : il porte les micros, qui captent la vibration des cordes.',
-  head: 'La tête : ses mécaniques servent à accorder les cordes.',
-  neck: 'Le manche : c’est là que vos doigts appuient sur les cordes.',
-  closer: 'Regardons le début du manche de plus près.',
-  string: 'Une corde : elle vibre et produit la note. Votre basse en a 4.',
-  cell: 'Une case : l’espace entre deux frettes. C’est là que vous appuyez.',
-  fret: 'Une frette : la barrette de métal qui sépare deux cases.',
-  nut: 'Le sillet : la pièce claire au début du manche. Les cases partent de lui.',
-  stringNumbers:
-    'Les cordes sont numérotées de l’aiguë à la grave : corde 1 en haut, corde 4 en bas.',
-  cellNumbers: 'Les cases sont numérotées à partir du sillet : case 1, case 2, case 3…',
-  inlays: 'Les repères fixes, ces points incrustés, aident à compter : ici cases 3 et 5.',
-  travel: 'Plus loin sur le manche…',
-  twelve: 'Case 12 : le repère a deux points. Il marque le milieu de la corde.',
-  end: 'Voilà votre basse. À vous de repérer ces éléments !',
+  intro: { text: 'Voici une basse électrique à 4 cordes, vue de face.' },
+  turn: { text: 'Tournons-la comme sur les schémas de l’application : la tête à gauche.' },
+  body: { title: 'Le corps', text: 'Il porte les micros, qui captent la vibration des cordes.' },
+  head: { title: 'La tête', text: 'Ses mécaniques servent à accorder les cordes.' },
+  neck: { title: 'Le manche', text: 'C’est là que vos doigts appuient sur les cordes.' },
+  closer: { text: 'Regardons le début du manche de plus près.' },
+  string: { title: 'Une corde', text: 'Elle vibre et produit la note. Votre basse en a 4.' },
+  cell: { title: 'Une case', text: 'L’espace entre deux frettes. C’est là que vous appuyez.' },
+  fret: { title: 'Une frette', text: 'La barrette de métal qui sépare deux cases.' },
+  nut: {
+    title: 'Le sillet',
+    text: 'La pièce claire au début du manche. Les cases partent de lui.',
+  },
+  stringNumbers: {
+    title: 'Les numéros de corde',
+    text: 'De l’aiguë à la grave : corde 1 en haut, corde 4 en bas.',
+  },
+  cellNumbers: {
+    title: 'Les numéros de case',
+    text: 'Ils partent du sillet : case 1, case 2, case 3…',
+  },
+  open: {
+    title: 'Le sillet, case 0',
+    text: 'Une corde jouée sans appuyer sonne « à vide » : on dit qu’elle est jouée à la case 0.',
+  },
+  inlays: {
+    title: 'Les repères de touche',
+    text: 'Ces points fixes incrustés aident à compter : ici cases 3 et 5.',
+  },
+  travel: { text: 'Plus loin sur le manche…' },
+  twelve: {
+    title: 'Case 12',
+    text: 'Le repère de touche a deux points : il marque le milieu de la corde.',
+  },
+  end: { text: 'Voilà votre basse. À vous de repérer ces éléments !' },
 };
+
+/** Rappel affiché après une bonne réponse : le terme et sa description. */
+export function anatomyRecall(page) {
+  const t = anatomyTarget(page),
+    topic = page.anatomy?.recall;
+  if (topic === 'stringNumbers')
+    return { title: `Corde ${t.value}`, text: TOUR_CAPTIONS.stringNumbers.text };
+  if (topic === 'cellNumbers')
+    return { title: `Case ${t.value}`, text: TOUR_CAPTIONS.cellNumbers.text };
+  if (t.kind === 'part') return TOUR_CAPTIONS[t.value];
+  if (t.kind === 'inlay') return TOUR_CAPTIONS.twelve;
+  return TOUR_CAPTIONS[t.kind] || null;
+}
 
 /** Ce que montre une page de question : cadrage et élément en surbrillance. */
 export function anatomyTarget(page) {
@@ -280,21 +314,12 @@ class AnatomyScene {
     const from = { ...this.cam };
     return this.tween(ms, t => this.setCamera(mixCamera(from, to, t)), gen, ease);
   }
-  /** Rotation de 180° sur place : le zoom recule juste assez pour que la basse reste entière. */
+  /** Rotation de 180° sur place, sans changer de zoom : la basse peut sortir du cadre en tournant. */
   rotate(ms, gen) {
-    const from = { ...this.cam },
-      to = { ...fit(FRAMES.full, 180), z: fitRotated(180) };
+    const from = { ...this.cam };
     return this.tween(
       ms,
-      t => {
-        const r = lerp(from.r, to.r, t);
-        this.setCamera({
-          x: from.x,
-          y: from.y,
-          r,
-          z: Math.min(lerp(from.z, to.z, t), fitRotated(r)),
-        });
-      },
+      t => this.setCamera({ ...from, r: lerp(from.r, 180, t) }),
       gen,
       easeInOutQuint,
     );
@@ -319,9 +344,19 @@ class AnatomyScene {
     const w = this.svg.getBoundingClientRect().width || VIEW.width;
     return (w / VIEW.width) * z;
   }
-  say(text) {
+  say(caption) {
     if (!this.caption) return;
-    this.caption.textContent = text;
+    const { title, text } = typeof caption === 'string' ? { text: caption } : caption;
+    this.caption.replaceChildren();
+    if (title) {
+      const term = document.createElement('strong');
+      term.className = 'anatomy-term';
+      term.textContent = title;
+      this.caption.append(term);
+    }
+    const body = document.createElement('span');
+    body.textContent = text;
+    this.caption.append(body);
     this.caption.animate?.(
       [
         { opacity: 0, transform: 'translateY(6px)' },
@@ -460,7 +495,7 @@ class AnatomyScene {
       setTimeout(
         () =>
           g.isConnected &&
-          this.animate(g, [{ opacity: 1 }, { opacity: 0.55 }], {
+          this.animate(g, [{ opacity: 1 }, { opacity: 0.82 }], {
             duration: 1100,
             iterations: Infinity,
             direction: 'alternate',
@@ -518,6 +553,8 @@ class AnatomyScene {
     this.setCamera({ ...fit(FRAMES.full, 0), z: fitRotated(0) * 0.9 });
     this.art.style.opacity = '0';
     try {
+      // Chaque texte reste affiché 2 s de plus que le mouvement qui l'accompagne (retour du 12 déc.).
+      const READ = 2000;
       // 1. Apparition, corps à gauche.
       this.say(C.intro);
       await this.tween(
@@ -528,22 +565,22 @@ class AnatomyScene {
         },
         gen,
       );
-      await this.wait(1500, gen);
+      await this.wait(1500 + READ, gen);
       // 2. Rotation de 180°.
       this.say(C.turn);
       await this.rotate(1700, gen);
-      await this.wait(1300, gen);
+      await this.wait(1300 + READ, gen);
       // 3. Corps, tête, manche.
       for (const part of ['body', 'head', 'neck']) {
         this.clear();
         this.highlight('part', part);
-        await this.step(gen, C[part], 2800);
+        await this.step(gen, C[part], 2800 + READ);
       }
       this.clear();
       // 4. Zoom sur les 3 premières cases.
       this.say(C.closer);
       await this.moveCamera(fit(FRAMES.zoom3), 1500, gen);
-      await this.wait(500, gen);
+      await this.wait(500 + READ, gen);
       // 5. Corde, case, frette, sillet.
       for (const [kind, value] of [
         ['string', 4],
@@ -553,12 +590,12 @@ class AnatomyScene {
       ]) {
         this.clear();
         this.highlight(kind, value);
-        await this.step(gen, C[kind], 3000);
+        await this.step(gen, C[kind], 3000 + READ);
       }
       this.clear();
       // 6. Dézoom sur les 5 premières cases.
       await this.moveCamera(fit(FRAMES.start), 1200, gen);
-      // 7. Numéros de corde, numéros de case, repères fixes.
+      // 7. Numéros de corde, numéros de case, sillet = case 0, repères de touche.
       this.say(C.stringNumbers);
       for (let n = 1; n <= 4; n++) {
         this.chip(G.nut[1] + 13, stringY(n, G.nut[1]), String(n));
@@ -566,19 +603,24 @@ class AnatomyScene {
         line.style.opacity = '.55';
         await this.wait(380, gen);
       }
-      await this.wait(2600, gen);
+      await this.wait(2600 + READ, gen);
       this.clear('overlay');
       this.say(C.cellNumbers);
       for (let k = 1; k <= 5; k++) {
         this.chip(cellX(k), neckTop(cellX(k)) - 12, String(k));
         await this.wait(300, gen);
       }
-      await this.wait(2300, gen);
+      await this.wait(2300 + READ, gen);
+      this.say(C.open);
+      this.highlight('nut', 0);
+      this.chip((G.nut[0] + G.nut[1]) / 2, neckTop(G.nut[0]) - 12, '0');
+      await this.wait(3200 + READ, gen);
+      this.clear('overlay');
       this.say(C.inlays);
       this.highlight('inlay', 3);
       await this.wait(250, gen);
       this.highlight('inlay', 5);
-      await this.wait(3200, gen);
+      await this.wait(3200 + READ, gen);
       // 7 bis. Déplacement jusqu'à la case 12.
       this.say(C.travel);
       await this.fadeOut('labels', 300, gen);
@@ -586,7 +628,7 @@ class AnatomyScene {
       await this.moveCamera(fit(FRAMES.twelve), 1900, gen);
       this.highlight('inlay', 12);
       this.chip(cellX(12), neckTop(cellX(12)) - 12, '12');
-      await this.step(gen, C.twelve, 3600);
+      await this.step(gen, C.twelve, 3600 + READ);
       // 8. Dézoom sur la basse entière, puis le bouton Suivant.
       await this.fadeOut('labels', 250, gen);
       this.clear();

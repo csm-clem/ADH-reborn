@@ -270,11 +270,32 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-/* Correct untimed course answers keep the shared action shape and a non-color cue in the text. */
-.button.is-answer-correct:disabled {
-  background: var(--surface);
+/* Course answers: a clear green when right; the wrong choice turns red for a second before a
+   new example. The text below the choices repeats the verdict, so color is never the only cue. */
+.button.is-answer-correct:disabled,
+.button.is-answer-wrong:disabled {
+  background: var(--note-correct);
   border-color: var(--note-correct);
-  color: var(--ink);
+  color: var(--bg);
+  opacity: 1;
+}
+.button.is-answer-wrong:disabled {
+  background: var(--note-wrong);
+  border-color: var(--note-wrong);
+  animation: answer-wrong-shake 0.35s ease-in-out;
+}
+@keyframes answer-wrong-shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button.is-answer-wrong:disabled {
+    animation: none;
+  }
 }
 
 @media (hover: hover) {

@@ -36,7 +36,7 @@ with sync_playwright() as p:
         nxt = q.locator('[data-course-action=next]')
         assert nxt.is_hidden(), 'Suivant apparaît seulement à la fin de la visite'
         if FULL and w == 1280:
-            for t in range(0, 52):
+            for t in range(0, 96):
                 q.screenshot(path=str(OUT / f'tour-{t:02d}.png'))
                 q.wait_for_timeout(1000)
         else:
@@ -62,7 +62,12 @@ with sync_playwright() as p:
             if page.get('visual') != 'anatomy': break
             if page['id'] in ('anatomy-part', 'anatomy-cell-number'):
                 wrong = next(c['value'] for c in page['quiz']['choices'] if c['value'] != page['quiz']['answer'])
-                q.locator(f'[data-course-action=answer][data-value="{wrong}"]').click(); q.wait_for_timeout(1500)
+                q.locator(f'[data-course-action=answer][data-value="{wrong}"]').click(); q.wait_for_timeout(300)
+                # Le choix faux reste rouge 1 s, puis un nouvel exemple arrive.
+                assert q.locator('.course-choices .is-answer-wrong').count() == 1
+                q.screenshot(path=str(OUT / f'{page["id"]}-wrong-{w}x{ht}.png'))
+                q.wait_for_timeout(2600)
+                assert q.locator('.course-choices .is-answer-wrong').count() == 0
                 page = course(q)['page']
                 assert page['variant'] == 1
             q.screenshot(path=str(OUT / f'{page["id"]}-{w}x{ht}.png'))
@@ -71,6 +76,9 @@ with sync_playwright() as p:
             q.locator(f'[data-course-action=answer][data-value="{page["quiz"]["answer"]}"]').click()
             q.wait_for_timeout(300)
             assert q.locator('.anatomy-hl').count() >= 1, 'la surbrillance survit à la réponse'
+            assert q.locator('.course-choices .is-answer-correct').count() == 1
+            assert q.locator('.anatomy-recall strong').text_content(), 'rappel de la description'
+            if page['id'] == 'anatomy-part': q.screenshot(path=str(OUT / f'{page["id"]}-right-{w}x{ht}.png'))
             q.locator('[data-course-action=next]').click()
         checks.append({'viewport': [w, ht], 'reached': page['id']})
         ctx.close()

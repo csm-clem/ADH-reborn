@@ -1,6 +1,6 @@
 # Glossaire des termes affichés
 
-Ce sont les seuls termes techniques qu'un écran peut afficher sans les expliquer sur place. Tout autre mot du GDD reste interne au code et à la documentation (PED-01, csm-clem/dft-roadmap#50). L'app vouvoie l'utilisateur.
+Ce sont les seuls termes techniques qu'un écran peut afficher sans les expliquer sur place. Règle du 12 déc. 2026 : chaque terme doit être expliqué en mots simples à un moment donné, puis employé sous son nom officiel ; un nouveau terme est ajouté ici et signalé `terme:a-expliquer` dans la roadmap (dft-roadmap#58). Tout autre mot du GDD reste interne au code et à la documentation (PED-01, csm-clem/dft-roadmap#50). L'app vouvoie l'utilisateur.
 
 | Terme à l'écran | Sens pour l'utilisateur | Où il est enseigné |
 |---|---|---|
@@ -8,7 +8,10 @@ Ce sont les seuls termes techniques qu'un écran peut afficher sans les explique
 | Case | Espace entre deux barrettes. Son numéro grandit en allant vers le corps de l'instrument ; plus grand = plus aigu. Une case = un demi-ton. | Cours « Le diagramme du manche » ; « une case = un demi-ton » **pas encore enseigné** |
 | Sillet | Barre épaisse au début du manche. | Guide débutant |
 | À vide | Corde jouée sans appuyer sur une case (case 0). | Guide débutant |
-| Repère fixe | Point incrusté sur le manche, qui aide à compter les cases. Ce n'est jamais une note. | Guide débutant ; cours « Le diagramme du manche » |
+| Repère fixe → **repère de touche** | Point incrusté sur le manche, qui aide à compter les cases. Ce n'est jamais une note. À la case 12, il a deux points. | Visite animée du cours « Votre instrument » (basse 4 cordes, sous le nom « repère de touche ») ; guide débutant et cours « Le diagramme du manche » (encore « repère fixe », à harmoniser : dft-roadmap#58) |
+| Corps, tête, manche | Les trois parties de l'instrument : le corps porte les micros, la tête les mécaniques, le manche reçoit les doigts. | Visite animée du cours « Votre instrument » (basse 4 cordes) |
+| Frette | Barrette de métal qui sépare deux cases. | Visite animée du cours « Votre instrument » (basse 4 cordes) ; pages « élément » des autres instruments |
+| Case 0 | Le sillet, compté comme case 0 : la corde jouée « à vide ». | Visite animée du cours « Votre instrument » (basse 4 cordes) |
 | Pastille | Point posé sur une corde : la note à nommer ou à trouver. | Guide débutant |
 | Position | Un endroit précis du manche : une corde et une case. | Cours « Nom, hauteur et octave » |
 | Zone I, II, III | Groupe de cases travaillé ensemble (0–4, 4–8, 8–12). | Sous-titre de chaque zone (« Cases 0 → 4 ») |

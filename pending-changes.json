@@ -125,7 +125,12 @@
     {
       "id": "bass-anatomy-tour-20261212",
       "type": "feature",
-      "text": "Basse 4 cordes : le cours « Votre instrument » commence par une visite animée de la basse (rotation, zooms, chaque partie mise en surbrillance avec une phrase courte), puis des questions où la surbrillance s’anime aussi."
+      "text": "Basse 4 cordes : le cours « Votre instrument » commence par une visite animée de la basse (rotation, zooms, chaque partie mise en surbrillance avec son nom et une phrase courte, le sillet présenté comme case 0), puis des questions animées. Une bonne réponse s’affiche en vert avec un rappel de l’élément ; une mauvaise reste rouge une seconde avant un nouvel exemple."
+    },
+    {
+      "id": "course-answer-green-20261212",
+      "type": "improvement",
+      "text": "Cours : la bonne réponse s’affiche désormais en vert franc, et non plus avec un simple contour."
     }
   ]
 }

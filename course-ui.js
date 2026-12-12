@@ -3,7 +3,7 @@ import { betaCourses, courseCompleted, coursePage } from './beta-courses.js';
 import { miniatureNeck, neckBase, layoutMiniature, bindScrollableNeck } from './neck-view.js';
 import { neckGeometry, noteName, pitchLabel, notationFor } from './core.js';
 import { INSTRUMENT_IMAGES } from './instrument-art.js';
-import { anatomyMarkup, mountAnatomy } from './bass-anatomy.js';
+import { anatomyMarkup, anatomyRecall, mountAnatomy } from './bass-anatomy.js';
 const esc = v =>
   String(v).replace(
     /[&<>"']/g,
@@ -153,6 +153,26 @@ export class CourseController {
       q.kind === 'position'
         ? value?.string === q.target.string && value?.fret === q.target.fret
         : value === q.answer;
+    if (this.wrongChoice) return;
+    // Scène de la basse : le choix faux reste rouge 1 s avant le nouvel exemple.
+    if (!correct && page.anatomy && globalThis.setTimeout) {
+      const course = this.active,
+        index = this.record.index;
+      this.wrongChoice = value;
+      this.message = 'Ce n’est pas ça.';
+      this.lastCorrect = false;
+      this.renderApp();
+      setTimeout(() => {
+        this.wrongChoice = null;
+        if (this.active !== course || this.record.index !== index) return;
+        this.record.variants ||= {};
+        this.record.variants[page.id] = (this.record.variants[page.id] || 0) + 1;
+        this.message = 'Essayez sur ce nouvel exemple.';
+        this.save();
+        this.renderApp();
+      }, 1000);
+      return;
+    }
     this.message = correct ? 'Bien repéré !' : 'Regardez encore. Vous pouvez réessayer.';
     this.lastCorrect = correct;
     if (!correct) {
@@ -319,12 +339,14 @@ export class CourseController {
       p = this.page;
     if (!c || !p) return '';
     const passed = this.record.correct.includes(p.id),
+      // Rappel pédagogique après une bonne réponse : le terme et sa description.
+      recall = passed && p.anatomy ? anatomyRecall(p) : null,
       scope = this.pilot.catalog.byScope.get(c.scopeId),
       strings = p.strings || scope?.plan.strings || this.profile.tuning.map((_, s) => s),
       zone = p.zone || scope?.zone || { start: 0, end: 4 };
     const choices =
       p.quiz?.kind === 'choice'
-        ? `<div class="course-choices">${p.quiz.choices.map(o => `<button class="button quiet-button ${passed && o.value === p.quiz.answer ? 'is-answer-correct' : ''}" data-course-action="answer" data-value="${esc(o.value)}" ${passed ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div>`
+        ? `<div class="course-choices">${p.quiz.choices.map(o => `<button class="button quiet-button ${passed && o.value === p.quiz.answer ? 'is-answer-correct' : ''} ${this.wrongChoice != null && o.value === this.wrongChoice ? 'is-answer-wrong' : ''}" data-course-action="answer" data-value="${esc(o.value)}" ${passed || this.wrongChoice != null ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div>`
         : p.quiz?.kind === 'position'
           ? `<details class="course-position-options" ${this.coordinatesOpen ? 'open' : ''}><summary>${this.coordinatesOpen ? 'Masquer les boutons de réponse' : 'Boutons de réponse'}</summary><div class="course-coordinate-buttons" aria-label="Boutons de réponse">${strings
               .slice()
@@ -343,7 +365,7 @@ export class CourseController {
               )
               .join('')}</div></details>`
           : '';
-    return `<main id="main-content" tabindex="-1" class="course-page"><header class="game-header"><button class="icon-button" data-course-action="close" aria-label="Retour au chapitre">${this.icon('back')}</button><div><strong>${esc(c.title)}</strong><small>${this.record.index + 1} / ${c.pages.length}</small></div><button class="text-button" data-course-action="skip">Ignorer</button></header><section class="course-content"><p class="eyebrow">${p.quiz ? 'À vous de repérer' : 'Une notion à la fois'}</p><h1 tabindex="-1">${esc(p.title)}</h1><p>${esc(p.text)}</p><div class="course-visual">${this.visual(p)}</div>${choices}<p class="course-feedback ${this.lastCorrect ? 'is-correct' : ''}" role="status">${esc(this.message || '')}</p></section><nav class="course-navigation">${this.record.index ? '<button class="button secondary" data-course-action="back">Précédent</button>' : '<span></span>'}${p.listen ? `<button class="icon-button" data-course-action="listen" aria-label="Écouter cet exemple" ${this.getState().sound ? '' : 'disabled'}>${this.icon('play')}</button>` : ''}<button class="button primary${p.visual === 'anatomy-tour' ? ' anatomy-next' : ''}" data-course-action="next" ${p.quiz && !passed ? 'disabled' : ''} ${this.tourPending(p) ? 'hidden' : ''}>${this.record.index === c.pages.length - 1 ? 'Terminer' : 'Suivant →'}</button></nav></main>`;
+    return `<main id="main-content" tabindex="-1" class="course-page"><header class="game-header"><button class="icon-button" data-course-action="close" aria-label="Retour au chapitre">${this.icon('back')}</button><div><strong>${esc(c.title)}</strong><small>${this.record.index + 1} / ${c.pages.length}</small></div><button class="text-button" data-course-action="skip">Ignorer</button></header><section class="course-content"><p class="eyebrow">${p.quiz ? 'À vous de repérer' : 'Une notion à la fois'}</p><h1 tabindex="-1">${esc(p.title)}</h1><p>${esc(p.text)}</p><div class="course-visual">${this.visual(p)}</div>${choices}<p class="course-feedback ${this.lastCorrect ? 'is-correct' : ''}" role="status">${esc(this.message || '')}</p>${recall ? `<p class="anatomy-recall"><strong>${esc(recall.title)}</strong>${esc(recall.text)}</p>` : ''}</section><nav class="course-navigation">${this.record.index ? '<button class="button secondary" data-course-action="back">Précédent</button>' : '<span></span>'}${p.listen ? `<button class="icon-button" data-course-action="listen" aria-label="Écouter cet exemple" ${this.getState().sound ? '' : 'disabled'}>${this.icon('play')}</button>` : ''}<button class="button primary${p.visual === 'anatomy-tour' ? ' anatomy-next' : ''}" data-course-action="next" ${p.quiz && !passed ? 'disabled' : ''} ${this.tourPending(p) ? 'hidden' : ''}>${this.record.index === c.pages.length - 1 ? 'Terminer' : 'Suivant →'}</button></nav></main>`;
   }
   layout() {
     const scene = document.querySelector('.course-page .anatomy');
