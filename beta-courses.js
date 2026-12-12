@@ -32,12 +32,12 @@ function anatomyPages() {
     {
       id: 'anatomy-tour',
       title: 'Découvrez votre basse',
-      text: 'Regardez : chaque partie s’allume à son tour.',
+      text: 'Regardez : chaque partie s’allume à son tour.',
       visual: 'anatomy-tour',
     },
     quiz(
       'anatomy-part',
-      'Quelle partie est en surbrillance ?',
+      'Quelle partie est en surbrillance ?',
       'Touchez son nom.',
       {
         frame: 'full',
@@ -56,7 +56,7 @@ function anatomyPages() {
     ].map(([kind, values]) =>
       quiz(
         'anatomy-' + kind,
-        'Quel élément est en surbrillance ?',
+        'Quel élément est en surbrillance ?',
         'Touchez son nom.',
         { frame: 'start', kind, values },
         kind,
@@ -65,7 +65,7 @@ function anatomyPages() {
     ),
     quiz(
       'anatomy-string-number',
-      'Quel est le numéro de cette corde ?',
+      'Quel est le numéro de cette corde ?',
       'Touchez son numéro.',
       {
         frame: 'start',
@@ -79,7 +79,7 @@ function anatomyPages() {
     ),
     quiz(
       'anatomy-cell-number',
-      'Quel est le numéro de cette case ?',
+      'Quel est le numéro de cette case ?',
       'Comptez à partir du sillet.',
       {
         frame: 'start',
@@ -93,7 +93,7 @@ function anatomyPages() {
     ),
     quiz(
       'anatomy-twelve',
-      'Ce repère à deux points marque quelle case ?',
+      'Ce repère à deux points marque quelle case ?',
       'Touchez la bonne case.',
       { frame: 'twelve', kind: 'inlay', values: [12] },
       'c12',
