@@ -73,3 +73,36 @@ test('Fast motif input accepts the next note before the 500ms feedback expires',
   assert.equal(c.effects.at(-1).correct, true);
   assert.deepEqual(sounds, [a.midi, b.midi]);
 });
+test('Button states follow the validated nomenclature (press ≠ hover, mouse-only hover)', async () => {
+  const root = new URL('../', import.meta.url),
+    css = (await readFile(new URL('components.css', root), 'utf8')).replace(/\/\*[^]*?\*\//g, '');
+  // Outside a (hover: hover) and (pointer: fine) block, no shared action paints a hover.
+  const outside = css.replace(
+    /@media \(hover: hover\) and \(pointer: fine\) \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
+    '',
+  );
+  assert.doesNotMatch(outside, /\.(?:button|icon-button)[^{,]*:hover[^{]*\{/);
+  assert.doesNotMatch(css, /@media \(hover: hover\) \{/);
+  // A press sinks the button in; it is never a mere opacity change.
+  assert.match(
+    css,
+    /\.icon-button:active:not\(:disabled\)[^{]*\{[^}]*transform: scale\(var\(--press-scale-round\)\)/,
+  );
+  assert.match(
+    css,
+    /\.button:active:not\(:disabled\)[^{]*\{[^}]*transform: scale\(var\(--press-scale-pill\)\)/,
+  );
+  assert.doesNotMatch(css, /\.(?:button|icon-button):active[^{]*\{[^}]*opacity/);
+  const tokens = await readFile(new URL('tokens.css', root), 'utf8');
+  assert.match(tokens, /--press-scale-round: 0\.92;/);
+  assert.match(tokens, /--press-scale-pill: 0\.97;/);
+  // ON is aria-pressed only, and ON disabled is the same grey as OFF disabled.
+  for (const f of ['app.js', 'onboarding.js', 'components.css'])
+    assert.doesNotMatch(await readFile(new URL(f, root), 'utf8'), /is-muted/);
+  assert.match(css, /\.icon-button\[aria-pressed='true'\]:disabled/);
+  // The reference board exists in the internal gallery.
+  assert.match(
+    await readFile(new URL('component-gallery.js', root), 'utf8'),
+    /specimen === 'states'/,
+  );
+});

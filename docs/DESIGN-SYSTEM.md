@@ -28,6 +28,28 @@ Les anciennes déclarations concurrentes d’apparence des boutons ont été ret
 - Hover, appui, focus clavier et désactivation sont définis une seule fois.
 - Les réponses musicales de la roue sont un composant de jeu distinct : leur cercle et leurs corrections rouge/verte ne sont pas des variantes de navigation.
 
+## États des boutons (nomenclature validée le 12 décembre 2026)
+
+Planche de référence : `component-gallery.html?specimen=states` (galerie interne, menu « États des boutons »), dans les quatre thèmes. Chaque case est un vrai bouton rendu par `components.css` ; l’attribut `data-demo-state` y fige un état avec les règles du produit, la planche ne peut donc pas diverger du code.
+
+| État | Bouton rond | Pilule (principal, secondaire, discret) |
+|---|---|---|
+| Défaut | Disque clair sans bordure | Inchangé |
+| Survol | Bordure foncée, **uniquement à la souris** (`@media (hover: hover) and (pointer: fine)`) | Bordure (discret), léger éclaircissement (secondaire), dégradé de survol (principal) |
+| Appui | **Enfoncement** : échelle 92 %, fond plus soutenu, ombre intérieure | Enfoncement à 97 %, ombre intérieure, fond assombri |
+| Focus clavier | Anneau 3 px décalé de 3 px | Idem |
+| Désactivé | Gris unique (`--disabled-fill`), icône grise | Idem |
+| ON (`aria-pressed="true"`) | Fond `--purple-soft`, bordure `--pressed-border`, icône d’accent ; mêmes survol, appui et focus | — |
+| ON désactivé | **Même gris que le désactivé OFF** : l’icône (haut-parleur barré) porte l’état | — |
+
+Règles :
+
+- L’appui apparaît en 40 ms (`--motion-press-in`) et se relâche en 140 ms (`--motion-press-out`). Avec le mouvement réduit, l’enfoncement disparaît ; le fond et l’ombre restent.
+- Au doigt, il n’y a pas de survol : l’appui est l’état vu le plus souvent, il ne doit jamais ressembler au survol. Ne jamais signaler un état par une simple baisse d’opacité.
+- Un bouton à deux états (son coupé, etc.) porte `aria-pressed` ; aucune classe parallèle du type `is-muted`.
+- `bindInputModality` installe un écouteur `touchstart` passif : sans lui, Safari iOS n’affiche pas `:active`.
+- Les jetons sont dans `tokens.css` (`--press-*`, `--pressed-*`). Un nouveau bouton reprend ces états ; une page ne les redéfinit pas.
+
 Une page peut positionner un bouton, définir sa largeur ou l’aligner dans une grille. Elle ne redéfinit pas sa couleur, son fond, son arrondi, sa police ou ses états. Pour un nouveau besoin visuel, ajouter une variante dans `components.css` puis la montrer dans la galerie ; ne pas ajouter un sélecteur du type `.nouvelle-page .button { border-radius:… }`.
 
 Les panneaux réutilisent `.panel` et les contrôles réutilisent les règles communes des champs. Les nouveaux composants de jeu doivent s’appuyer sur les tokens et être mutualisés lorsqu’ils sont utilisés dans plusieurs formats.
