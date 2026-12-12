@@ -42,7 +42,8 @@ function sync(a, b) {
   for (const attr of b.attributes)
     if (!preserve(attr.name) && a.getAttribute(attr.name) !== attr.value)
       a.setAttribute(attr.name, attr.value);
-  patchChildren(a, b);
+  // A script-owned scene (e.g. the animated bass) keeps its children between renders.
+  if (!a.hasAttribute('data-children-owned')) patchChildren(a, b);
 }
 function patchChildren(parent, next) {
   const old = [...parent.childNodes],

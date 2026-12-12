@@ -1961,3 +1961,110 @@
     height: auto;
   }
 }
+
+/* Visite animée de la basse (bass-anatomy.js) : une seule scène, filmée par une caméra. */
+.anatomy {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+.anatomy-stage {
+  width: 100%;
+  border-radius: var(--radius-card);
+  background: radial-gradient(ellipse at 50% 40%, #ffffff 0%, #eef2f7 75%);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.anatomy-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(48dvh, 430px);
+  margin: auto;
+}
+.anatomy-chip text {
+  font-family: var(--font-heading);
+}
+.anatomy-caption {
+  min-height: 3.1em;
+  max-width: 46ch;
+  margin: 2px auto 0;
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--ink);
+}
+.anatomy-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+}
+.anatomy-controls [hidden] {
+  display: none;
+}
+.course-navigation .anatomy-next[hidden] {
+  display: none;
+}
+.course-navigation .anatomy-next:not([hidden]) {
+  animation: anatomy-next-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes anatomy-next-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+  }
+}
+/* Téléphone à l'horizontale : la scène à gauche, la consigne et les réponses à droite. */
+@media (max-height: 600px) and (orientation: landscape) {
+  .course-content:has(.anatomy) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(220px, 1fr);
+    column-gap: 18px;
+    align-items: center;
+  }
+  .course-content:has(.anatomy) > * {
+    grid-column: 2;
+  }
+  .course-content:has(.anatomy) > .course-visual {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    margin: 0;
+  }
+  .course-content:has(.anatomy) .eyebrow {
+    display: none;
+  }
+  .course-content:has(.anatomy) h1 {
+    font-size: 21px;
+  }
+  .course-content:has(.anatomy) .course-choices {
+    gap: 6px;
+    margin: 8px auto;
+  }
+  .course-content:has(.anatomy) .course-choices .button {
+    min-width: 84px;
+    padding-inline: 12px;
+  }
+  .course-content:has(.anatomy) .course-feedback {
+    margin: 4px 0 0;
+  }
+  .anatomy {
+    gap: 4px;
+  }
+  .anatomy-svg {
+    max-height: 46dvh;
+  }
+  .anatomy-caption {
+    min-height: 0;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .anatomy-controls .text-button {
+    min-height: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-navigation .anatomy-next:not([hidden]) {
+    animation: none;
+  }
+}
