@@ -14,8 +14,11 @@ export const ANATOMY_ART = './instruments/bass4-anatomy.svg';
 export const VIEW = { width: 1000, height: 400 };
 const HL = '#ff5b14';
 const SVGNS = 'http://www.w3.org/2000/svg';
-// Vitesse choisie (×1 ou ×2), gardée d'une page à l'autre pendant la session.
-let SPEED = 1;
+// Flash : courbe fournie par Clément, pic pointu (montée quad-in, retombée quad-out).
+const FLASH_IN = 'cubic-bezier(.11,0,.5,0)';
+const FLASH_OUT = 'cubic-bezier(.5,1,.89,1)';
+// Zoom de l'onde : lent et très amorti (ease-out exponentiel).
+const ZOOM_OUT = 'cubic-bezier(.16,1,.3,1)';
 const SKIP_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5v13l8.5-6.5zm9 0v13l8.5-6.5z"/></svg>';
 
@@ -69,6 +72,8 @@ export const FRAMES = {
   zoom3: [fretX(3) - 6, neckTop(fretX(3)) - 10, G.nut[1] + 12, neckBottom(fretX(3)) + 10],
   // Sillet et cases 1 à 5, avec la place des numéros (cordes à gauche, cases dessous).
   start: [fretX(5) - 8, neckTop(fretX(5)) - 24, G.nut[1] + 34, neckBottom(fretX(5)) + 16],
+  // Cases 3 à 9 : les quatre repères de touche à un point (3, 5, 7, 9) et leurs numéros.
+  inlays: [fretX(9) - 10, neckTop(fretX(9)) - 26, fretX(2) + 10, neckBottom(fretX(9)) + 10],
   // Cases 11 à 13, autour du repère à deux points.
   twelve: [fretX(13) - 14, neckTop(fretX(13)) - 26, fretX(10) + 14, neckBottom(fretX(13)) + 10],
 };
@@ -140,7 +145,7 @@ export const TOUR_CAPTIONS = {
   },
   inlays: {
     title: 'Les repères de touche',
-    text: 'Ces points fixes incrustés aident à compter : ici cases 3 et 5.',
+    text: 'Ces points fixes incrustés aident à compter : ils marquent les cases 3, 5, 7 et 9.',
   },
   travel: { text: 'Plus loin sur le manche…' },
   twelve: {
@@ -187,18 +192,12 @@ export function anatomyMarkup(page) {
     label = tour
       ? 'Animation : la basse, puis chacune de ses parties en surbrillance.'
       : 'La basse, avec un élément en surbrillance.';
-  const speed = tour
-    ? `<div class="anatomy-speed" role="group" aria-label="Vitesse de l’animation">${[1, 2]
-        .map(
-          v =>
-            `<button type="button" data-anatomy-speed="${v}" aria-pressed="${SPEED === v}">×${v}</button>`,
-        )
-        .join('')}</div>`
-    : '';
+  // Pause/lecture et bascule « ×2 » : deux boutons ronds côte à côte, sous la scène.
+  // « Passer » et « Revoir » vivent dans la barre de navigation (anatomyNavigation).
   const controls = tour
-    ? `<p class="anatomy-caption" aria-live="polite"></p><div class="anatomy-controls"><button type="button" class="icon-button accent" data-anatomy-action="pause" aria-label="Mettre en pause">${icon('pause')}</button><button type="button" class="text-button anatomy-skip" data-anatomy-action="skip">${SKIP_ICON}Passer l’animation</button><button type="button" class="text-button anatomy-skip" data-anatomy-action="replay" hidden>${icon('replay')}Revoir l’animation</button></div>`
+    ? `<p class="anatomy-caption" aria-live="polite"></p><div class="anatomy-controls"><button type="button" class="icon-button accent" data-anatomy-action="pause" aria-label="Mettre en pause">${icon('pause')}</button><button type="button" class="icon-button accent anatomy-speed" data-anatomy-speed aria-pressed="false" aria-label="Vitesse double" title="Vitesse double">×2</button></div>`
     : '';
-  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}"><div class="anatomy-stage"><svg class="anatomy-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><g class="anatomy-camera"><g class="anatomy-art"></g><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg>${speed}</div>${controls}</div>`;
+  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}" data-anatomy-variant="${esc(page.variant || 0)}"><div class="anatomy-stage"><svg class="anatomy-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><g class="anatomy-camera"><g class="anatomy-art"></g><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg></div>${controls}</div>`;
 }
 
 let artRequest = null;
@@ -217,6 +216,8 @@ function loadArt() {
 
 const ABORT = Symbol('abort');
 const mounted = new WeakMap();
+// Dernier cadrage filmé : la question suivante repart de là, sans revenir à la vue d'ensemble.
+let lastCamera = null;
 const el = (name, attrs = {}, parent) => {
   const n = document.createElementNS(SVGNS, name);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
@@ -225,8 +226,8 @@ const el = (name, attrs = {}, parent) => {
 };
 
 class AnatomyScene {
-  constructor(root, { onDone, reduced }) {
-    Object.assign(this, { root, onDone, reduced });
+  constructor(root, { onDone, onStart, reduced }) {
+    Object.assign(this, { root, onDone, onStart, reduced });
     this.mode = root.dataset.anatomyMode;
     this.svg = root.querySelector('.anatomy-svg');
     this.camera = root.querySelector('.anatomy-camera');
@@ -239,17 +240,16 @@ class AnatomyScene {
     this.gen = 0;
     this.tasks = [];
     this.anims = [];
+    this.speed = 1;
+    this.prevCamera = lastCamera;
     this.cam = { ...fit(FRAMES.full, 0), z: fitRotated(0) };
     root.addEventListener('click', e => {
-      const v = e.target.closest('[data-anatomy-speed]');
-      if (v) return this.setSpeed(Number(v.dataset.anatomySpeed));
+      if (e.target.closest('[data-anatomy-speed]')) return this.setSpeed(this.speed === 2 ? 1 : 2);
       const b = e.target.closest('[data-anatomy-action]');
       if (!b) return;
       e.preventDefault();
       const action = b.dataset.anatomyAction;
       if (action === 'pause') this.togglePause();
-      if (action === 'skip') this.finish();
-      if (action === 'replay') this.play();
     });
   }
   async start() {
@@ -271,7 +271,7 @@ class AnatomyScene {
       this.gen++;
       return;
     }
-    if (this.last != null && !this.paused) this.time += Math.min(now - this.last, 64) * SPEED;
+    if (this.last != null && !this.paused) this.time += Math.min(now - this.last, 64) * this.speed;
     this.last = now;
     for (const task of [...this.tasks]) task(this.time);
     this.raf = requestAnimationFrame(t => this.loop(t));
@@ -327,6 +327,7 @@ class AnatomyScene {
   }
   setCamera(c) {
     this.cam = c;
+    lastCamera = c;
     this.camera.setAttribute('transform', cameraTransform(c));
   }
   moveCamera(to, ms, gen, ease = easeInOut) {
@@ -350,7 +351,7 @@ class AnatomyScene {
       easing: 'cubic-bezier(.2,.8,.2,1)',
       ...options,
     });
-    a.playbackRate = SPEED;
+    a.playbackRate = this.speed;
     if (this.paused) a.pause();
     this.anims.push(a);
     a.finished.then(
@@ -504,24 +505,29 @@ class AnatomyScene {
     return g;
   }
   /**
-   * Surbrillance dynamique (d'après la vidéo de Clément) : l'élément apparaît d'un coup avec un
-   * léger rebond, puis une onde part de lui, grandit et s'efface. En question, l'onde revient à
-   * chaque battement et l'élément pulse franchement (opacité 1 → 0,3).
+   * Surbrillance dynamique. Le flash suit la courbe fournie par Clément (vidéo « easing flash
+   * rouge ») : montée quad-in jusqu'à un pic pointu, retombée quad-out. Au pic, l'onde part :
+   * elle grandit lentement, très amortie, en s'effaçant. En question, ce battement se répète :
+   * l'élément retombe à 35 % entre deux flashs.
    */
   reveal(g, pulse) {
-    const big = g.dataset.kind === 'part';
+    const big = g.dataset.kind === 'part',
+      line = g.dataset.kind === 'string',
+      rise = 300,
+      zoom = 1700,
+      beat = 2300,
+      peak = 380 / beat;
     g.style.transformBox = 'fill-box';
     g.style.transformOrigin = 'center';
-    this.animate(
-      g,
-      [
-        { opacity: 0, transform: `scale(${big ? 0.94 : 0.55})` },
-        { opacity: 1, transform: `scale(${big ? 1.02 : 1.12})`, offset: 0.55 },
-        { opacity: 1, transform: 'scale(1)' },
-      ],
-      { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.2)' },
-    );
-    const beat = 1600;
+    this.animate(g, [{ opacity: 0 }, { opacity: 1 }], { duration: rise, easing: FLASH_IN });
+    this.animate(g, [{ transform: `scale(${big ? 0.96 : 0.72})` }, { transform: 'scale(1)' }], {
+      duration: 1200,
+      easing: ZOOM_OUT,
+    });
+    const timing = pulse
+      ? { duration: beat, delay: rise, iterations: Infinity, fill: 'none' }
+      : { duration: zoom, delay: rise, fill: 'none' };
+    const until = pulse ? zoom / beat : 1;
     for (const main of g.querySelectorAll('.hl-main')) {
       const ring = main.cloneNode();
       ring.classList.remove('hl-main');
@@ -529,41 +535,44 @@ class AnatomyScene {
       ring.removeAttribute('stroke-dasharray');
       ring.setAttribute(
         'fill-opacity',
-        main.tagName === 'path' && !main.getAttribute('fill-opacity') ? '0' : '.35',
+        main.tagName === 'path' && !main.getAttribute('fill-opacity') ? '0' : '.4',
       );
       ring.style.transformBox = 'fill-box';
       ring.style.transformOrigin = 'center';
       ring.style.opacity = '0';
       g.insertBefore(ring, g.firstChild);
-      const line = g.dataset.kind === 'string',
-        grow = big ? 1.12 : main.tagName === 'circle' ? 2.6 : 1.6,
+      const grow = big ? 1.12 : main.tagName === 'circle' ? 2.6 : 1.6,
         width = Number(main.getAttribute('stroke-width')) || 1,
-        from = line
-          ? { opacity: 0.7, strokeWidth: width }
-          : { opacity: 0.7, transform: 'scale(1)' },
-        to = line
-          ? { opacity: 0, strokeWidth: width * 7 }
-          : { opacity: 0, transform: `scale(${grow})` };
-      this.animate(ring, pulse ? [from, { ...to, offset: 0.6 }, to] : [from, to], {
-        duration: pulse ? beat : 900,
-        delay: 160,
-        iterations: pulse ? Infinity : 1,
-        easing: 'cubic-bezier(.15,.7,.3,1)',
-        fill: 'none',
-      });
+        from = line ? { strokeWidth: width } : { transform: 'scale(1)' },
+        to = line ? { strokeWidth: width * 7 } : { transform: `scale(${grow})` },
+        hold = until < 1 ? [{ ...to, offset: 1 }] : [];
+      // Le zoom et le fondu de l'onde ont chacun leur courbe : deux animations.
+      this.animate(
+        ring,
+        [{ ...from, easing: ZOOM_OUT }, { ...to, offset: until }, ...hold],
+        timing,
+      );
+      this.animate(
+        ring,
+        [
+          { opacity: 0.85, easing: FLASH_OUT },
+          { opacity: 0, offset: until },
+          ...(until < 1 ? [{ opacity: 0, offset: 1 }] : []),
+        ],
+        timing,
+      );
     }
-    // Pulsation franche, sur l'élément seul : l'onde garde son propre fondu.
     if (pulse)
       for (const node of g.querySelectorAll(':scope > :not(.hl-ripple)'))
         this.animate(
           node,
           [
-            { opacity: 1, offset: 0 },
-            { opacity: 1, offset: 0.15 },
-            { opacity: 0.3, offset: 0.6 },
+            { opacity: 1, easing: FLASH_OUT },
+            { opacity: 0.35, offset: peak },
+            { opacity: 0.35, offset: 1 - peak, easing: FLASH_IN },
             { opacity: 1, offset: 1 },
           ],
-          { duration: beat, delay: 520, iterations: Infinity, easing: 'ease-in-out', fill: 'none' },
+          timing,
         );
   }
   /** Rayon des pastilles à l'écran : 14 px, un peu moins sur un téléphone tenu verticalement. */
@@ -646,6 +655,7 @@ class AnatomyScene {
       C = TOUR_CAPTIONS;
     this.paused = false;
     this.syncControls(false);
+    this.onStart?.();
     this.clear();
     this.time = 0;
     this.setCamera({ ...fit(FRAMES.full, 0), z: fitRotated(0) * 0.82 });
@@ -715,12 +725,18 @@ class AnatomyScene {
       this.highlight('nut', 0);
       this.chip((G.nut[0] + G.nut[1]) / 2, neckTop(G.nut[0]) - this.chipGap(), '0');
       await this.wait(3200 + READ, gen);
-      this.clear('overlay');
+      // Repères de touche : les numéros s'effacent, la caméra recule jusqu'aux cases 3 à 9, puis
+      // chaque repère s'allume avec le numéro de sa case.
       this.say(C.inlays);
-      this.highlight('inlay', 3);
-      await this.wait(250, gen);
-      this.highlight('inlay', 5);
-      await this.wait(3200 + READ, gen);
+      await this.fadeOut('labels', 300, gen);
+      this.clear();
+      await this.moveCamera(fit(FRAMES.inlays), 1400, gen);
+      for (const k of [3, 5, 7, 9]) {
+        this.highlight('inlay', k);
+        this.chip(cellX(k), neckTop(cellX(k)) - this.chipGap(), String(k));
+        await this.wait(420, gen);
+      }
+      await this.wait(3000 + READ, gen);
       // 7 bis. Déplacement jusqu'à la case 12.
       this.say(C.travel);
       await this.fadeOut('labels', 300, gen);
@@ -750,10 +766,10 @@ class AnatomyScene {
     this.onDone?.();
   }
   setSpeed(v) {
-    SPEED = v;
+    if (this.mode !== 'tour') return;
+    this.speed = v;
     for (const a of this.anims) a.playbackRate = v;
-    for (const b of this.root.querySelectorAll('[data-anatomy-speed]'))
-      b.setAttribute('aria-pressed', String(Number(b.dataset.anatomySpeed) === v));
+    this.root.querySelector('[data-anatomy-speed]')?.setAttribute('aria-pressed', String(v === 2));
   }
   togglePause() {
     this.paused = !this.paused;
@@ -764,13 +780,10 @@ class AnatomyScene {
     const q = a => this.root.querySelector(`[data-anatomy-action="${a}"]`),
       pause = q('pause');
     if (!pause) return;
-    pause.hidden = done;
-    const speed = this.root.querySelector('.anatomy-speed');
-    if (speed) speed.hidden = done;
+    // Une fois la visite finie, les deux boutons s'effacent sans libérer leur place.
+    pause.parentElement.classList.toggle('is-done', done);
     pause.innerHTML = icon(this.paused ? 'play' : 'pause');
     pause.setAttribute('aria-label', this.paused ? 'Reprendre' : 'Mettre en pause');
-    q('skip').hidden = done;
-    q('replay').hidden = !done;
   }
   // ---- page de question : la caméra rejoint le cadrage, puis la surbrillance s'anime ----
   async showQuiz() {
@@ -779,14 +792,21 @@ class AnatomyScene {
       raw = this.root.dataset.anatomyValue,
       value = /^\d+$/.test(raw) ? Number(raw) : raw,
       target =
-        frame === 'full' ? { ...fit(FRAMES.full, 180), z: fitRotated(180) } : fit(FRAMES[frame]);
-    this.setCamera({ ...fit(FRAMES.full, 180), z: fitRotated(180) });
+        frame === 'full' ? { ...fit(FRAMES.full, 180), z: fitRotated(180) } : fit(FRAMES[frame]),
+      // Nouvel exemple après une erreur : la question repart du même cadrage, sans re-zoom.
+      instant = this.root.dataset.anatomyVariant > 0;
+    // La caméra reste où elle était (page précédente) et ne se déplace que si le cadrage change.
+    const from =
+        this.prevCamera?.r === 180
+          ? this.prevCamera
+          : { ...fit(FRAMES.full, 180), z: fitRotated(180) },
+      same = ['x', 'y', 'z'].every(
+        k => Math.abs(from[k] - target[k]) < 0.01 * (k === 'z' ? 1 : 100),
+      );
+    this.setCamera(instant || same ? target : from);
     this.art.style.opacity = '1';
     try {
-      if (frame !== 'full') {
-        await this.wait(this.reduced ? 0 : 200, gen);
-        await this.moveCamera(target, 1100, gen);
-      }
+      if (!instant && !same) await this.moveCamera(target, 1100, gen);
       this.guard(gen);
       this.highlight(kind, value, { pulse: true });
     } catch (error) {
@@ -796,6 +816,45 @@ class AnatomyScene {
 }
 
 /** Monte la scène si elle ne l'est pas encore (appelé après chaque rendu). */
+/**
+ * Boutons de la barre de navigation pendant la visite : « Passer l'animation » à la place de
+ * Suivant, puis « Revoir l'animation » à la place de Précédent. Symboles à droite du texte.
+ */
+export function anatomyNavigation(done) {
+  return done
+    ? `<button type="button" class="button secondary anatomy-nav" data-anatomy-nav="replay">Revoir l’animation${icon('replay')}</button>`
+    : `<button type="button" class="button secondary anatomy-nav" data-anatomy-nav="skip">Passer l’animation${SKIP_ICON}</button>`;
+}
+/** Exécute « skip » ou « replay » sur la scène montée dans root. */
+export function anatomyCommand(root, action) {
+  const scene = mounted.get(root);
+  if (!scene) return;
+  if (action === 'skip') scene.finish();
+  if (action === 'replay') scene.play();
+}
+/**
+ * Changement de page : le bloc d'animation n'est pas au même endroit (contenu centré, hauteurs
+ * différentes). Le contenu de la nouvelle page part de l'ancienne position et glisse jusqu'à la
+ * sienne (ease-in-out), au lieu d'une coupure. À appeler après chaque rendu.
+ */
+let lastStage = null;
+export function glideAnatomy(content, pageKey) {
+  const stage = content?.querySelector('.anatomy-stage');
+  if (!stage) return void (lastStage = null);
+  // Pendant un glissement, la position mesurée serait faussée : on garde l'ancienne.
+  if (lastStage?.key === pageKey && content.getAnimations?.().length) return;
+  const top = stage.getBoundingClientRect().top,
+    reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (lastStage && lastStage.key !== pageKey && !reduced && content.animate) {
+    const dy = lastStage.top - top;
+    if (Math.abs(dy) > 1)
+      content.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
+        duration: 520,
+        easing: 'cubic-bezier(.65,0,.35,1)',
+      });
+  }
+  lastStage = { key: pageKey, top };
+}
 export function mountAnatomy(root, options = {}) {
   if (!root || mounted.has(root)) return mounted.get(root);
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,

@@ -1963,6 +1963,21 @@
 }
 
 /* Visite animée de la basse (bass-anatomy.js) : une seule scène, filmée par une caméra. */
+/* Sur une même page, le bloc d'animation ne bouge jamais : le contenu reste centré, mais sa
+   hauteur ne change pas (titre sur 2 lignes, verdict et rappel réservés même vides). D'une page
+   à l'autre, glideAnatomy fait glisser le contenu de l'ancienne position à la nouvelle. */
+.course-content:has(.anatomy) > .eyebrow:empty,
+.course-content:has(.anatomy) > h1 + p:empty {
+  display: none;
+}
+.course-content:has(.anatomy) > h1 {
+  display: grid;
+  align-content: end;
+  min-height: 2.3em;
+}
+.course-content:has(.anatomy) > h1 + p {
+  min-height: 1.55em;
+}
 .anatomy {
   display: grid;
   gap: 8px;
@@ -1988,45 +2003,12 @@
   max-height: min(40dvh, 400px);
   margin: auto;
 }
-/* Vitesse ×1 / ×2 : deux petits boutons discrets dans le coin de la scène. */
-.anatomy-speed[hidden] {
-  display: none;
-}
-.anatomy-speed {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  display: flex;
-  padding: 2px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.82);
-  box-shadow: 0 1px 3px rgb(20 30 50 / 0.18);
-}
-.anatomy-speed button {
-  min-width: 34px;
-  min-height: 26px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: #44516b;
-  font: 700 12px/1 var(--font-heading);
-  cursor: pointer;
-}
-.anatomy-speed button[aria-pressed='true'] {
-  background: #e8540f;
-  color: #fff;
-}
-.anatomy-speed button:focus-visible {
-  outline: 2px solid var(--purple);
-  outline-offset: 1px;
-}
 .anatomy-chip text {
   font-family: var(--font-heading);
 }
 .anatomy-caption {
-  /* Titre + deux lignes : la mise en page ne saute pas d'une légende à l'autre. */
-  min-height: 4.6em;
+  /* Titre + trois lignes : la mise en page ne saute pas d'une légende à l'autre. */
+  min-height: 6em;
   max-width: 46ch;
   margin: 2px auto 0;
   font-size: 16px;
@@ -2044,10 +2026,18 @@
 }
 .anatomy-recall {
   max-width: 46ch;
+  min-height: 6em;
   margin: 6px auto 0;
   font-size: 15px;
   line-height: 1.45;
   color: var(--ink);
+}
+@media (min-width: 700px) {
+  .anatomy-recall {
+    min-height: 4.6em;
+  }
+}
+.anatomy-recall:not(:empty) {
   animation: anatomy-recall-in 0.4s ease-out;
 }
 @keyframes anatomy-recall-in {
@@ -2063,12 +2053,19 @@
   justify-content: center;
   gap: 6px 14px;
 }
-.anatomy-skip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* Visite finie : pause et ×2 s'effacent sans libérer leur place (rien ne bouge). */
+.anatomy-controls.is-done > * {
+  visibility: hidden;
 }
-.anatomy-skip svg {
+.anatomy-speed {
+  font: 400 15px/1 var(--font-heading);
+  letter-spacing: -0.02em;
+}
+/* « Passer l'animation » / « Revoir l'animation » : symbole à droite du texte. */
+.anatomy-nav {
+  gap: 8px;
+}
+.anatomy-nav svg {
   width: 18px;
   height: 18px;
   flex: none;
@@ -2088,44 +2085,79 @@
     transform: translateY(10px) scale(0.92);
   }
 }
-/* Téléphone à l'horizontale : la scène à gauche, la consigne et les réponses à droite. */
+/* Téléphone à l'horizontale : la scène à gauche ; à droite, la consigne, la légende de
+   l'animation (titre + description) et les réponses. .course-visual et .anatomy s'effacent
+   (display: contents) pour que leurs enfants se rangent dans la grille de la page. */
 @media (max-height: 600px) and (orientation: landscape) {
   .course-content:has(.anatomy) {
     display: grid;
     grid-template-columns: minmax(0, 1.45fr) minmax(220px, 1fr);
     column-gap: 18px;
-    align-items: center;
+    align-items: start;
   }
   .course-content:has(.anatomy) > * {
     grid-column: 2;
   }
-  .course-content:has(.anatomy) > .course-visual {
-    grid-column: 1;
-    grid-row: 1 / span 6;
-    margin: 0;
+  .course-content:has(.anatomy) > .course-visual,
+  .course-content:has(.anatomy) .anatomy {
+    display: contents;
   }
-  .course-content:has(.anatomy) .eyebrow {
+  .course-content:has(.anatomy) .anatomy-stage {
+    grid-column: 1;
+    grid-row: 1 / span 7;
+  }
+  .course-content:has(.anatomy) .anatomy-controls {
+    grid-column: 1;
+    grid-row: 8;
+    margin-top: 12px;
+  }
+  /* Visite : la légende (titre + description) est centrée en hauteur face à la scène. */
+  .course-content:has(.anatomy.is-tour) .anatomy-caption {
+    grid-row: 1 / span 7;
+    align-self: center;
+    display: grid;
+    align-content: center;
+  }
+  .course-content:has(.anatomy) .anatomy-caption {
+    grid-column: 2;
+    min-height: 4.6em;
+    margin: 4px auto 0;
+  }
+  .course-content:has(.anatomy) > .eyebrow {
     display: none;
   }
+  .course-content:has(.anatomy) > h1 {
+    min-height: auto;
+  }
+  .course-content:has(.anatomy) > h1 + p:empty {
+    display: none;
+  }
+  .course-content:has(.anatomy) > h1 + p {
+    margin: 2px auto 4px;
+    font-size: 13px;
+  }
+  .course-content:has(.anatomy) .anatomy-recall {
+    min-height: 4.3em;
+    margin-top: 2px;
+    margin-bottom: 0;
+    font-size: 13px;
+    line-height: 1.35;
+  }
   .course-content:has(.anatomy) h1 {
-    font-size: 21px;
+    font-size: 20px;
+    margin-bottom: 2px;
   }
   .course-content:has(.anatomy) .course-choices {
     gap: 6px;
-    margin: 8px auto;
+    margin: 4px auto;
   }
   .course-content:has(.anatomy) .course-choices .button {
     min-width: 84px;
     padding-inline: 12px;
   }
   .course-content:has(.anatomy) .course-feedback {
-    margin: 4px 0 0;
-  }
-  .anatomy {
-    gap: 2px;
-  }
-  .anatomy-caption {
-    margin-top: 0;
+    min-height: 22px;
+    margin: 2px 0 0;
   }
   .anatomy-controls {
     gap: 2px 14px;
@@ -2134,9 +2166,8 @@
     max-height: 52dvh;
   }
   .anatomy-caption {
-    min-height: 0;
-    font-size: 13px;
-    line-height: 1.35;
+    font-size: 14px;
+    line-height: 1.4;
   }
   .anatomy-controls .text-button {
     min-height: 32px;

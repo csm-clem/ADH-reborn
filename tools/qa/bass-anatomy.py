@@ -34,7 +34,8 @@ with sync_playwright() as p:
         open_gd01(q)
         assert course(q)['page']['id'] == 'anatomy-tour'
         nxt = q.locator('[data-course-action=next]')
-        assert nxt.is_hidden(), 'Suivant apparaît seulement à la fin de la visite'
+        assert nxt.count() == 0, 'Suivant apparaît seulement à la fin de la visite'
+        assert q.locator('[data-anatomy-nav=skip]').is_visible(), '« Passer » à la place de Suivant'
         if FULL and w == 1280:
             for t in range(0, 96):
                 q.screenshot(path=str(OUT / f'tour-{t:02d}.png'))
@@ -47,9 +48,12 @@ with sync_playwright() as p:
             cap = q.locator('.anatomy-caption').text_content(); q.wait_for_timeout(3500)
             assert q.locator('.anatomy-caption').text_content() == cap
             q.locator('[data-anatomy-action=pause]').click()
-            q.locator('[data-anatomy-action=skip]').click()
+            # ×2 : bascule ronde à côté de la pause.
+            q.locator('[data-anatomy-speed]').click()
+            assert q.locator('[data-anatomy-speed]').get_attribute('aria-pressed') == 'true'
+            q.locator('[data-anatomy-nav=skip]').click()
         nxt.wait_for(state='visible', timeout=60000)
-        assert q.locator('[data-anatomy-action=replay]').is_visible()
+        assert q.locator('[data-anatomy-nav=replay]').is_visible(), '« Revoir » à la place de Précédent'
         q.wait_for_timeout(600)
         assert 'Voilà votre basse' in q.locator('.anatomy-caption').text_content()
         assert not fits(q), fits(q)
@@ -60,6 +64,8 @@ with sync_playwright() as p:
             q.wait_for_timeout(1500)
             state = course(q); page = state['page']
             if page.get('visual') != 'anatomy': break
+            stage_top = lambda: q.locator('.anatomy-stage').evaluate('e => Math.round(e.getBoundingClientRect().top)')
+            top0 = stage_top()
             if page['id'] in ('anatomy-part', 'anatomy-cell-number'):
                 wrong = next(c['value'] for c in page['quiz']['choices'] if c['value'] != page['quiz']['answer'])
                 q.locator(f'[data-course-action=answer][data-value="{wrong}"]').click(); q.wait_for_timeout(300)
@@ -70,6 +76,7 @@ with sync_playwright() as p:
                 assert q.locator('.course-choices .is-answer-wrong').count() == 0
                 page = course(q)['page']
                 assert page['variant'] == 1
+                assert stage_top() == top0, 'une mauvaise réponse ne déplace pas l’animation'
             q.screenshot(path=str(OUT / f'{page["id"]}-{w}x{ht}.png'))
             assert not fits(q), (page['id'], fits(q))
             assert q.locator('.anatomy-hl').count() >= 1, page['id']
@@ -78,6 +85,7 @@ with sync_playwright() as p:
             assert q.locator('.anatomy-hl').count() >= 1, 'la surbrillance survit à la réponse'
             assert q.locator('.course-choices .is-answer-correct').count() == 1
             assert q.locator('.anatomy-recall strong').text_content(), 'rappel de la description'
+            assert stage_top() == top0, ('une bonne réponse ne déplace pas l’animation', w, page['id'], top0, stage_top())
             if page['id'] == 'anatomy-part': q.screenshot(path=str(OUT / f'{page["id"]}-right-{w}x{ht}.png'))
             q.locator('[data-course-action=next]').click()
         checks.append({'viewport': [w, ht], 'reached': page['id']})
@@ -88,8 +96,8 @@ with sync_playwright() as p:
     open_gd01(q); q.wait_for_timeout(600)
     tr = q.locator('.anatomy-camera').get_attribute('transform')
     q.screenshot(path=str(OUT / 'reduced-start.png'))
-    q.locator('[data-anatomy-action=skip]').click()
-    assert q.locator('[data-course-action=next]').is_visible()
+    q.locator('[data-anatomy-nav=skip]').click()
+    q.locator('[data-course-action=next]').wait_for(state='visible', timeout=5000)
     checks.append({'reducedMotion': True, 'firstFrame': tr})
     ctx.close(); b.close()
 (OUT / 'validation.json').write_text(json.dumps({'checks': checks, 'errors': errors}, ensure_ascii=False, indent=2))

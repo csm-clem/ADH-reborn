@@ -270,6 +270,14 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+/* Bouton rond à bascule (ex. vitesse ×2) : plein quand il est actif. */
+.icon-button.accent[aria-pressed='true'] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
 /* Course answers: a clear green when right; the wrong choice turns red for a second before a
    new example. The text below the choices repeats the verdict, so color is never the only cue. */
 .button.is-answer-correct:disabled,

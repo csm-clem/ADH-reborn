@@ -32,13 +32,13 @@ function anatomyPages() {
     {
       id: 'anatomy-tour',
       title: 'Découvrez votre basse',
-      text: 'Regardez : chaque partie s’allume à son tour.',
+      text: '',
       visual: 'anatomy-tour',
     },
     quiz(
       'anatomy-part',
       'Quelle partie est en surbrillance ?',
-      'Touchez son nom.',
+      '',
       {
         frame: 'full',
         kind: 'part',
@@ -57,7 +57,7 @@ function anatomyPages() {
       quiz(
         'anatomy-' + kind,
         'Quel élément est en surbrillance ?',
-        'Touchez son nom.',
+        '',
         { frame: 'start', kind, values },
         kind,
         ELEMENTS,
@@ -66,7 +66,7 @@ function anatomyPages() {
     quiz(
       'anatomy-string-number',
       'Quel est le numéro de cette corde ?',
-      'Touchez son numéro.',
+      '',
       {
         frame: 'start',
         kind: 'string',
@@ -94,7 +94,7 @@ function anatomyPages() {
     quiz(
       'anatomy-twelve',
       'Ce repère à deux points marque quelle case ?',
-      'Touchez la bonne case.',
+      '',
       { frame: 'twelve', kind: 'inlay', values: [12] },
       'c12',
       [option('c5', 'Case 5'), option('c9', 'Case 9'), option('c12', 'Case 12')],
@@ -651,7 +651,8 @@ export function coursePage(course, record) {
   if (!variant || !base.quiz) return { ...base, variant };
   const p = structuredClone(base);
   p.variant = variant;
-  p.text = 'Un autre exemple. À vous de repérer !';
+  // La visite de la basse garde sa consigne : rien ne bouge autour de l'animation.
+  if (p.visual !== 'anatomy') p.text = 'Un autre exemple. À vous de repérer !';
   if (p.visual === 'open-choice' && variant % 2) {
     p.points.reverse();
     p.quiz.answer = p.quiz.answer === 'left' ? 'right' : 'left';

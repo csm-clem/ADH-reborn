@@ -3,7 +3,14 @@ import { betaCourses, courseCompleted, coursePage } from './beta-courses.js';
 import { miniatureNeck, neckBase, layoutMiniature, bindScrollableNeck } from './neck-view.js';
 import { neckGeometry, noteName, pitchLabel, notationFor } from './core.js';
 import { INSTRUMENT_IMAGES } from './instrument-art.js';
-import { anatomyMarkup, anatomyRecall, mountAnatomy } from './bass-anatomy.js';
+import {
+  anatomyCommand,
+  anatomyMarkup,
+  glideAnatomy,
+  anatomyNavigation,
+  anatomyRecall,
+  mountAnatomy,
+} from './bass-anatomy.js';
 const esc = v =>
   String(v).replace(
     /[&<>"']/g,
@@ -104,6 +111,12 @@ export class CourseController {
     );
     root.addEventListener('click', e => {
       if (!this.active) return;
+      const nav = e.target.closest('[data-anatomy-nav]');
+      if (nav)
+        return anatomyCommand(
+          document.querySelector('.course-page .anatomy'),
+          nav.dataset.anatomyNav,
+        );
       const button = e.target.closest('[data-course-action]');
       if (!button) return;
       e.preventDefault();
@@ -173,7 +186,12 @@ export class CourseController {
       }, 1000);
       return;
     }
-    this.message = correct ? 'Bien repéré !' : 'Regardez encore. Vous pouvez réessayer.';
+    // Basse : le rappel du terme suffit, pas de « Bien repéré ! ».
+    this.message = correct
+      ? page.anatomy
+        ? ''
+        : 'Bien repéré !'
+      : 'Regardez encore. Vous pouvez réessayer.';
     this.lastCorrect = correct;
     if (!correct) {
       this.record.variants ||= {};
@@ -339,6 +357,10 @@ export class CourseController {
       p = this.page;
     if (!c || !p) return '';
     const passed = this.record.correct.includes(p.id),
+      anatomy = p.visual === 'anatomy' || p.visual === 'anatomy-tour',
+      tour = p.visual === 'anatomy-tour',
+      // Visite en cours : « Passer » remplace Suivant ; finie : « Revoir » remplace Précédent.
+      tourDone = this.toursSeen.has(this.active + ':' + p.id),
       // Rappel pédagogique après une bonne réponse : le terme et sa description.
       recall = passed && p.anatomy ? anatomyRecall(p) : null,
       scope = this.pilot.catalog.byScope.get(c.scopeId),
@@ -365,22 +387,31 @@ export class CourseController {
               )
               .join('')}</div></details>`
           : '';
-    return `<main id="main-content" tabindex="-1" class="course-page"><header class="game-header"><button class="icon-button" data-course-action="close" aria-label="Retour au chapitre">${this.icon('back')}</button><div><strong>${esc(c.title)}</strong><small>${this.record.index + 1} / ${c.pages.length}</small></div><button class="text-button" data-course-action="skip">Ignorer</button></header><section class="course-content"><p class="eyebrow">${p.quiz ? 'À vous de repérer' : 'Une notion à la fois'}</p><h1 tabindex="-1">${esc(p.title)}</h1><p>${esc(p.text)}</p><div class="course-visual">${this.visual(p)}</div>${choices}<p class="course-feedback ${this.lastCorrect ? 'is-correct' : ''}" role="status">${esc(this.message || '')}</p>${recall ? `<p class="anatomy-recall"><strong>${esc(recall.title)}</strong>${esc(recall.text)}</p>` : ''}</section><nav class="course-navigation">${this.record.index ? '<button class="button secondary" data-course-action="back">Précédent</button>' : '<span></span>'}${p.listen ? `<button class="icon-button" data-course-action="listen" aria-label="Écouter cet exemple" ${this.getState().sound ? '' : 'disabled'}>${this.icon('play')}</button>` : ''}<button class="button primary${p.visual === 'anatomy-tour' ? ' anatomy-next' : ''}" data-course-action="next" ${p.quiz && !passed ? 'disabled' : ''} ${this.tourPending(p) ? 'hidden' : ''}>${this.record.index === c.pages.length - 1 ? 'Terminer' : 'Suivant →'}</button></nav></main>`;
+    return `<main id="main-content" tabindex="-1" class="course-page"><header class="game-header"><button class="icon-button" data-course-action="close" aria-label="Retour au chapitre">${this.icon('back')}</button><div><strong>${esc(c.title)}</strong><small>${this.record.index + 1} / ${c.pages.length}</small></div><button class="text-button" data-course-action="skip">Ignorer</button></header><section class="course-content"><p class="eyebrow">${anatomy ? '' : p.quiz ? 'À vous de repérer' : 'Une notion à la fois'}</p><h1 tabindex="-1"${tour ? ' class="visually-hidden"' : ''}>${esc(p.title)}</h1><p>${esc(p.text)}</p><div class="course-visual">${this.visual(p)}</div>${choices}<p class="course-feedback ${this.lastCorrect ? 'is-correct' : ''}" role="status">${esc(this.message || '')}</p>${p.anatomy ? `<p class="anatomy-recall">${recall ? `<strong>${esc(recall.title)}</strong>${esc(recall.text)}` : ''}</p>` : ''}</section><nav class="course-navigation">${tour && tourDone ? anatomyNavigation(true) : this.record.index ? '<button class="button secondary" data-course-action="back">Précédent</button>' : '<span></span>'}${p.listen ? `<button class="icon-button" data-course-action="listen" aria-label="Écouter cet exemple" ${this.getState().sound ? '' : 'disabled'}>${this.icon('play')}</button>` : ''}${tour && !tourDone ? anatomyNavigation(false) : `<button class="button primary${tour ? ' anatomy-next' : ''}" data-course-action="next" ${p.quiz && !passed ? 'disabled' : ''}>${this.record.index === c.pages.length - 1 ? 'Terminer' : 'Suivant →'}</button>`}</nav></main>`;
   }
   layout() {
     const scene = document.querySelector('.course-page .anatomy');
     if (scene) {
       const course = this.active,
         id = this.page?.id;
+      const key = course + ':' + id;
       mountAnatomy(scene, {
         onDone: () => {
-          const key = course + ':' + id;
           if (this.active !== course || this.toursSeen.has(key)) return;
           this.toursSeen.add(key);
           this.renderApp();
         },
+        onStart: () => {
+          if (this.active !== course || !this.toursSeen.has(key)) return;
+          this.toursSeen.delete(key);
+          this.renderApp();
+        },
       });
     }
+    glideAnatomy(
+      document.querySelector('.course-page .course-content'),
+      this.active + ':' + this.page?.id,
+    );
     document
       .querySelectorAll('.course-page .shared-neck[data-neck-start]')
       .forEach(svg => layoutMiniature(svg, this.profile));

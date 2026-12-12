@@ -6,7 +6,7 @@ Ce sont les seuls termes techniques qu'un écran peut afficher sans les explique
 |---|---|---|
 | Corde 1, corde 6… | Les cordes sont numérotées de l'aiguë (corde 1, en haut du schéma) vers la grave. | Guide débutant ; cours « Le diagramme du manche » |
 | Case | Espace entre deux barrettes. Son numéro grandit en allant vers le corps de l'instrument ; plus grand = plus aigu. Une case = un demi-ton. | Cours « Le diagramme du manche » ; « une case = un demi-ton » **pas encore enseigné** |
-| Sillet | Barre épaisse au début du manche. | Guide débutant |
+| Sillet | Pièce claire au début du manche, d'où partent les cases. Compté comme case 0 (voir « Case 0 »). | Guide débutant ; visite animée du cours « Votre instrument » (basse 4 cordes) |
 | À vide | Corde jouée sans appuyer sur une case (case 0). | Guide débutant |
 | Repère fixe → **repère de touche** | Point incrusté sur le manche, qui aide à compter les cases. Ce n'est jamais une note. À la case 12, il a deux points. | Visite animée du cours « Votre instrument » (basse 4 cordes, sous le nom « repère de touche ») ; guide débutant et cours « Le diagramme du manche » (encore « repère fixe », à harmoniser : dft-roadmap#58) |
 | Corps, tête, manche | Les trois parties de l'instrument : le corps porte les micros, la tête les mécaniques, le manche reçoit les doigts. | Visite animée du cours « Votre instrument » (basse 4 cordes) |
@@ -33,7 +33,7 @@ Ce sont les seuls termes techniques qu'un écran peut afficher sans les explique
 | contrat d'exercice | exercice |
 | synthèse | récapitulatif |
 | périmètre | partie du manche |
-| vos repères (au sens « notes apprises ») | vos notes, les notes apprises. « Repère » désigne seulement le repère fixe du manche. |
+| vos repères (au sens « notes apprises ») | vos notes, les notes apprises. « Repère » désigne seulement le repère de touche du manche. |
 | votre première corde | le numéro réel de la corde (« corde 6 ») |
 | grandes cases | numéros de case plus grands |
 

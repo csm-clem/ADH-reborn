@@ -10,6 +10,7 @@ import {
   anatomyMarkup,
   anatomyRecall,
   TOUR_CAPTIONS,
+  anatomyNavigation,
   VIEW,
   anatomyTarget,
   cellX,
@@ -144,7 +145,35 @@ test('Une bonne réponse rappelle le terme et sa description ; les éléments no
 test('Le format de la scène est large, pour laisser la hauteur aux explications sur téléphone', () => {
   assert.ok(VIEW.width / VIEW.height >= 2.4);
   const html = anatomyMarkup({ id: 'anatomy-tour', visual: 'anatomy-tour', anatomy: {} });
-  assert.match(html, /data-anatomy-speed="2"/);
+  // Pause et ×2 : deux boutons ronds côte à côte ; ×2 est une bascule.
   assert.match(html, /class="icon-button accent" data-anatomy-action="pause"/);
-  assert.match(html, /data-anatomy-action="skip"/);
+  assert.match(
+    html,
+    /class="icon-button accent anatomy-speed" data-anatomy-speed aria-pressed="false"/,
+  );
+  // « Passer » et « Revoir » vivent dans la barre de navigation, symbole à droite du texte.
+  assert.doesNotMatch(html, /data-anatomy-action="skip"/);
+  assert.match(anatomyNavigation(false), /data-anatomy-nav="skip">Passer l’animation<svg/);
+  assert.match(anatomyNavigation(true), /data-anatomy-nav="replay">Revoir l’animation<svg/);
+});
+
+test('Les repères de touche : un cadrage sur les cases 3 à 9, une description qui les nomme', () => {
+  for (const [x, y, , k] of GEOMETRY.inlays.filter(i => [3, 5, 7, 9].includes(i[3]))) {
+    assert.ok(inside(FRAMES.inlays, x, y), `repère ${k}`);
+    assert.ok(inside(FRAMES.inlays, cellX(k), neckTop(cellX(k)) - 10), `numéro ${k}`);
+  }
+  assert.match(TOUR_CAPTIONS.inlays.text, /3, 5, 7 et 9/);
+});
+
+test('Questions de la basse : ni surtitre ni consigne superflue, et la consigne ne change pas d’un exemple à l’autre', () => {
+  const course = gd01('bass4');
+  assert.equal(course.pages[0].text, '');
+  course.pages.forEach((page, index) => {
+    if (page.visual !== 'anatomy') return;
+    assert.doesNotMatch(page.text, /Touchez/);
+    const next = coursePage(course, { index, variants: { [page.id]: 1 } });
+    assert.equal(next.text, page.text, page.id);
+  });
+  const quiz = anatomyMarkup({ ...course.pages[2], variant: 1 });
+  assert.match(quiz, /data-anatomy-variant="1"/, 'nouvel exemple affiché sans re-zoom');
 });
