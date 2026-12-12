@@ -62,7 +62,7 @@ export function betaCatalog(profile, { notation = 'international', full = true }
       scopes.push({
         id: 'c24s' + (string + 1),
         title: 'Corde ' + (profile.tuning.length - string),
-        subtitle: 'À vide → case 24',
+        subtitle: 'Manche entier : à vide → case 24',
         zone: { start: 0, end: 24 },
         prefix: 'c24s' + (string + 1) + '-',
         strings: [string],
@@ -176,7 +176,7 @@ export function betaCatalog(profile, { notation = 'international', full = true }
           id: scope.id + '-co',
           kind: 'course',
           courseId: scope.id + '-co',
-          title: scope.id === 'z3' ? 'La douzième case' : 'Un même nom, plusieurs places',
+          title: scope.id === 'z3' ? 'La douzième case' : 'Un même nom, plusieurs positions',
           subtitle: 'Relier les notes naturelles',
           phase: 'natural',
           activityIds: [],

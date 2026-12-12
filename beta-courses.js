@@ -35,7 +35,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     ['string', 'corde', 'Une corde : une ligne sur le dessin.'],
     ['fret', 'frette', 'Une frette : la barre métallique.'],
     ['cell', 'case', 'Une case : l’espace entre deux frettes.'],
-    ['nut', 'sillet', 'Le sillet : la barre verticale épaisse au départ.'],
+    ['nut', 'sillet', 'Le sillet : la barre verticale épaisse au début du manche.'],
   ];
   const elementPages = features.flatMap(([feature, label, text], i) => [
     {
@@ -122,7 +122,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
         : []),
       {
         id: 'address',
-        title: 'Une corde + une case = une place',
+        title: 'Une corde + une case = une position',
         text: `Exemple : corde ${n}, case 2.`,
         visual: 'neck',
         points: [pressed],
@@ -131,7 +131,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
       ...coordinates.map((target, i) => ({
         id: 'coordinate-' + i,
         title: `Corde ${n - target.string} · ${target.fret ? 'case ' + target.fret : 'à vide'}`,
-        text: 'Touchez cette place sur le dessin.',
+        text: 'Touchez cette position sur le dessin.',
         visual: 'neck',
         points: [],
         quiz: { kind: 'position', target },
@@ -248,7 +248,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     {
       id: 'octave',
       title: 'Un nom, plusieurs hauteurs',
-      text: `${pitchLabel(anchor.midi, notation)} et ${pitchLabel(anchor.midi + 12, notation)} : même nom, une octave plus haut.`,
+      text: `${pitchLabel(anchor.midi + 12, notation)} porte le même nom que ${pitchLabel(anchor.midi, notation)} et sonne une octave plus haut. Le chiffre indique l’octave. ${(typeof notation === 'object' ? notation.system : notation) === 'latin' ? 'En Do · Ré · Mi, le La du diapason (440 Hz) s’écrit La3.' : 'En C · D · E, le La du diapason (440 Hz) s’écrit A4.'}`,
       visual: 'pitch-cards',
       points: octave,
       listen: octave.map(p => p.midi),
@@ -273,7 +273,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     {
       id: 'higher-pitch',
       title: 'Quelle note est la plus aiguë ?',
-      text: 'Le chiffre repère l’octave.',
+      text: 'Le chiffre indique l’octave.',
       visual: 'pitch-cards',
       points: octave,
       quiz: choice('higher', [
@@ -283,7 +283,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     },
     {
       id: 'actions-example',
-      title: 'Un point à nommer, une note à retrouver',
+      title: 'Une pastille à nommer, une note à retrouver',
       text: `Voici ${pitchLabel(nameTarget.midi, notation)} et ${pitchLabel(findTarget.midi, notation)}. Le nom dit quoi chercher ; le numéro dit sur quelle corde.`,
       visual: 'neck',
       points: [nameTarget, findTarget],
@@ -291,7 +291,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     },
     {
       id: 'name-point',
-      title: 'Quel est le nom de ce point ?',
+      title: 'Quel est le nom de cette pastille ?',
       text: 'Choisissez son nom avec le chiffre.',
       visual: 'neck',
       points: [nameTarget],
@@ -304,7 +304,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     {
       id: 'find-point',
       title: `Retrouvez ${pitchLabel(findTarget.midi, notation)} · corde ${n - findTarget.string}`,
-      text: 'Touchez sa place sur le dessin.',
+      text: 'Touchez sa position sur le dessin.',
       visual: 'neck',
       points: [],
       quiz: { kind: 'position', target: findTarget },
@@ -313,7 +313,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
       ? [
           {
             id: 'same-height',
-            title: 'Une hauteur, deux places',
+            title: 'Un même son, deux positions',
             text: `Ces deux positions donnent ${pitchLabel(pair[0].midi, notation)}. La consigne précise la corde.`,
             visual: 'neck',
             points: pair,
@@ -362,7 +362,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
             ...[0, Math.floor(scope.zone.end / 2), scope.zone.end].map(fret => ({
               id: 'address-' + fret,
               title: `Corde ${n - target.string} · ${fret ? 'case ' + fret : 'à vide'}`,
-              text: 'Touchez sa place. Les boutons restent disponibles.',
+              text: 'Touchez sa position. Les boutons restent disponibles.',
               visual: 'neck',
               points: [],
               quiz: {
@@ -379,7 +379,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
                 : scope.title,
               text: isZone
                 ? scope.zone.start
-                  ? `La case ${scope.zone.start} reste la même place dans les deux dessins.`
+                  ? `La case ${scope.zone.start} reste la même case dans les deux dessins.`
                   : 'Retrouvez les cordes à vide, puis suivez leurs cases.'
                 : scope.kind === 'duo'
                   ? 'Deux cordes voisines. Regardez le numéro demandé avant de toucher une case.'
@@ -392,7 +392,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
               title: 'Où commence cette zone ?',
               text: scope.zone.start
                 ? 'La première case affichée n’est pas une corde à vide.'
-                : 'Le départ des cordes se trouve avant le sillet.',
+                : 'Les cordes à vide se jouent avant le sillet.',
               visual: 'neck',
               points: [],
               quiz: choice(String(scope.zone.start), [
@@ -406,7 +406,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
             ...[target, at(profile, lastString, scope.zone.end)].map((target, i) => ({
               id: 'address-' + i,
               title: `Corde ${n - target.string} · ${target.fret ? 'case ' + target.fret : 'à vide'}`,
-              text: 'Retrouvez ce croisement.',
+              text: 'Touchez cette position.',
               visual: 'neck',
               points: [],
               quiz: { kind: 'position', target },
@@ -491,15 +491,15 @@ export function betaCourses(profile, catalog, notation = 'international') {
       if (!pages.length)
         pages.push({
           id: 'one-place',
-          title: 'Une place par nom dans ce cadre',
-          text: 'Ici, aucune paire naturelle à comparer. Vos repères restent disponibles dans les mélanges.',
+          title: 'Une seule position par nom ici',
+          text: 'Ici, aucune paire de notes naturelles à comparer. Vous retrouverez ces notes dans les mélanges.',
           visual: 'neck',
           points: scope.plan.natural.slice(0, 1),
           showNames: true,
         });
       add(
         id,
-        alteredOnly ? 'Vos cordes à la douzième case' : 'Un même nom, plusieurs places',
+        alteredOnly ? 'Vos cordes à la douzième case' : 'Un même nom, plusieurs positions',
         'Relier les noms, les hauteurs et les octaves réellement présents.',
         pages,
         scope.id,
@@ -511,7 +511,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     {
       id: 'height-frets',
       title: 'Grave et aigu sur une corde',
-      text: 'Sur une même corde, vers le sillet et les petits numéros de case, la note devient plus grave. Vers les cases élevées, elle devient plus aiguë. Écoutez les cases 0, 2 puis 4.',
+      text: 'Sur une même corde, chaque case vers le corps de l’instrument monte d’un demi-ton : c’est le plus petit écart entre deux notes. Vers le sillet et les petits numéros de case, la note devient plus grave. Écoutez les cases 0, 2 puis 4.',
       visual: 'neck',
       points: [0, 2, 4].map(f => at(profile, 0, f)),
       showNames: true,
@@ -522,7 +522,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     heightPages.push({
       id: 'height-strings',
       title: 'Grave et aigu entre les cordes',
-      text: 'Dans cet accordage, à case égale, les cordes aux petits numéros sonnent plus aigu. Vers les grands numéros, le son devient plus grave. Comparez ces cordes à vide. Pour deux cases différentes, il faut calculer leur hauteur avec l’accordage.',
+      text: 'Dans cet accordage, à case égale, les cordes aux petits numéros sonnent plus aigu. Vers les grands numéros, le son devient plus grave. Comparez ces cordes à vide.',
       visual: 'neck',
       points: [0, 1, 2].map(s => at(profile, s, 0)),
       showNames: true,
@@ -532,7 +532,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     heightPages.push({
       id: 'g-b-interval',
       title: 'Sol–Si : le petit décalage',
-      text: `En accordage standard, les cordes voisines sont séparées par cinq demi-tons, sauf Sol (corde 3) vers Si (corde 2) : quatre demi-tons. La corde 3, case 4, donne donc ${pitchLabel(59, notation)}, exactement comme la corde de Si à vide. Deux places, une même hauteur sonore. Cette organisation facilite des doigtés d’accords usuels. Une quarte au-dessus de Sol donnerait Do.`,
+      text: `En accordage standard, les cordes voisines sont séparées par cinq demi-tons, sauf entre la corde 3 (Sol) et la corde 2 (Si) : quatre demi-tons. La corde 3, case 4, donne donc ${pitchLabel(59, notation)}, exactement comme la corde de Si à vide. Deux positions, un même son. Cette organisation facilite des doigtés d’accords usuels.`,
       visual: 'neck',
       points: [at(profile, 3, 4), at(profile, 4, 0)],
       showNames: true,

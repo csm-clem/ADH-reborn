@@ -764,7 +764,7 @@ ROOT.addEventListener('click', e => {
     const body =
       help === 'stars'
         ? RATING_HELP
-        : '<p>Un nouveau record de précision signifie une proportion de bonnes premières réponses supérieure à votre meilleur résultat du même exercice et de ce même accordage.</p><p>À précision égale, une moyenne plus courte peut donner un record de fluidité. Seules les bonnes réponses sans aide et aux temps valides contribuent à cette moyenne.</p>';
+        : '<p>Un nouveau record de précision signifie une proportion de bonnes premières réponses supérieure à votre meilleur résultat du même exercice et de ce même accordage.</p><p>À précision égale, une moyenne plus courte peut donner un record de vitesse. Seules les bonnes réponses sans aide et aux temps valides contribuent à cette moyenne.</p>';
 
     openCompactDialog(title, body);
     return;

@@ -128,7 +128,7 @@ test('Discovery freezes after all exact positions are found, for either input ro
   assert.equal(JSON.stringify(c.session), state);
   assert.equal(sounds.length, count);
   assert.match(c.positionButtons(), /button disabled data-pilot-action="position"/);
-  assert.match(c.discoveryCounter(), /Tous retrouvés/);
+  assert.match(c.discoveryCounter(), /Toutes trouvées/);
 });
 test('Every achievement has bounded progress, qualified results, and no premature 100%', () => {
   const defs = Object.fromEntries(ACHIEVEMENTS.map(d => [d.id, d])),

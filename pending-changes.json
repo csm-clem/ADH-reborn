@@ -121,6 +121,21 @@
       "id": "ped01-glossary-plain-words-20261209",
       "type": "improvement",
       "text": "Vocabulaire simplifié : les écrans et les succès ne parlent plus de bilan, couverture, famille, contrat ou synthèse, mais d’exercice final, de récapitulatif et de positions réussies. « Repère » désigne seulement les points fixes du manche ; vos acquis s’appellent désormais vos notes."
+    },
+    {
+      "id": "ped01-plain-instructions-20261213",
+      "type": "improvement",
+      "text": "Consignes plus claires : une seule façon de nommer une position du manche, des questions « Quelle note ? » sans le mot hauteur, des indices au vouvoiement, des découvertes rédigées de la même manière pour chaque note, et l’Arcade expliquée en trois règles."
+    },
+    {
+      "id": "ped01-theory-fixes-20261213",
+      "type": "improvement",
+      "text": "Théorie : une case vaut un demi-ton, et l’app le dit. Le chiffre d’octave est expliqué à sa première apparition. Les dièses et bémols sont présentés comme une case au-dessus ou au-dessous d’une note. Le guide des noms de notes précise quelles tonalités contiennent quels dièses et bémols."
+    },
+    {
+      "id": "ped01-french-default-notation-20261213",
+      "type": "improvement",
+      "text": "Sur un appareil réglé en français, la configuration propose Do · Ré · Mi par défaut."
     }
   ]
 }

@@ -6,6 +6,16 @@ const esc = v =>
     /[&<>"']/g,
     c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
+/** First pitch question: says what the octave digit means, with two notes of the exercise. */
+function octaveExample(module, notation) {
+  const midis = [...new Set((module.pool || []).map(p => p.midi))].sort((a, b) => a - b);
+  if (midis.length < 2)
+    return 'Le chiffre indique l’octave : plus il est grand, plus la note est aiguë.';
+  const pair = midis
+    .flatMap(a => midis.filter(b => b > a && (b - a) % 12 === 0).map(b => [a, b]))
+    .at(0) || [midis[0], midis.at(-1)];
+  return `Le chiffre indique l’octave : ${pitchLabel(pair[0], notation)} est plus grave que ${pitchLabel(pair[1], notation)}.`;
+}
 export function introductionFor(
   module,
   stage,
@@ -24,7 +34,8 @@ export function introductionFor(
     if (module.kind === 'opens') {
       key = 'explore';
       title = 'Vos cordes à vide';
-      text = 'Touchez chaque corde à vide, avant le sillet (la barre verticale épaisse).';
+      text =
+        'Touchez chaque corde à vide, juste avant le sillet : son nom s’affiche et elle sonne.';
     } else {
       key =
         'family-' +
@@ -33,28 +44,21 @@ export function introductionFor(
       const n = noteName(module.pitchClass, notation),
         registers = [...new Set(module.focus.map(p => pitchLabel(p.midi, notation)))].join(', ');
       title = 'Tous les ' + n;
-      text = {
-        4: `${registers} : même nom, plusieurs hauteurs. Touchez chaque point.`,
-        9: `Voici les ${n}. Retrouvez-les sur les différentes cordes.`,
-        2: `Cherchez chaque ${n}. Le chiffre distingue les hauteurs.`,
-        7: `Repérez les ${n}, du plus grave au plus aigu.`,
-        11: `Voici ${registers}. Retenez leurs places.`,
-        5: `Découvrez ${n}. Touchez tous ses emplacements.`,
-        0: `Tous ces points sont des ${n}. Même nom, plusieurs sons.`,
-        6: `Voici ${n}. ${n.includes('♭') ? '♭ = bémol' : '♯ = dièse'}. Touchez chaque point.`,
-        1: `Une nouvelle note : ${n}. Trouvez toutes ses places.`,
-        8: `Voici les ${n}. Essayez-les dans un autre ordre.`,
-        3: `Associez ${n} à chaque point. Le chiffre indique la hauteur.`,
-        10: `Cherchez tous les ${n}. Gardez leurs places en tête.`,
-      }[module.pitchClass];
+      const count = module.focus.length,
+        accidental = n.includes('♯')
+          ? `${n} (${n.replace('♯', ' dièse')}) : une case au-dessus de ${noteName(module.pitchClass - 1, notation)}. `
+          : n.includes('♭')
+            ? `${n} (${n.replace('♭', ' bémol')}) : une case en dessous de ${noteName(module.pitchClass + 1, notation)}. `
+            : '';
+      text = `${accidental}Touchez les ${count} positions de ${n} : chacune sonne. Le chiffre indique l’octave.`;
       const heights = new Set(module.focus.map(p => p.midi));
       if (module.focus.length === 1) {
         const p = module.focus[0];
-        text = `${registers} : corde ${stringCount - p.string}, ${p.fret ? 'case ' + p.fret : 'à vide'}. Repérez cette place.`;
+        text = `${registers} : corde ${stringCount - p.string}, ${p.fret ? 'case ' + p.fret : 'à vide'}. Touchez cette position.`;
       } else if (module.strings?.length === 1)
-        text = `Sur cette corde : ${registers}. Le même nom revient à une autre octave.`;
+        text = `Sur cette corde : ${registers}. Même nom, une octave plus haut.`;
       else if (heights.size === 1)
-        text = `${registers} se joue à ${module.focus.length} endroits. Ces positions donnent la même hauteur.`;
+        text = `${registers} se joue à ${module.focus.length} positions : le même son à plusieurs endroits.`;
       if (
         module.pitchClass === 11 &&
         module.scopeId === 'z1' &&
@@ -71,15 +75,15 @@ export function introductionFor(
       (question?.evaluation ? '-evaluation' : '');
     if (question?.mode === 'name') {
       title =
-        question?.answerKind === 'pitch' ? 'Quelle est cette hauteur ?' : 'Quelle est cette note ?';
+        question?.answerKind === 'pitch' ? 'Quelle note, avec son chiffre ?' : 'Quelle note ?';
       text =
         question?.answerKind === 'pitch'
-          ? 'Regardez le point. Touchez son nom avec le bon chiffre.'
-          : 'Regardez le point. Touchez son nom dans la roue.';
+          ? `Regardez la pastille. Touchez son nom avec son chiffre. ${octaveExample(module, notation)}`
+          : 'Regardez la pastille. Touchez son nom dans la roue.';
       kind = 'name';
     } else {
       title = 'Trouvez cette note';
-      text = 'Lisez la note et le numéro de corde. Touchez sa place.';
+      text = 'Lisez la note et le numéro de corde. Touchez sa position.';
       kind = 'find';
     }
     if (module.kind === 'mix' && !seen.includes('mix-intro')) {
@@ -93,8 +97,8 @@ export function introductionFor(
     title = melody ? 'Jouez la mélodie' : 'Une petite suite';
     kind = 'motif';
     text = melody
-      ? 'Touchez les notes de gauche à droite. Une erreur ? On recommence.'
-      : 'Touchez les notes dans l’ordre. Si vous vous trompez, la suite repart au début.';
+      ? 'Touchez les notes dans l’ordre, de gauche à droite. Une erreur, et la suite repart du début.'
+      : 'Touchez les notes dans l’ordre. Une erreur, et la suite repart du début.';
   }
   return key && !seen.includes(key) ? { key, title, text, kind } : null;
 }
@@ -145,7 +149,7 @@ export function helpGraphic(help, module, profile, notation = 'international') {
 /** First-use cue: indicates the interaction surface, never the assessed answer. */
 export function interactionCue(help, module) {
   if (help.kind === 'name' || (help.kind === 'mix' && module.mode === 'name'))
-    return '● Regardez le point → choisissez dans la roue';
+    return '● Regardez la pastille → choisissez dans la roue';
   if (help.kind === 'find' || help.kind === 'mix') return 'Nom + corde → touchez le manche';
   if (help.kind === 'motif') return '1 → 2 → 3 · Touchez les notes dans l’ordre';
   return '☝ Touchez le manche pour explorer';
