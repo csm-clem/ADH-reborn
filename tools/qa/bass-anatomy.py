@@ -1,0 +1,105 @@
+"""Basse 4 cordes : visite animée du cours « Votre instrument », questions animées, mouvement réduit."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+import json, os
+h = {}
+exec(Path('tools/qa/beta-browser.py').read_text().split('with sync_playwright()')[0], h)
+OUT = Path(os.environ.get('ADH_QA_OUTPUT', '/tmp/dft-beta-qa')) / 'bass-anatomy'
+OUT.mkdir(parents=True, exist_ok=True)
+FULL = os.environ.get('ANATOMY_FULL') == '1'
+errors = []; checks = []
+
+def open_gd01(q):
+    h['seed'](q, 'bass4')
+    q.locator('[data-pilot-action=beta-branch][data-id=beginner]').click()
+    q.locator('[data-pilot-action=beta-route][data-id=beginner]').click()
+    q.locator('[data-pilot-action=beta-chapter][data-id=gd-01]').click()
+    q.wait_for_selector('.anatomy-art use', state='attached', timeout=8000)
+
+def course(q):
+    return q.evaluate('''async()=>{const d=Object.values(JSON.parse(localStorage.getItem('fretboard-trainer:pilot:stable')).profiles)[0],{betaCatalog}=await import('./beta-catalog.js'),{betaCourses,coursePage}=await import('./beta-courses.js'),c=betaCourses(d.profile,betaCatalog(d.profile)).get('gd-01'),r=d.courses?.['gd-01']||{index:0,visited:[],correct:[]};return {page:coursePage(c,r),record:r,count:c.pages.length};}''')
+
+def fits(q):
+    return q.evaluate('''()=>{const v=[innerWidth,innerHeight],out=[];for(const s of ['.anatomy-svg','.anatomy-caption','.course-navigation .button:not([hidden])','.course-choices'])for(const e of document.querySelectorAll(s)){const b=e.getBoundingClientRect();if(b.width&&(b.left<-1||b.right>v[0]+1||b.bottom>v[1]+1))out.push(s)}const c=document.querySelector('.course-content');if(c.scrollHeight>c.clientHeight+1)out.push('défilement '+c.scrollHeight+'>'+c.clientHeight);return out}''')
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN') or None)
+    for w, ht in [(390, 844), (844, 390), (1280, 800)]:
+        ctx = b.new_context(viewport={'width': w, 'height': ht})
+        q = ctx.new_page()
+        q.on('pageerror', lambda e: errors.append(str(e)))
+        # latest.json n'existe qu'une fois publié : son 404 en local n'est pas une erreur de la scène.
+        q.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+        q.on('response', lambda r: errors.append(f'{r.status} {r.url}') if r.status >= 400 and not r.url.endswith('/latest.json') else None)
+        open_gd01(q)
+        assert course(q)['page']['id'] == 'anatomy-tour'
+        nxt = q.locator('[data-course-action=next]')
+        assert nxt.count() == 0, 'Suivant apparaît seulement à la fin de la visite'
+        assert q.locator('[data-anatomy-nav=skip]').is_visible(), '« Passer » à la place de Suivant'
+        if FULL and w == 1280:
+            for t in range(0, 96):
+                q.screenshot(path=str(OUT / f'tour-{t:02d}.png'))
+                q.wait_for_timeout(1000)
+        else:
+            q.wait_for_timeout(5200)
+            q.screenshot(path=str(OUT / f'tour-turned-{w}x{ht}.png'))
+            # Pause : l'horloge s'arrête, la légende ne change plus.
+            q.locator('[data-anatomy-action=pause]').click()
+            cap = q.locator('.anatomy-caption').text_content(); q.wait_for_timeout(3500)
+            assert q.locator('.anatomy-caption').text_content() == cap
+            q.locator('[data-anatomy-action=pause]').click()
+            # ×2 : bascule ronde à côté de la pause.
+            q.locator('[data-anatomy-speed]').click()
+            assert q.locator('[data-anatomy-speed]').get_attribute('aria-pressed') == 'true'
+            q.locator('[data-anatomy-nav=skip]').click()
+        nxt.wait_for(state='visible', timeout=60000)
+        assert q.locator('[data-anatomy-nav=replay]').is_visible(), '« Revoir » à la place de Précédent'
+        q.wait_for_timeout(600)
+        assert 'Voilà votre basse' in q.locator('.anatomy-caption').text_content()
+        assert not fits(q), fits(q)
+        q.screenshot(path=str(OUT / f'tour-end-{w}x{ht}.png'))
+        # Questions : une mauvaise réponse change d'exemple, la bonne valide.
+        nxt.click()
+        while True:
+            q.wait_for_timeout(1500)
+            state = course(q); page = state['page']
+            if page.get('visual') != 'anatomy': break
+            stage_top = lambda: q.locator('.anatomy-stage').evaluate('e => Math.round(e.getBoundingClientRect().top)')
+            top0 = stage_top()
+            if page['id'] in ('anatomy-part', 'anatomy-cell-number'):
+                wrong = next(c['value'] for c in page['quiz']['choices'] if c['value'] != page['quiz']['answer'])
+                q.locator(f'[data-course-action=answer][data-value="{wrong}"]').click(); q.wait_for_timeout(300)
+                # Le choix faux reste rouge 1 s, puis un nouvel exemple arrive.
+                assert q.locator('.course-choices .is-answer-wrong').count() == 1
+                q.screenshot(path=str(OUT / f'{page["id"]}-wrong-{w}x{ht}.png'))
+                q.wait_for_timeout(2600)
+                assert q.locator('.course-choices .is-answer-wrong').count() == 0
+                page = course(q)['page']
+                assert page['variant'] == 1
+                assert stage_top() == top0, 'une mauvaise réponse ne déplace pas l’animation'
+            q.screenshot(path=str(OUT / f'{page["id"]}-{w}x{ht}.png'))
+            assert not fits(q), (page['id'], fits(q))
+            assert q.locator('.anatomy-hl').count() >= 1, page['id']
+            q.locator(f'[data-course-action=answer][data-value="{page["quiz"]["answer"]}"]').click()
+            q.wait_for_timeout(300)
+            assert q.locator('.anatomy-hl').count() >= 1, 'la surbrillance survit à la réponse'
+            assert q.locator('.course-choices .is-answer-correct').count() == 1
+            assert q.locator('.anatomy-recall strong').text_content(), 'rappel de la description'
+            assert stage_top() == top0, ('une bonne réponse ne déplace pas l’animation', w, page['id'], top0, stage_top())
+            if page['id'] == 'anatomy-part': q.screenshot(path=str(OUT / f'{page["id"]}-right-{w}x{ht}.png'))
+            q.locator('[data-course-action=next]').click()
+        checks.append({'viewport': [w, ht], 'reached': page['id']})
+        ctx.close()
+    # Mouvement réduit : la visite défile sans mouvement de caméra, le bouton Suivant arrive à la fin.
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    q = ctx.new_page(); q.on('pageerror', lambda e: errors.append(str(e)))
+    open_gd01(q); q.wait_for_timeout(600)
+    tr = q.locator('.anatomy-camera').get_attribute('transform')
+    q.screenshot(path=str(OUT / 'reduced-start.png'))
+    q.locator('[data-anatomy-nav=skip]').click()
+    q.locator('[data-course-action=next]').wait_for(state='visible', timeout=5000)
+    checks.append({'reducedMotion': True, 'firstFrame': tr})
+    ctx.close(); b.close()
+(OUT / 'validation.json').write_text(json.dumps({'checks': checks, 'errors': errors}, ensure_ascii=False, indent=2))
+assert not errors, errors
+print(json.dumps(checks, ensure_ascii=False))
