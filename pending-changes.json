@@ -166,6 +166,11 @@
       "id": "bass-anatomy-raster-20261213",
       "type": "improvement",
       "text": "Visite de la basse plus fluide sur les téléphones d’entrée de gamme : pendant les mouvements de caméra et en vue d’ensemble, le dessin est affiché sous forme d’image calculée une fois ; le dessin vectoriel net revient à l’arrêt sur les vues très rapprochées."
+    },
+    {
+      "id": "bass-anatomy-highlight-20261213",
+      "type": "improvement",
+      "text": "Visite de la basse : plus de saccade au démarrage (images de la basse préparées à l’avance) ; surbrillances plus légères, au contour fixe, avec une onde de taille constante qui laisse voir l’instrument en s’effaçant ; dans les questions, une respiration douce sans onde ; les numéros de corde s’effacent avant les numéros de case."
     }
   ]
 }

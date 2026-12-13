@@ -1,9 +1,9 @@
 import { icon } from './ui-icons.js';
 /**
  * Scène animée « anatomie de la basse » du cours « Votre instrument » (basse 4 cordes).
- * Une seule scène SVG : le dessin vectorisé (instruments/bass4-anatomy.svg) est filmé par une
- * caméra (centre, zoom, rotation) dont chaque mouvement est easé. Les surbrillances, numéros et
- * légendes sont posés par-dessus, dans les coordonnées du dessin.
+ * Le dessin vectorisé (instruments/bass4-anatomy.svg) est filmé par une caméra (centre, zoom,
+ * rotation) dont chaque mouvement est easé. Les surbrillances, numéros et légendes sont posés
+ * par-dessus, dans les coordonnées du dessin, sur leur propre couche (voir ANATOMY_RASTERS).
  *
  * Coordonnées « monde » = unités du dessin (viewBox -4 -8 1208 364), photo d'origine : corps à
  * gauche, tête à droite, corde 4 (la plus grave) en haut. Après la rotation de 180°, la tête est
@@ -19,6 +19,10 @@ const FLASH_IN = 'cubic-bezier(.11,0,.5,0)';
 const FLASH_OUT = 'cubic-bezier(.5,1,.89,1)';
 // Zoom de l'onde : lent et très amorti (ease-out exponentiel).
 const ZOOM_OUT = 'cubic-bezier(.16,1,.3,1)';
+// Respiration des questions : sinusoïde (easeInOutSine), sans palier.
+const BREATH = 'cubic-bezier(.37,0,.63,1)';
+// Débord de l'onde, en pixels d'écran : le même à tout zoom.
+const RIPPLE_PX = 18;
 const SKIP_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5v13l8.5-6.5zm9 0v13l8.5-6.5z"/></svg>';
 
@@ -197,7 +201,7 @@ export function anatomyMarkup(page) {
   const controls = tour
     ? `<p class="anatomy-caption" aria-live="polite"></p><div class="anatomy-controls"><button type="button" class="icon-button accent" data-anatomy-action="pause" aria-label="Mettre en pause">${icon('pause')}</button><button type="button" class="icon-button accent anatomy-speed" data-anatomy-speed aria-pressed="false" aria-label="Vitesse double" title="Vitesse double">×2</button></div>`
     : '';
-  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}" data-anatomy-variant="${esc(page.variant || 0)}"><div class="anatomy-stage"><svg class="anatomy-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><g class="anatomy-camera"><g class="anatomy-art"></g><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg></div>${controls}</div>`;
+  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}" data-anatomy-variant="${esc(page.variant || 0)}"><div class="anatomy-stage"><svg class="anatomy-svg anatomy-art-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" aria-hidden="true"><g class="anatomy-camera"><g class="anatomy-art"></g></g></svg><canvas class="anatomy-raster" aria-hidden="true"></canvas><svg class="anatomy-svg anatomy-fx" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><g class="anatomy-camera"><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg></div>${controls}</div>`;
 }
 
 let artRequest = null;
@@ -216,55 +220,44 @@ const loadArt = () =>
   );
 
 /**
- * Performance (téléphones d'entrée de gamme) : redessiner les ~400 Ko de tracés et leurs flous
- * coûte 3 à 6 ms par image sur un ordinateur rapide, quel que soit le zoom ; une image du dessin,
- * 0,3 à 0,8 ms. La scène montre donc une image du dessin dès que la caméra bouge, et pour toute
- * vue fixe que cette image couvre en pleine résolution. Seule une vue fixe plus rapprochée revient
- * au dessin vectoriel, net, qui n'est alors redessiné qu'une fois.
- * L'image est calculée deux fois : vite en basse définition (vue d'ensemble), puis en haute
- * définition (jusqu'au zoom RASTER_ZOOM, 4096 px de large au plus).
+ * Performance (téléphones d'entrée de gamme, Moto g35). Trois couches superposées :
+ * - le dessin vectoriel (SVG), net à tout zoom mais lourd à redessiner : il n'est affiché qu'à
+ *   l'arrêt, quand aucune image pré-calculée n'est assez fine pour le cadrage ;
+ * - une image pré-calculée du dessin (WebP, 1024/2048/4096 px de large, décodée hors du fil
+ *   principal), peinte dans un canvas : c'est elle qui bouge avec la caméra ;
+ * - les surbrillances et pastilles (SVG transparent) : leurs animations ne redessinent plus
+ *   la basse.
+ * Régénérer les images après toute retouche du dessin : python tools/anatomy/bass-anatomy-raster.py
  */
-export const RASTER_ZOOM = 3.5;
-const RASTER_LOW_ZOOM = 1.4;
-const RASTER_MAX = 4096 / (GEOMETRY.bounds[2] - GEOMETRY.bounds[0]);
-const rasters = new Map();
-function rasterArt(scale) {
-  const s = Math.min(RASTER_MAX, Math.max(0.5, Math.ceil(scale * 4) / 4));
-  if (!rasters.has(s))
-    rasters.set(
-      s,
-      artText()
-        .then(
-          text =>
-            new Promise((resolve, reject) => {
-              const [w, h] = [G.bounds[2] - G.bounds[0], G.bounds[3] - G.bounds[1]].map(v =>
-                  Math.round(v * s),
-                ),
-                url = URL.createObjectURL(
-                  new Blob([text.replace('<svg ', `<svg width="${w}" height="${h}" `)], {
-                    type: 'image/svg+xml',
-                  }),
-                ),
-                img = new Image();
-              img.onload = () => {
-                const canvas = document.createElement('canvas');
-                canvas.width = w;
-                canvas.height = h;
-                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                URL.revokeObjectURL(url);
-                canvas.toBlob(b => (b ? resolve(URL.createObjectURL(b)) : reject()), 'image/png');
-              };
-              img.onerror = reject;
-              img.src = url;
-            }),
-        )
+export const ANATOMY_RASTERS = [1024, 2048, 4096].map(width => ({
+  width,
+  src: `./instruments/bass4-anatomy-${width}.webp`,
+}));
+const ART_WIDTH = GEOMETRY.bounds[2] - GEOMETRY.bounds[0];
+// Gros plans de la visite (cases 1 à 3, case 12) : zoom 3,3 à 5,4.
+const CLOSE_ZOOM = 4;
+const bitmaps = new Map();
+function loadBitmap(src) {
+  if (!bitmaps.has(src))
+    bitmaps.set(
+      src,
+      fetch(src)
+        .then(r => (r.ok ? r.blob() : Promise.reject(new Error(src))))
+        .then(blob => {
+          if (globalThis.createImageBitmap) return createImageBitmap(blob);
+          const img = new Image();
+          img.src = URL.createObjectURL(blob);
+          return img.decode().then(() => img);
+        })
         .catch(() => {
-          rasters.delete(s);
+          bitmaps.delete(src);
           return null;
         }),
     );
-  return rasters.get(s);
+  return bitmaps.get(src);
 }
+// Le dessin vectoriel, analysé une seule fois puis passé de scène en scène.
+let vectorNode = null;
 
 const ABORT = Symbol('abort');
 const mounted = new WeakMap();
@@ -281,9 +274,12 @@ class AnatomyScene {
   constructor(root, { onDone, onStart, reduced }) {
     Object.assign(this, { root, onDone, onStart, reduced });
     this.mode = root.dataset.anatomyMode;
-    this.svg = root.querySelector('.anatomy-svg');
-    this.camera = root.querySelector('.anatomy-camera');
+    this.svg = root.querySelector('.anatomy-fx');
+    this.artSvg = root.querySelector('.anatomy-art-svg');
+    [this.artCamera, this.camera] = root.querySelectorAll('.anatomy-camera');
     this.art = root.querySelector('.anatomy-art');
+    this.canvas = root.querySelector('.anatomy-raster');
+    this.levels = [];
     this.overlay = root.querySelector('.anatomy-overlay');
     this.labels = root.querySelector('.anatomy-labels');
     this.caption = root.querySelector('.anatomy-caption');
@@ -305,17 +301,31 @@ class AnatomyScene {
     });
   }
   async start() {
+    this.measure();
+    if (globalThis.ResizeObserver)
+      new ResizeObserver(() => this.measure() && this.draw()).observe(this.canvas);
+    this.setArtOpacity(0);
     this.setCamera(this.cam);
-    this.art.style.opacity = '0';
+    // La première image arrive vite (36 Ko) : la visite démarre dessus, sans à-coup.
+    const first = this.prepareRaster();
     try {
-      this.art.innerHTML = `<g class="anatomy-vector">${await loadArt()}</g>`;
-      this.vector = this.art.firstElementChild;
-      this.prepareRaster();
+      if (!vectorNode) {
+        vectorNode = document.createElementNS(SVGNS, 'g');
+        vectorNode.setAttribute('class', 'anatomy-vector');
+        vectorNode.innerHTML = await loadArt();
+      }
+      this.vector = vectorNode;
+      this.art.replaceChildren(this.vector);
+      this.usingRaster = undefined;
+      this.useArt(true);
     } catch {
+      vectorNode = null;
       if (this.caption) this.caption.textContent = 'Le dessin de la basse n’a pas pu être chargé.';
       this.onDone?.();
       return;
     }
+    await Promise.race([first, new Promise(r => setTimeout(r, 1500))]);
+    if (!this.root.isConnected) return;
     if (this.mode === 'tour') this.play();
     else this.showQuiz();
   }
@@ -379,52 +389,93 @@ class AnatomyScene {
       this.tasks.push(task);
     });
   }
+  /** Taille du canvas et correspondance viewBox → pixels physiques (comme le SVG, « meet »). */
+  measure() {
+    const c = this.canvas,
+      ratio = globalThis.devicePixelRatio || 1,
+      w = Math.round((c.clientWidth || VIEW.width) * ratio),
+      h = Math.round((c.clientHeight || VIEW.height) * ratio);
+    if (this.box && c.width === w && c.height === h) return false;
+    c.width = w;
+    c.height = h;
+    const k = Math.min(w / VIEW.width, h / VIEW.height);
+    this.box = { k, ratio, ox: (w - VIEW.width * k) / 2, oy: (h - VIEW.height * k) / 2 };
+    this.ctx = c.getContext('2d');
+    return true;
+  }
   /** Pixels d'écran physiques par unité du dessin, à zoom 1. */
   devicePx() {
-    const width = this.svg.getBoundingClientRect().width || VIEW.width;
-    return (width / VIEW.width) * (globalThis.devicePixelRatio || 1);
+    return this.box?.k || 1;
   }
-  /** Image du dessin (voir RASTER_ZOOM) : basse définition d'abord, puis haute. */
-  async prepareRaster() {
-    if (typeof document === 'undefined' || !globalThis.Blob || !URL.createObjectURL) return;
-    for (const zoom of [RASTER_LOW_ZOOM, RASTER_ZOOM]) {
-      const scale = Math.min(RASTER_MAX, Math.max(0.5, Math.ceil(this.devicePx() * zoom * 4) / 4)),
-        href = await rasterArt(scale);
-      if (!href || !this.root.isConnected || !this.vector) return;
-      if (!this.raster) {
-        const [x, y, x1, y1] = G.bounds;
-        this.raster = el('image', {
-          x,
-          y,
-          width: x1 - x,
-          height: y1 - y,
-          class: 'anatomy-raster',
-          'aria-hidden': 'true',
-        });
-        this.art.insertBefore(this.raster, this.vector);
-      }
-      this.raster.setAttribute('href', href);
-      this.rasterScale = scale;
-      this.useArt(!this.moving);
-    }
+  /** Largeur d'image qu'il faut pour le zoom z, en pixels physiques. */
+  need(z = this.cam.z) {
+    return ART_WIDTH * this.devicePx() * z;
+  }
+  /** Images du dessin : d'abord celle de la vue d'ensemble, puis celle des gros plans. */
+  prepareRaster() {
+    const pick = z => ANATOMY_RASTERS.find(l => l.width >= this.need(z)) || ANATOMY_RASTERS.at(-1),
+      wanted = [...new Set([pick(fitRotated(0)), pick(CLOSE_ZOOM)])];
+    const load = level =>
+      loadBitmap(level.src).then(bitmap => {
+        if (!bitmap || !this.root.isConnected) return;
+        this.levels = [...this.levels, { width: level.width, bitmap }].sort(
+          (a, b) => a.width - b.width,
+        );
+        this.usingRaster = undefined;
+        this.useArt(!this.moving);
+      });
+    const first = load(wanted[0]);
+    first.then(() => wanted.slice(1).forEach(load));
+    return first;
   }
   /** Image pendant les mouvements ; à l'arrêt, image si elle est assez fine, sinon vectoriel. */
   useArt(rest) {
-    if (!this.raster) return;
-    const raster = !rest || this.cam.z * this.devicePx() <= this.rasterScale * 1.02;
+    const best = this.levels.at(-1),
+      raster = !!best && (!rest || !this.vector || this.need() <= best.width * 1.02);
     if (raster === this.usingRaster) return;
     this.usingRaster = raster;
-    this.raster.style.display = raster ? '' : 'none';
-    this.vector.style.display = raster ? 'none' : '';
+    this.canvas.style.visibility = raster ? '' : 'hidden';
+    if (this.vector) this.vector.style.display = raster ? 'none' : '';
+    if (raster) this.draw();
+    else this.artCamera.setAttribute('transform', cameraTransform(this.cam));
+  }
+  /** Peint l'image la plus petite qui couvre le cadrage (la plus grande sinon). */
+  draw() {
+    if (!this.usingRaster || !this.ctx) return;
+    const { ctx, box, cam } = this,
+      need = this.need(),
+      level = this.levels.find(l => l.width >= need) || this.levels.at(-1),
+      [x0, y0, x1, y1] = GEOMETRY.bounds;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    ctx.setTransform(
+      new DOMMatrix()
+        .translate(box.ox, box.oy)
+        .scale(box.k)
+        .translate(VIEW.width / 2, VIEW.height / 2)
+        .scale(cam.z)
+        .rotate(cam.r)
+        .translate(-cam.x, -cam.y),
+    );
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(level.bitmap, x0, y0, x1 - x0, y1 - y0);
+  }
+  setArtOpacity(v) {
+    this.canvas.style.opacity = this.artSvg.style.opacity = String(v);
   }
   setCamera(c) {
     this.cam = c;
     lastCamera = c;
     this.camera.setAttribute('transform', cameraTransform(c));
-    if (!this.raster) return;
+    if (!this.levels.length) {
+      this.artCamera.setAttribute('transform', cameraTransform(c));
+      return;
+    }
     // La caméra bouge : image. Elle s'arrête depuis 150 ms : choix de l'arrêt.
     this.moving = true;
     this.useArt(false);
+    this.draw();
     clearTimeout(this.restTimer);
     this.restTimer = setTimeout(() => {
       this.moving = false;
@@ -512,6 +563,7 @@ class AnatomyScene {
       },
       halo = (node, w) => {
         const h = node.cloneNode();
+        h.classList.replace('hl-main', 'hl-halo');
         h.setAttribute('stroke', '#fff');
         h.setAttribute('stroke-opacity', '.9');
         h.setAttribute('fill', 'none');
@@ -522,7 +574,7 @@ class AnatomyScene {
       w = 3;
     if (kind === 'part') {
       const id = { body: 'bo-body', head: 'bo-head', neck: 'bo-fb' }[value];
-      shape = el('use', { href: '#' + id, fill: HL, 'fill-opacity': '.28' }, g);
+      shape = el('use', { href: '#' + id, fill: HL, 'fill-opacity': '.14' }, g);
     } else if (kind === 'string') {
       // Tracée depuis le sillet : la partie visible de près s'allume d'abord.
       const x0 = G.nut[0],
@@ -541,7 +593,7 @@ class AnatomyScene {
         {
           d: `M${a} ${neckTop(a)}L${b} ${neckTop(b)}L${b} ${neckBottom(b)}L${a} ${neckBottom(a)}Z`,
           fill: HL,
-          'fill-opacity': '.38',
+          'fill-opacity': '.18',
         },
         g,
       );
@@ -557,7 +609,7 @@ class AnatomyScene {
           height: neckBottom(x) - neckTop(x) + 2,
           rx: 1,
           fill: HL,
-          'fill-opacity': '.55',
+          'fill-opacity': '.3',
         },
         g,
       );
@@ -573,7 +625,7 @@ class AnatomyScene {
           height: neckBottom(a) - neckTop(a) + 3.2,
           rx: 1.2,
           fill: HL,
-          'fill-opacity': '.45',
+          'fill-opacity': '.25',
         },
         g,
       );
@@ -582,7 +634,7 @@ class AnatomyScene {
       for (const [x, y, r, f] of G.inlays.filter(i => i[3] === value)) {
         const c = el(
           'circle',
-          { cx: x, cy: y, r: r + 2.2, fill: HL, 'fill-opacity': '.25', class: 'hl-main' },
+          { cx: x, cy: y, r: r + 2.2, fill: HL, 'fill-opacity': '.14', class: 'hl-main' },
           g,
         );
         stroke(c, 3);
@@ -607,73 +659,88 @@ class AnatomyScene {
   }
   /**
    * Surbrillance dynamique. Le flash suit la courbe fournie par Clément (vidéo « easing flash
-   * rouge ») : montée quad-in jusqu'à un pic pointu, retombée quad-out. Au pic, l'onde part :
-   * elle grandit lentement, très amortie, en s'effaçant. En question, ce battement se répète :
-   * l'élément retombe à 35 % entre deux flashs.
+   * rouge ») : montée quad-in jusqu'à un pic pointu. Au pic, l'onde part : elle grandit
+   * lentement, très amortie, en s'effaçant. En question, la surbrillance « respire » ensuite en
+   * continu, sans palier ni onde (retours du 13 déc.) : 100 % → 35 % → 100 % en ease-in-out
+   * sinusoïdal.
    */
   reveal(g, pulse) {
     const big = g.dataset.kind === 'part',
       line = g.dataset.kind === 'string',
       rise = 300,
-      zoom = 1700,
-      beat = 2300,
-      peak = 380 / beat;
-    g.style.transformBox = 'fill-box';
-    g.style.transformOrigin = 'center';
+      zoom = 2300,
+      beat = 2800;
     this.animate(g, [{ opacity: 0 }, { opacity: 1 }], { duration: rise, easing: FLASH_IN });
-    this.animate(g, [{ transform: `scale(${big ? 0.96 : 0.72})` }, { transform: 'scale(1)' }], {
-      duration: 1200,
-      easing: ZOOM_OUT,
-    });
-    const timing = pulse
-      ? { duration: beat, delay: rise, iterations: Infinity, fill: 'none' }
-      : { duration: zoom, delay: rise, fill: 'none' };
-    const until = pulse ? zoom / beat : 1;
-    for (const main of g.querySelectorAll('.hl-main')) {
-      const ring = main.cloneNode();
-      ring.classList.remove('hl-main');
-      ring.classList.add('hl-ripple');
-      ring.removeAttribute('stroke-dasharray');
-      ring.setAttribute(
-        'fill-opacity',
-        main.tagName === 'path' && !main.getAttribute('fill-opacity') ? '0' : '.4',
-      );
-      ring.style.transformBox = 'fill-box';
-      ring.style.transformOrigin = 'center';
-      ring.style.opacity = '0';
-      g.insertBefore(ring, g.firstChild);
-      const grow = big ? 1.12 : main.tagName === 'circle' ? 2.6 : 1.6,
-        width = Number(main.getAttribute('stroke-width')) || 1,
-        from = line ? { strokeWidth: width } : { transform: 'scale(1)' },
-        to = line ? { strokeWidth: width * 7 } : { transform: `scale(${grow})` },
-        hold = until < 1 ? [{ ...to, offset: 1 }] : [];
-      // Le zoom et le fondu de l'onde ont chacun leur courbe : deux animations.
-      this.animate(
-        ring,
-        [{ ...from, easing: ZOOM_OUT }, { ...to, offset: until }, ...hold],
-        timing,
-      );
-      this.animate(
-        ring,
-        [
-          { opacity: 0.85, easing: FLASH_OUT },
-          { opacity: 0, offset: until },
-          ...(until < 1 ? [{ opacity: 0, offset: 1 }] : []),
-        ],
-        timing,
-      );
-    }
+    // La bordure reste en place, à son épaisseur (retour du 13 déc.) : seul le fond fait le
+    // « plouf » d'apparition, et l'onde grandit sans épaissir son trait.
+    if (!line)
+      for (const main of g.querySelectorAll('.hl-main')) {
+        const fill = main.cloneNode();
+        fill.classList.replace('hl-main', 'hl-fill');
+        fill.setAttribute('stroke', 'none');
+        main.setAttribute('fill', 'none');
+        main.parentNode.insertBefore(fill, main.previousSibling || main);
+        fill.style.transformBox = 'fill-box';
+        fill.style.transformOrigin = 'center';
+        this.animate(
+          fill,
+          [{ transform: `scale(${big ? 0.96 : 0.72})` }, { transform: 'scale(1)' }],
+          { duration: 1200, easing: ZOOM_OUT },
+        );
+      }
+    const timing = { duration: beat, delay: rise, iterations: Infinity, fill: 'none' };
+    // L'onde n'est que le fond qui s'étend (ni bordure orange, ni halo blanc), seulement pendant
+    // la visite (retours du 13 déc.). Elle déborde de RIPPLE_PX pixels d'écran quel que soit le
+    // zoom ou la taille de l'élément : un contour de même couleur que le fond s'épaissit.
+    // Pour une corde, le fond est le trait lui-même : il s'élargit d'autant.
+    // Pendant la visite, le fond s'efface avec l'onde jusqu'à 0 : la bordure seule reste, et
+    // l'on voit ce qu'il y a dessous (retour du 13 déc.).
+    if (!pulse)
+      for (const fill of g.querySelectorAll('.hl-fill'))
+        this.animate(fill, [{ opacity: 1, easing: FLASH_OUT }, { opacity: 0 }], {
+          duration: zoom,
+          delay: rise,
+          easing: 'linear',
+        });
+    if (!pulse)
+      for (const main of g.querySelectorAll('.hl-main')) {
+        const ring = main.cloneNode(),
+          base = line ? Number(main.getAttribute('stroke-width')) || 0 : 0,
+          // Courbes portées par les images clés seules, sans la courbe globale d'animate().
+          wave = { duration: zoom, delay: rise, fill: 'none', easing: 'linear' };
+        ring.classList.replace('hl-main', 'hl-ripple');
+        ring.removeAttribute('stroke-dasharray');
+        if (!line) {
+          ring.setAttribute('fill', HL);
+          ring.setAttribute('fill-opacity', '1');
+          ring.setAttribute('stroke', HL);
+          ring.setAttribute('stroke-linejoin', 'round');
+        }
+        ring.setAttribute('stroke-opacity', '1');
+        ring.style.opacity = '0';
+        g.insertBefore(ring, g.querySelector(':scope > :not(.hl-ripple)'));
+        // L'épaisseur et le fondu de l'onde ont chacun leur courbe : deux animations.
+        this.animate(
+          ring,
+          [
+            { strokeWidth: base, easing: ZOOM_OUT },
+            { strokeWidth: base + (2 * RIPPLE_PX) / this.px() },
+          ],
+          wave,
+        );
+        this.animate(ring, [{ opacity: 0.35, easing: FLASH_OUT }, { opacity: 0 }], wave);
+      }
     if (pulse)
       for (const node of g.querySelectorAll(':scope > :not(.hl-ripple)'))
         this.animate(
           node,
           [
-            { opacity: 1, easing: FLASH_OUT },
-            { opacity: 0.35, offset: peak },
-            { opacity: 0.35, offset: 1 - peak, easing: FLASH_IN },
+            { opacity: 1, easing: BREATH },
+            { opacity: 0.35, offset: 0.5, easing: BREATH },
             { opacity: 1, offset: 1 },
           ],
-          timing,
+          // Sans la courbe globale d'animate(), qui déformait le cycle (chute rapide, palier).
+          { ...timing, easing: 'linear' },
         );
   }
   /** Rayon des pastilles à l'écran : 14 px, un peu moins sur un téléphone tenu verticalement. */
@@ -690,7 +757,8 @@ class AnatomyScene {
    * s'alignent donc en éventail à gauche du sillet, chacune reliée à sa corde par un trait.
    */
   stringChip(n) {
-    const s = 1 / this.px(),
+    const group = el('g', { class: 'anatomy-string-chip' }, this.labels),
+      s = 1 / this.px(),
       r = this.chipPx(),
       pitch = (2 * r + 5) * s,
       mid = (stringY(1, G.nut[1]) + stringY(4, G.nut[1])) / 2,
@@ -707,17 +775,17 @@ class AnatomyScene {
         'stroke-width': (1.6 * s).toFixed(3),
         'stroke-linecap': 'round',
       },
-      this.labels,
+      group,
     );
     this.animate(line, [{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
-    return this.chip(x, y, String(n));
+    return this.chip(x, y, String(n), group);
   }
   /** Pastille numérotée, toujours lisible : tournée à l'endroit, taille fixe à l'écran. */
-  chip(x, y, text) {
+  chip(x, y, text, parent = this.labels) {
     const s = 1 / this.px(),
       k = this.chipPx() / 14,
       r = 14 * k * s,
-      outer = el('g', { transform: `translate(${x} ${y}) rotate(${-this.cam.r})` }, this.labels),
+      outer = el('g', { transform: `translate(${x} ${y}) rotate(${-this.cam.r})` }, parent),
       inner = el('g', { class: 'anatomy-chip' }, outer);
     el('circle', { r: r, fill: HL, stroke: '#fff', 'stroke-width': (2 * s).toFixed(3) }, inner);
     const t = el(
@@ -760,7 +828,7 @@ class AnatomyScene {
     this.clear();
     this.time = 0;
     this.setCamera({ ...fit(FRAMES.full, 0), z: fitRotated(0) * 0.82 });
-    this.art.style.opacity = '0';
+    this.setArtOpacity(0);
     try {
       // Chaque texte reste affiché 2 s de plus que le mouvement qui l'accompagne (retour du 12 déc.).
       const READ = 2000;
@@ -771,7 +839,7 @@ class AnatomyScene {
       await this.tween(
         2400 + READ,
         t => {
-          this.art.style.opacity = String(Math.min(1, t * 5));
+          this.setArtOpacity(Math.min(1, t * 5));
           this.setCamera({ ...this.cam, z: z0 * lerp(0.82, 1, t) });
         },
         gen,
@@ -817,6 +885,10 @@ class AnatomyScene {
       await this.wait(2600 + READ, gen);
       this.clear('overlay');
       this.say(C.cellNumbers);
+      // Les numéros de corde s'effacent : le « 0 » du sillet ne doit pas se mêler à eux.
+      const strings = [...this.labels.querySelectorAll('.anatomy-string-chip')];
+      await this.tween(300, t => strings.forEach(n => (n.style.opacity = String(1 - t))), gen);
+      strings.forEach(n => n.remove());
       for (let k = 1; k <= 5; k++) {
         this.chip(cellX(k), neckTop(cellX(k)) - this.chipGap(), String(k));
         await this.wait(300, gen);
@@ -860,7 +932,7 @@ class AnatomyScene {
     this.gen++;
     this.paused = false;
     this.clear();
-    this.art.style.opacity = '1';
+    this.setArtOpacity(1);
     this.setCamera({ ...fit(FRAMES.full, 180), z: fitRotated(180) });
     this.say(TOUR_CAPTIONS.end);
     this.syncControls(true);
@@ -905,7 +977,7 @@ class AnatomyScene {
         k => Math.abs(from[k] - target[k]) < 0.01 * (k === 'z' ? 1 : 100),
       );
     this.setCamera(instant || same ? target : from);
-    this.art.style.opacity = '1';
+    this.setArtOpacity(1);
     try {
       if (!instant && !same) await this.moveCamera(target, 1100, gen);
       this.guard(gen);

@@ -2003,6 +2003,16 @@
   max-height: min(40dvh, 400px);
   margin: auto;
 }
+/* Image de la basse (canvas) et surbrillances (SVG) superposées au dessin vectoriel. */
+.anatomy-raster,
+.anatomy-svg.anatomy-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  pointer-events: none;
+}
 .anatomy-chip text {
   font-family: var(--font-heading);
 }
