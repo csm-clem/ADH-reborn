@@ -146,11 +146,8 @@ test('Le format de la scène est large, pour laisser la hauteur aux explications
   assert.ok(VIEW.width / VIEW.height >= 2.4);
   const html = anatomyMarkup({ id: 'anatomy-tour', visual: 'anatomy-tour', anatomy: {} });
   // Pause et ×2 : deux boutons ronds côte à côte ; ×2 est une bascule.
-  assert.match(html, /class="icon-button accent" data-anatomy-action="pause"/);
-  assert.match(
-    html,
-    /class="icon-button accent anatomy-speed" data-anatomy-speed aria-pressed="false"/,
-  );
+  assert.match(html, /class="icon-button" data-anatomy-action="pause"/);
+  assert.match(html, /class="icon-button anatomy-speed" data-anatomy-speed aria-pressed="false"/);
   // « Passer » et « Revoir » vivent dans la barre de navigation, symbole à droite du texte.
   assert.doesNotMatch(html, /data-anatomy-action="skip"/);
   assert.match(anatomyNavigation(false), /data-anatomy-nav="skip">Passer l’animation<svg/);

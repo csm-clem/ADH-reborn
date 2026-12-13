@@ -100,6 +100,9 @@ test('Button states follow the validated nomenclature (press ≠ hover, mouse-on
   for (const f of ['app.js', 'onboarding.js', 'components.css'])
     assert.doesNotMatch(await readFile(new URL(f, root), 'utf8'), /is-muted/);
   assert.match(css, /\.icon-button\[aria-pressed='true'\]:disabled/);
+  // One ON look and one press per family: no local variants (e.g. a filled accent toggle).
+  assert.doesNotMatch(css, /\.icon-button\.accent\[aria-pressed/);
+  assert.doesNotMatch(css, /\.[\w-]+ \.button:active/);
   // The reference board exists in the internal gallery.
   assert.match(
     await readFile(new URL('component-gallery.js', root), 'utf8'),
