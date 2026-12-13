@@ -19,7 +19,7 @@ document.documentElement.dataset.theme = theme;
 bindInputModality(document);
 if (!specimen) {
   root.className = 'gallery-page';
-  root.innerHTML = `<h1 class="gallery-heading">Référence des composants DFT</h1><p>Composants de l’application, données fictives en mémoire. Aucune progression ni préférence enregistrée.</p><form class="gallery-toolbar"><label>Composant<select name="specimen"><option value="hud">HUD et commandes</option><option value="result">Résultat</option><option value="neck">Manche</option><option value="actions">Actions et formulaire</option><option value="launch">Transition</option></select></label><label>Mode<select name="mode"><option value="arcade">Arcade</option><option value="course">Parcours</option></select></label><label>Thème<select name="theme"><option value="light">Atelier</option><option value="dark">Studio nuit</option><option value="accessible">Inclusif</option><option value="paper">Papier</option></select></label><label>État<select name="state"><option value="normal">Normal</option><option value="record">Record</option><option value="paused">Pause</option><option value="muted">Son coupé</option><option value="long">Titre long</option><option value="empty">Sans données</option></select></label><label>Largeur<select name="width"><option value="100%">Disponible</option><option value="390px">Mobile portrait</option><option value="844px">Mobile paysage</option><option value="1100px">Bureau</option></select></label></form><p>Les commandes du HUD sont interactives. Pour la transition, « Rejouer » relance la vraie animation. Le mouvement réduit suit l’appareil.</p><iframe class="gallery-frame" title="Composant réel dans son propre viewport"></iframe>`;
+  root.innerHTML = `<h1 class="gallery-heading">Référence des composants DFT</h1><p>Composants de l’application, données fictives en mémoire. Aucune progression ni préférence enregistrée.</p><form class="gallery-toolbar"><label>Composant<select name="specimen"><option value="hud">HUD et commandes</option><option value="result">Résultat</option><option value="neck">Manche</option><option value="actions">Actions et formulaire</option><option value="launch">Transition</option><option value="states">États des boutons</option></select></label><label>Mode<select name="mode"><option value="arcade">Arcade</option><option value="course">Parcours</option></select></label><label>Thème<select name="theme"><option value="light">Atelier</option><option value="dark">Studio nuit</option><option value="accessible">Inclusif</option><option value="paper">Papier</option></select></label><label>État<select name="state"><option value="normal">Normal</option><option value="record">Record</option><option value="paused">Pause</option><option value="muted">Son coupé</option><option value="long">Titre long</option><option value="empty">Sans données</option></select></label><label>Largeur<select name="width"><option value="100%">Disponible</option><option value="390px">Mobile portrait</option><option value="844px">Mobile paysage</option><option value="1100px">Bureau</option></select></label></form><p>Les commandes du HUD sont interactives. Pour la transition, « Rejouer » relance la vraie animation. Le mouvement réduit suit l’appareil.</p><iframe class="gallery-frame" title="Composant réel dans son propre viewport"></iframe>`;
   const form = root.querySelector('form'),
     frame = root.querySelector('iframe');
   const update = () => {
@@ -196,6 +196,32 @@ if (!specimen) {
       controller.bind(root);
     }
     host.render();
+  } else if (specimen === 'states') {
+    // Reference board of the validated button states (docs/DESIGN-SYSTEM.md). Every cell is a
+    // real button; data-demo-state freezes hover, press and focus with the product's own rules.
+    const states = [
+        ['default', 'Défaut', ''],
+        ['hover', 'Survol', 'souris seulement'],
+        ['active', 'Appui', 'enfoncement, le plus vu au doigt'],
+        ['focus', 'Focus', 'clavier'],
+        ['disabled', 'Désactivé', 'gris, ON comme OFF'],
+      ],
+      round = (s, pressed, extra = '') =>
+        `<button type="button" tabindex="-1" class="icon-button ${extra}"${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}${s === 'disabled' ? ' disabled' : ` data-demo-state="${s}"`} aria-label="${pressed ? 'Activer' : 'Couper'} le son">${icon(pressed ? 'mute' : 'sound')}</button>`,
+      pill = (s, variant, text) =>
+        `<button type="button" tabindex="-1" class="button ${variant} compact"${s === 'disabled' ? ' disabled' : ` data-demo-state="${s}"`}>${text}</button>`,
+      columns = [
+        ['OFF', s => round(s, false)],
+        ['ON', s => round(s, true)],
+        ['Bandeau sombre', s => `<span class="demo-dark">${round(s, undefined, 'on-dark')}</span>`],
+        ['Principal', s => pill(s, 'primary', 'Continuer')],
+        ['Secondaire', s => pill(s, 'secondary', 'Écouter')],
+        ['Discret', s => pill(s, 'quiet-button', 'Refaire')],
+      ];
+    root.innerHTML = `<section class="panel gallery-example button-states"><h1>États des boutons</h1><p>Survol : bordure, uniquement à la souris. Appui : le bouton s’enfonce (92 % pour un rond, 97 % pour une pilule), son fond fonce et une ombre intérieure apparaît. ON : bouton pressé, par exemple son coupé. Désactivé : un seul gris, l’icône porte l’état.</p><div class="state-board" role="table" aria-label="États des boutons"><div role="row"><span role="columnheader">État</span>${columns.map(([t]) => `<span role="columnheader">${t}</span>`).join('')}</div>${states.map(([s, label, note]) => `<div role="row"><span role="rowheader">${label}${note ? `<small>${note}</small>` : ''}</span>${columns.map(([, cell]) => `<span role="cell">${cell(s)}</span>`).join('')}</div>`).join('')}</div><h2>À essayer</h2><div class="button-row">${round('live', false).replace(' data-demo-state="live"', '')}${round('live', true).replace(' data-demo-state="live"', '')}${['primary', 'secondary', 'quiet-button'].map((v, i) => actionButton({ action: 'example', variant: v, body: ['Continuer', 'Écouter', 'Refaire'][i] })).join('')}</div></section>`;
+    root
+      .querySelectorAll('.button-row [tabindex="-1"]')
+      .forEach(b => b.removeAttribute('tabindex'));
   } else if (specimen === 'neck') {
     root.innerHTML = miniatureNeck(profile, {
       id: 'gallery-neck',

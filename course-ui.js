@@ -3,6 +3,14 @@ import { betaCourses, courseCompleted, coursePage } from './beta-courses.js';
 import { miniatureNeck, neckBase, layoutMiniature, bindScrollableNeck } from './neck-view.js';
 import { neckGeometry, noteName, pitchLabel, notationFor } from './core.js';
 import { INSTRUMENT_IMAGES } from './instrument-art.js';
+import {
+  anatomyCommand,
+  anatomyMarkup,
+  glideAnatomy,
+  anatomyNavigation,
+  anatomyRecall,
+  mountAnatomy,
+} from './bass-anatomy.js';
 const esc = v =>
   String(v).replace(
     /[&<>"']/g,
@@ -20,6 +28,7 @@ export class CourseController {
       icon,
     });
     this.active = null;
+    this.toursSeen = new Set();
   }
   get profile() {
     return this.getState().profile;
@@ -102,6 +111,12 @@ export class CourseController {
     );
     root.addEventListener('click', e => {
       if (!this.active) return;
+      const nav = e.target.closest('[data-anatomy-nav]');
+      if (nav)
+        return anatomyCommand(
+          document.querySelector('.course-page .anatomy'),
+          nav.dataset.anatomyNav,
+        );
       const button = e.target.closest('[data-course-action]');
       if (!button) return;
       e.preventDefault();
@@ -151,7 +166,32 @@ export class CourseController {
       q.kind === 'position'
         ? value?.string === q.target.string && value?.fret === q.target.fret
         : value === q.answer;
-    this.message = correct ? 'Bien repéré !' : 'Regardez encore. Vous pouvez réessayer.';
+    if (this.wrongChoice) return;
+    // Scène de la basse : le choix faux reste rouge 1 s avant le nouvel exemple.
+    if (!correct && page.anatomy && globalThis.setTimeout) {
+      const course = this.active,
+        index = this.record.index;
+      this.wrongChoice = value;
+      this.message = 'Ce n’est pas ça.';
+      this.lastCorrect = false;
+      this.renderApp();
+      setTimeout(() => {
+        this.wrongChoice = null;
+        if (this.active !== course || this.record.index !== index) return;
+        this.record.variants ||= {};
+        this.record.variants[page.id] = (this.record.variants[page.id] || 0) + 1;
+        this.message = 'Essayez sur ce nouvel exemple.';
+        this.save();
+        this.renderApp();
+      }, 1000);
+      return;
+    }
+    // Basse : le rappel du terme suffit, pas de « Bien repéré ! ».
+    this.message = correct
+      ? page.anatomy
+        ? ''
+        : 'Bien repéré !'
+      : 'Regardez encore. Vous pouvez réessayer.';
     this.lastCorrect = correct;
     if (!correct) {
       this.record.variants ||= {};
@@ -165,9 +205,18 @@ export class CourseController {
     }
     this.renderApp();
   }
+  /** Une visite animée laisse passer à la suite une fois vue (ou passée) au moins une fois. */
+  tourPending(page = this.page) {
+    return (
+      page?.visual === 'anatomy-tour' &&
+      !this.record.visited.includes(page.id) &&
+      !this.toursSeen.has(this.active + ':' + page.id)
+    );
+  }
   next() {
     const page = this.page;
     if (page.quiz && !this.record.correct.includes(page.id)) return;
+    if (this.tourPending(page)) return;
     this.record.visited = [...new Set([...this.record.visited, page.id])];
     this.message = '';
     if (this.record.index === this.course.pages.length - 1) {
@@ -220,6 +269,9 @@ export class CourseController {
       ? `<img class="course-instrument" src="./instruments/${INSTRUMENT_IMAGES[this.profile.instrumentId]}" alt="Votre ${esc(this.profile.label.toLowerCase())}">`
       : '';
     switch (page.visual) {
+      case 'anatomy-tour':
+      case 'anatomy':
+        return anatomyMarkup(page);
       case 'instrument-link':
         return (
           instrumentDiagram(this.profile, {
@@ -289,7 +341,7 @@ export class CourseController {
       case 'markers':
         return (
           neck() +
-          `<div class="course-symbols"><span><i class="inlay-symbol"></i>Repère fixe</span><span><i class="note-symbol"></i>Pastille de jeu</span></div>`
+          `<div class="course-symbols"><span><i class="inlay-symbol"></i>Repère de touche</span><span><i class="note-symbol"></i>Pastille</span></div>`
         );
       case 'direction':
         return (
@@ -305,12 +357,18 @@ export class CourseController {
       p = this.page;
     if (!c || !p) return '';
     const passed = this.record.correct.includes(p.id),
+      anatomy = p.visual === 'anatomy' || p.visual === 'anatomy-tour',
+      tour = p.visual === 'anatomy-tour',
+      // Visite en cours : « Passer » remplace Suivant ; finie : « Revoir » remplace Précédent.
+      tourDone = this.toursSeen.has(this.active + ':' + p.id),
+      // Rappel pédagogique après une bonne réponse : le terme et sa description.
+      recall = passed && p.anatomy ? anatomyRecall(p) : null,
       scope = this.pilot.catalog.byScope.get(c.scopeId),
       strings = p.strings || scope?.plan.strings || this.profile.tuning.map((_, s) => s),
       zone = p.zone || scope?.zone || { start: 0, end: 4 };
     const choices =
       p.quiz?.kind === 'choice'
-        ? `<div class="course-choices">${p.quiz.choices.map(o => `<button class="button quiet-button ${passed && o.value === p.quiz.answer ? 'is-answer-correct' : ''}" data-course-action="answer" data-value="${esc(o.value)}" ${passed ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div>`
+        ? `<div class="course-choices">${p.quiz.choices.map(o => `<button class="button quiet-button ${passed && o.value === p.quiz.answer ? 'is-answer-correct' : ''} ${this.wrongChoice != null && o.value === this.wrongChoice ? 'is-answer-wrong' : ''}" data-course-action="answer" data-value="${esc(o.value)}" ${passed || this.wrongChoice != null ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div>`
         : p.quiz?.kind === 'position'
           ? `<details class="course-position-options" ${this.coordinatesOpen ? 'open' : ''}><summary>${this.coordinatesOpen ? 'Masquer les boutons de réponse' : 'Boutons de réponse'}</summary><div class="course-coordinate-buttons" aria-label="Boutons de réponse">${strings
               .slice()
@@ -329,9 +387,31 @@ export class CourseController {
               )
               .join('')}</div></details>`
           : '';
-    return `<main id="main-content" tabindex="-1" class="course-page"><header class="game-header"><button class="icon-button" data-course-action="close" aria-label="Retour au chapitre">${this.icon('back')}</button><div><strong>${esc(c.title)}</strong><small>${this.record.index + 1} / ${c.pages.length}</small></div><button class="text-button" data-course-action="skip">Ignorer</button></header><section class="course-content"><p class="eyebrow">${p.quiz ? 'À vous de repérer' : 'Une notion à la fois'}</p><h1 tabindex="-1">${esc(p.title)}</h1><p>${esc(p.text)}</p><div class="course-visual">${this.visual(p)}</div>${choices}<p class="course-feedback ${this.lastCorrect ? 'is-correct' : ''}" role="status">${esc(this.message || '')}</p></section><nav class="course-navigation">${this.record.index ? '<button class="button secondary" data-course-action="back">Précédent</button>' : '<span></span>'}${p.listen ? `<button class="icon-button" data-course-action="listen" aria-label="Écouter cet exemple" ${this.getState().sound ? '' : 'disabled'}>${this.icon('play')}</button>` : ''}<button class="button primary" data-course-action="next" ${p.quiz && !passed ? 'disabled' : ''}>${this.record.index === c.pages.length - 1 ? 'Terminer' : 'Suivant →'}</button></nav></main>`;
+    return `<main id="main-content" tabindex="-1" class="course-page"><header class="game-header"><button class="icon-button" data-course-action="close" aria-label="Retour au chapitre">${this.icon('back')}</button><div><strong>${esc(c.title)}</strong><small>${this.record.index + 1} / ${c.pages.length}</small></div><button class="text-button" data-course-action="skip">Ignorer</button></header><section class="course-content"><p class="eyebrow">${anatomy ? '' : p.quiz ? 'À vous de repérer' : 'Une notion à la fois'}</p><h1 tabindex="-1"${tour ? ' class="visually-hidden"' : ''}>${esc(p.title)}</h1><p>${esc(p.text)}</p><div class="course-visual">${this.visual(p)}</div>${choices}<p class="course-feedback ${this.lastCorrect ? 'is-correct' : ''}" role="status">${esc(this.message || '')}</p>${p.anatomy ? `<p class="anatomy-recall">${recall ? `<strong>${esc(recall.title)}</strong>${esc(recall.text)}` : ''}</p>` : ''}</section><nav class="course-navigation">${tour && tourDone ? anatomyNavigation(true) : this.record.index ? '<button class="button secondary" data-course-action="back">Précédent</button>' : '<span></span>'}${p.listen ? `<button class="icon-button" data-course-action="listen" aria-label="Écouter cet exemple" ${this.getState().sound ? '' : 'disabled'}>${this.icon('play')}</button>` : ''}${tour && !tourDone ? anatomyNavigation(false) : `<button class="button primary${tour ? ' anatomy-next' : ''}" data-course-action="next" ${p.quiz && !passed ? 'disabled' : ''}>${this.record.index === c.pages.length - 1 ? 'Terminer' : 'Suivant →'}</button>`}</nav></main>`;
   }
   layout() {
+    const scene = document.querySelector('.course-page .anatomy');
+    if (scene) {
+      const course = this.active,
+        id = this.page?.id;
+      const key = course + ':' + id;
+      mountAnatomy(scene, {
+        onDone: () => {
+          if (this.active !== course || this.toursSeen.has(key)) return;
+          this.toursSeen.add(key);
+          this.renderApp();
+        },
+        onStart: () => {
+          if (this.active !== course || !this.toursSeen.has(key)) return;
+          this.toursSeen.delete(key);
+          this.renderApp();
+        },
+      });
+    }
+    glideAnatomy(
+      document.querySelector('.course-page .course-content'),
+      this.active + ':' + this.page?.id,
+    );
     document
       .querySelectorAll('.course-page .shared-neck[data-neck-start]')
       .forEach(svg => layoutMiniature(svg, this.profile));

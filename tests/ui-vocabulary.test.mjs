@@ -31,9 +31,6 @@ const RULES = [
   ],
   ['vouvoiement', /(^|[«"'`>.!?:]\s*)(Tu|Essaie|Cherche|Vise|Choisis|Regarde)\s/u],
 ];
-// « toutes ses places » de l'accueil (onboarding.js) : la ligne est réécrite par la PR 12 ouverte.
-// À corriger, puis retirer cette exception, une fois la PR 12 fusionnée.
-const PENDING = new Set(['onboarding.js « ses places »']);
 const source = file =>
   readFileSync(new URL('../' + file, import.meta.url), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -52,8 +49,7 @@ test('Le texte affiché respecte le lexique et le vouvoiement', () => {
       .forEach((line, i) => {
         for (const [rule, re] of RULES) {
           const m = line.match(re);
-          if (m && !PENDING.has(`${file} « ${m[0].trim()} »`))
-            found.push(`${file}:${i + 1} ${rule} : « ${m[0].trim()} »`);
+          if (m) found.push(`${file}:${i + 1} ${rule} : « ${m[0].trim()} »`);
         }
       });
   assert.deepEqual(found, []);

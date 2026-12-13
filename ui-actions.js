@@ -76,10 +76,14 @@ export function bindInputModality(doc = globalThis.document) {
     if (e.key === 'Tab') doc.documentElement.dataset.keyboard = 'true';
   };
   const pointer = () => (doc.documentElement.dataset.keyboard = 'false');
+  // iOS Safari only paints :active (the button press) when a touch listener exists.
+  const touch = () => {};
   doc.addEventListener('keydown', keyboard, true);
   doc.addEventListener('pointerdown', pointer, true);
+  doc.addEventListener('touchstart', touch, { passive: true });
   return () => {
     doc.removeEventListener('keydown', keyboard, true);
     doc.removeEventListener('pointerdown', pointer, true);
+    doc.removeEventListener('touchstart', touch, { passive: true });
   };
 }

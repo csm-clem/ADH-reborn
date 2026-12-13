@@ -10,6 +10,98 @@ const at = (profile, string, fret) => ({
 const choice = (answer, choices) => ({ kind: 'choice', answer, choices });
 const option = (value, label) => ({ value, label });
 
+const ELEMENTS = [
+  option('string', 'Corde'),
+  option('cell', 'Case'),
+  option('fret', 'Frette'),
+  option('nut', 'Sillet'),
+];
+/** Basse 4 cordes : visite animée de l'instrument, puis une question par élément (bass-anatomy.js). */
+function anatomyPages() {
+  const quiz = (id, title, text, anatomy, answer, choices) => ({
+    id,
+    title,
+    text,
+    visual: 'anatomy',
+    anatomy,
+    quiz: choice(answer, choices),
+  });
+  const numbers = (prefix, label, count) =>
+    Array.from({ length: count }, (_, i) => option(prefix + (i + 1), `${label} ${i + 1}`));
+  return [
+    {
+      id: 'anatomy-tour',
+      title: 'Découvrez votre basse',
+      text: '',
+      visual: 'anatomy-tour',
+    },
+    quiz(
+      'anatomy-part',
+      'Quelle partie est en surbrillance ?',
+      '',
+      {
+        frame: 'full',
+        kind: 'part',
+        values: ['head', 'body', 'neck'],
+        answers: ['head', 'body', 'neck'],
+      },
+      'head',
+      [option('body', 'Corps'), option('head', 'Tête'), option('neck', 'Manche')],
+    ),
+    ...[
+      ['string', [4, 2, 3, 1]],
+      ['cell', [2, 4, 1, 3]],
+      ['fret', [3, 1, 4, 2]],
+      ['nut', [0]],
+    ].map(([kind, values]) =>
+      quiz(
+        'anatomy-' + kind,
+        'Quel élément est en surbrillance ?',
+        '',
+        { frame: 'start', kind, values },
+        kind,
+        ELEMENTS,
+      ),
+    ),
+    quiz(
+      'anatomy-string-number',
+      'Quel est le numéro de cette corde ?',
+      '',
+      {
+        frame: 'start',
+        kind: 'string',
+        values: [1, 3, 4, 2],
+        answers: ['s1', 's3', 's4', 's2'],
+        recall: 'stringNumbers',
+      },
+      's1',
+      numbers('s', 'Corde', 4),
+    ),
+    quiz(
+      'anatomy-cell-number',
+      'Quel est le numéro de cette case ?',
+      'Comptez à partir du sillet.',
+      {
+        frame: 'start',
+        kind: 'cell',
+        values: [3, 5, 2, 4],
+        answers: ['c3', 'c5', 'c2', 'c4'],
+        recall: 'cellNumbers',
+      },
+      'c3',
+      numbers('c', 'Case', 5),
+    ),
+    quiz(
+      'anatomy-twelve',
+      'Ce repère à deux points marque quelle case ?',
+      '',
+      { frame: 'twelve', kind: 'inlay', values: [12] },
+      'c12',
+      [option('c5', 'Case 5'), option('c9', 'Case 9'), option('c12', 'Case 12')],
+    ),
+  ];
+}
+
 /** Visual, short courses. No course interaction is a timed practice answer. */
 export function betaCourses(profile, catalog, notation = 'international') {
   const reentrant = profile.tuning.some((m, i) => i > 0 && m < profile.tuning[i - 1]);
@@ -83,11 +175,14 @@ export function betaCourses(profile, catalog, notation = 'international') {
       quiz: choice('right', [option('left', 'À gauche'), option('right', 'À droite')]),
     },
   );
+  const bass4 = profile.instrumentId === 'bass4';
   add(
     'gd-01',
     'Votre instrument',
-    'Reconnaître le manche, les cordes, les cases, les frettes et le sillet.',
-    elementPages,
+    bass4
+      ? 'Reconnaître le corps, la tête, le manche, les cordes, les cases, les frettes, le sillet et les repères de touche.'
+      : 'Reconnaître le manche, les cordes, les cases, les frettes et le sillet.',
+    bass4 ? [...anatomyPages(), ...elementPages.slice(-3)] : elementPages,
   );
   const coordinates = [
     at(profile, 0, 0),
@@ -97,7 +192,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
   add(
     'gd-02',
     'Le diagramme du manche',
-    'Lire une corde et une case ; distinguer les repères fixes des notes.',
+    'Lire une corde et une case ; distinguer les repères de touche des notes.',
     [
       {
         id: 'link',
@@ -139,7 +234,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
       {
         id: 'markers',
         title: 'Un repère n’est pas une note',
-        text: 'Le repère fixe aide à compter. La pastille est posée sur une corde.',
+        text: 'Le repère de touche aide à compter les cases. La pastille est posée sur une corde.',
         visual: 'markers',
         points: [pressed],
       },
@@ -150,7 +245,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
         visual: 'markers',
         points: [pressed],
         quiz: choice('note', [
-          option('inlay', 'Le repère fixe'),
+          option('inlay', 'Le repère de touche'),
           option('note', 'La pastille sur la corde'),
         ]),
       },
@@ -556,7 +651,8 @@ export function coursePage(course, record) {
   if (!variant || !base.quiz) return { ...base, variant };
   const p = structuredClone(base);
   p.variant = variant;
-  p.text = 'Un autre exemple. À vous de repérer !';
+  // La visite de la basse garde sa consigne : rien ne bouge autour de l'animation.
+  if (p.visual !== 'anatomy') p.text = 'Un autre exemple. À vous de repérer !';
   if (p.visual === 'open-choice' && variant % 2) {
     p.points.reverse();
     p.quiz.answer = p.quiz.answer === 'left' ? 'right' : 'left';
@@ -593,6 +689,7 @@ export function coursePage(course, record) {
     ];
     if (course.pairs.length === 1 && variant % 2) p.visual = 'pitch-cards';
   }
+  if (p.anatomy?.answers) p.quiz.answer = p.anatomy.answers[variant % p.anatomy.answers.length];
   if (p.quiz.kind === 'choice' && variant % 2) p.quiz.choices.reverse();
   if (p.visual === 'note-cycle') p.cycleOffset = variant;
   if (p.visual === 'pitch-cards' && variant % 2) {

@@ -38,6 +38,7 @@ for (const file of [
   'learning-evidence.js',
   'navigation-rules.js',
   'instrument-diagram.js',
+  'bass-anatomy.js',
   'beta-catalog.js',
   'beta-courses.js',
   'beta-home.js',

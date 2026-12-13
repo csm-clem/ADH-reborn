@@ -86,7 +86,7 @@ export class BeginnerGuide {
           'Les cases et leurs repères',
           'Les barres séparent les cases.',
           neck([{ ...pressed, color: 'var(--note-neutral)' }]) +
-            `<div class="guide-keys"><span class="guide-inlay">● <b>Repère fixe</b> : aide à compter les cases.</span><span class="guide-note">● <b>Pastille</b> : la note à nommer ou à trouver.</span></div>`,
+            `<div class="guide-keys"><span class="guide-inlay">● <b>Repère de touche</b> : aide à compter les cases.</span><span class="guide-note">● <b>Pastille</b> : la note à nommer ou à trouver.</span></div>`,
         ],
         [
           'Quel est son nom ?',

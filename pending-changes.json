@@ -123,6 +123,31 @@
       "text": "Vocabulaire simplifié : les écrans et les succès ne parlent plus de bilan, couverture, famille, contrat ou synthèse, mais d’exercice final, de récapitulatif et de positions réussies. « Repère » désigne seulement les points fixes du manche ; vos acquis s’appellent désormais vos notes."
     },
     {
+      "id": "bass-anatomy-tour-20261212",
+      "type": "feature",
+      "text": "Basse 4 cordes : le cours « Votre instrument » commence par une visite animée de la basse (rotation, zooms, chaque partie mise en surbrillance avec son nom et une phrase courte, le sillet présenté comme case 0), puis des questions animées. Une bonne réponse s’affiche en vert avec un rappel de l’élément ; une mauvaise reste rouge une seconde avant un nouvel exemple."
+    },
+    {
+      "id": "course-answer-green-20261212",
+      "type": "improvement",
+      "text": "Réponses des cours animées : la réponse s’enfonce sous le doigt, la bonne rebondit en vert avec une onde, la mauvaise tremble brièvement en rouge pendant une seconde avant un nouvel exemple."
+    },
+    {
+      "id": "bass-anatomy-controls-20261212",
+      "type": "improvement",
+      "text": "Visite de la basse : format large adapté au téléphone, vitesse ×1 ou ×2, bouton pause rond et « Passer l’animation », surbrillance qui jaillit en onde puis pulse nettement, numéros de corde en éventail lisibles, bout du manche arrondi au sillet."
+    },
+    {
+      "id": "bass-anatomy-polish-20261212",
+      "type": "improvement",
+      "text": "Visite de la basse : l’animation ne bouge plus quand vous répondez et glisse d’une page à l’autre ; flash au pic suivi d’une onde lente ; « Passer l’animation » et « Revoir l’animation » dans la barre du bas ; ×2 en bouton rond à côté de la pause ; repères de touche des cases 3, 5, 7 et 9 ; la caméra reste zoomée d’une question à l’autre."
+    },
+    {
+      "id": "button-states-press-20261212",
+      "type": "improvement",
+      "text": "Tous les boutons réagissent nettement à l’appui : ils s’enfoncent légèrement sous le doigt. Le survol n’apparaît plus qu’à la souris, et un bouton désactivé a le même gris, que son option soit active ou non."
+    },
+    {
       "id": "ped01-plain-instructions-20261213",
       "type": "improvement",
       "text": "Consignes plus claires : une seule façon de nommer une position du manche, des questions « Quelle note ? » sans le mot hauteur, des indices au vouvoiement, des découvertes rédigées de la même manière pour chaque note, et l’Arcade expliquée en trois règles."

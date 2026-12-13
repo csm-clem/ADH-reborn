@@ -9,7 +9,7 @@ Ces règles complètent `docs/GLOSSAIRE.md` et la règle des termes techniques d
    |---|---|---|
    | Une corde et une case précises | position | emplacement, place, croisement, coordonnées, départ |
    | Le point qui pose la question | pastille | point, pastille de jeu |
-   | Le point incrusté du manche | repère (de touche, voir PR 11) | repère au sens de « note apprise » |
+   | Le point incrusté du manche | repère de touche | repère fixe ; repère au sens de « note apprise » |
    | Ce que l'utilisateur a appris | vos notes, les notes apprises | vos repères |
    | Les unités de travail | niveau › chapitre › exercice ; une découverte est une étape du chapitre ; la séance est ce qu'on fait aujourd'hui | activité, contrat |
    | La rapidité | vitesse, temps moyen | fluidité |
