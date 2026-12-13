@@ -171,6 +171,11 @@
       "id": "bass-tour-controls-states-20261213",
       "type": "improvement",
       "text": "Dans la visite de la basse, les boutons pause et ×2 suivent la même apparence que les autres boutons ronds : ×2 activé s’affiche comme un bouton enclenché, et les réponses s’enfoncent comme tous les boutons."
+    },
+    {
+      "id": "course-eyebrow-notion-removed-20261213",
+      "type": "improvement",
+      "text": "Les pages de cours n’affichent plus la mention « Une notion à la fois »."
     }
   ]
 }
