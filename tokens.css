@@ -33,6 +33,16 @@
   --space-6: 32px;
   --touch-size: 44px;
   --motion-feedback: 110ms;
+  /* Button states (docs/DESIGN-SYSTEM.md, « États des boutons »). Validated 12 Dec 2026. */
+  --motion-press-in: 40ms;
+  --motion-press-out: 140ms;
+  --press-scale-round: 0.92;
+  --press-scale-pill: 0.97;
+  --press-fill: color-mix(in srgb, var(--ink) 12%, var(--surface));
+  --press-shadow: inset 0 2px 5px rgb(16 20 32 / 0.24);
+  --press-shadow-solid: inset 0 2px 6px rgb(0 0 0 / 0.28);
+  --pressed-border: #e3aca1;
+  --pressed-press-fill: color-mix(in srgb, var(--brand) 22%, var(--purple-soft));
   --motion-enter: 180ms;
   --shadow: 0 14px 45px #24233408;
   --font-body: 'Open Sans', Arial, Helvetica, sans-serif;
@@ -351,4 +361,15 @@
     --panel-padding: var(--space-4);
     --result-gap: var(--space-3);
   }
+}
+
+/* Button state tokens per theme. */
+:root[data-theme='dark'] {
+  --press-shadow: inset 0 2px 6px rgb(0 0 0 / 0.45);
+}
+:root[data-theme='accessible'] {
+  --pressed-border: color-mix(in srgb, var(--brand) 40%, #fff);
+}
+:root[data-theme='paper'] {
+  --pressed-border: #888;
 }

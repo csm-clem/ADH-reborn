@@ -42,3 +42,35 @@
 .gallery-specimen .arcade-results {
   margin: auto;
 }
+.state-board {
+  display: grid;
+  gap: var(--space-2);
+  overflow-x: auto;
+}
+.state-board [role='row'] {
+  display: grid;
+  grid-template-columns: minmax(110px, 1.2fr) repeat(6, minmax(96px, 1fr));
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 720px;
+}
+.state-board [role='columnheader'] {
+  font: 650 13px var(--font-heading);
+  color: var(--muted);
+}
+.state-board [role='rowheader'] small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.state-board [role='cell'] {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-2) 0;
+}
+.demo-dark {
+  display: inline-flex;
+  padding: var(--space-2);
+  border-radius: var(--radius-field);
+  background: #2b3446;
+}

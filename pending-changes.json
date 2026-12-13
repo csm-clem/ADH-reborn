@@ -141,6 +141,11 @@
       "id": "bass-anatomy-polish-20261212",
       "type": "improvement",
       "text": "Visite de la basse : l’animation ne bouge plus quand vous répondez et glisse d’une page à l’autre ; flash au pic suivi d’une onde lente ; « Passer l’animation » et « Revoir l’animation » dans la barre du bas ; ×2 en bouton rond à côté de la pause ; repères de touche des cases 3, 5, 7 et 9 ; la caméra reste zoomée d’une question à l’autre."
+    },
+    {
+      "id": "button-states-press-20261212",
+      "type": "improvement",
+      "text": "Tous les boutons réagissent nettement à l’appui : ils s’enfoncent légèrement sous le doigt. Le survol n’apparaît plus qu’à la souris, et un bouton désactivé a le même gris, que son option soit active ou non."
     }
   ]
 }

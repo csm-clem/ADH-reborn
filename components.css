@@ -21,7 +21,11 @@
   box-shadow: none;
   transition:
     opacity var(--motion-feedback) ease-out,
-    background-color var(--motion-feedback) ease-out;
+    background-color var(--motion-press-out) ease-out,
+    border-color var(--motion-press-out) ease-out,
+    box-shadow var(--motion-press-out) ease-out,
+    filter var(--motion-press-out) ease-out,
+    transform var(--motion-press-out) ease-out;
 }
 .button.primary {
   background: var(--action-fill);
@@ -80,11 +84,6 @@
   border-color: var(--brand);
   background: var(--purple-soft);
 }
-.icon-button.sound-toggle.is-muted {
-  color: var(--muted);
-  border-color: var(--muted);
-  background: var(--surface);
-}
 .text-button {
   background: transparent;
   border-color: transparent;
@@ -96,14 +95,17 @@
   width: 16px;
   height: 16px;
 }
-.button:hover:not(:disabled),
-.icon-button:hover:not(:disabled),
-.text-button:hover:not(:disabled) {
-  opacity: 0.88;
+/* Button states: see « États des boutons » in docs/DESIGN-SYSTEM.md.
+   Hover only exists with a mouse (a tap never leaves a stuck hover); a press always
+   pushes the button in (scale, darker fill, inner shadow), so it never looks like hover.
+   [data-demo-state] lets the internal reference freeze a state with these same rules. */
+@media (hover: hover) and (pointer: fine) {
+  .text-button:hover:not(:disabled) {
+    opacity: 0.88;
+  }
 }
-.button:active:not(:disabled),
-.icon-button:active:not(:disabled),
-.text-button:active:not(:disabled) {
+.text-button:active:not(:disabled),
+.text-button[data-demo-state='active']:not(:disabled) {
   opacity: 0.72;
 }
 .button:focus-visible,
@@ -114,7 +116,8 @@
 }
 .button:disabled,
 .icon-button:disabled,
-.text-button:disabled {
+.text-button:disabled,
+.icon-button[aria-pressed='true']:disabled {
   background: var(--disabled-fill);
   color: var(--disabled-ink);
   border-color: var(--line);
@@ -350,7 +353,7 @@ select:focus-visible {
   }
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .button.primary:hover:not(:disabled) {
     --button_gradient_top_color: var(--button-hover-top);
     --button_gradient_bottom_color: var(--button-hover-bottom);
@@ -366,8 +369,8 @@ select:focus-visible {
   background: var(--button_gradient);
   text-shadow: none;
 }
-:root[data-theme='paper'] .button.primary,
-:root[data-theme='accessible'] .button.primary {
+:root[data-theme='paper'] .button.primary:not(:disabled),
+:root[data-theme='accessible'] .button.primary:not(:disabled) {
   background: var(--action-fill);
   text-shadow: none;
 }
@@ -413,14 +416,6 @@ select:focus-visible {
 }
 .sandbox-label {
   color: var(--brand);
-}
-
-/* Text remains opaque over the shared gradients, including hover/pressed states. */
-.button.primary:hover:not(:disabled),
-.button.secondary:hover:not(:disabled),
-.button.primary:active:not(:disabled),
-.button.secondary:active:not(:disabled) {
-  opacity: 1;
 }
 
 /* Shared action variants for location controls and catalogue tabs. */
@@ -508,27 +503,125 @@ select:focus-visible {
   background: var(--surface);
 }
 
-.hud-tools .sound-toggle[aria-pressed='true'],
-.sound-toggle[aria-pressed='true'] {
+/* ON = a pressed toggle (aria-pressed='true'), e.g. sound off. */
+.icon-button[aria-pressed='true'] {
   color: var(--purple);
-  border-color: #e3aca1;
+  border-color: var(--pressed-border);
   background: var(--purple-soft);
 }
 
-.icon-button:hover {
-  border-color: var(--ink);
-}
-
-.sound-toggle[aria-pressed='true']:hover {
-  border-color: var(--brand);
-}
-
-.icon-button:not(:hover) {
+.icon-button:not([aria-pressed='true']) {
   border-color: transparent;
 }
-.icon-button.sound-toggle[aria-pressed='true']:not(:hover) {
-  border-color: #e3aca1;
+.icon-button[aria-pressed='true']:not(:disabled) {
+  border-color: var(--pressed-border);
 }
-:root[data-theme='paper'] .sound-toggle[aria-pressed='true']:not(:hover) {
-  border-color: #888;
+/* Disabled is one grey state, ON or OFF: the icon (e.g. a crossed speaker) carries the state. */
+.icon-button:disabled,
+.icon-button[aria-pressed='true']:disabled {
+  border-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+  .icon-button[aria-pressed='true']:hover:not(:disabled) {
+    border-color: var(--brand);
+  }
+  .icon-button.on-dark:hover:not(:disabled) {
+    border-color: #fff;
+  }
+  .button.quiet-button:hover:not(:disabled),
+  .button.quiet:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
+  .button.secondary:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+}
+.icon-button[data-demo-state='hover']:not(:disabled) {
+  border-color: var(--ink);
+}
+.icon-button[aria-pressed='true'][data-demo-state='hover']:not(:disabled) {
+  border-color: var(--brand);
+}
+.icon-button.on-dark[data-demo-state='hover']:not(:disabled) {
+  border-color: #fff;
+}
+
+/* Press: the button sinks in, instantly, and springs back on release. */
+.icon-button:active:not(:disabled),
+.icon-button[data-demo-state='active']:not(:disabled) {
+  transform: scale(var(--press-scale-round));
+  background: var(--press-fill);
+  border-color: var(--ink);
+  box-shadow: var(--press-shadow);
+  transition-duration: var(--motion-press-in);
+}
+.icon-button[aria-pressed='true']:active:not(:disabled),
+.icon-button[aria-pressed='true'][data-demo-state='active']:not(:disabled) {
+  background: var(--pressed-press-fill);
+  border-color: var(--brand);
+}
+.icon-button.on-dark:active:not(:disabled),
+.icon-button.on-dark[data-demo-state='active']:not(:disabled) {
+  background: #ffffff26;
+  border-color: #fff;
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.45);
+}
+.button:active:not(:disabled),
+.button[data-demo-state='active']:not(:disabled) {
+  transform: scale(var(--press-scale-pill));
+  background: var(--press-fill);
+  box-shadow: var(--press-shadow);
+  transition-duration: var(--motion-press-in);
+}
+.button.primary:active:not(:disabled),
+.button.secondary:active:not(:disabled),
+.button.primary[data-demo-state='active']:not(:disabled),
+.button.secondary[data-demo-state='active']:not(:disabled) {
+  box-shadow: var(--press-shadow-solid);
+  filter: brightness(0.92);
+}
+.button.primary:active:not(:disabled),
+.button.primary[data-demo-state='active']:not(:disabled) {
+  background: var(--button_gradient);
+}
+.button.secondary:active:not(:disabled),
+.button.secondary[data-demo-state='active']:not(:disabled) {
+  background: var(--secondary-fill, var(--action-secondary));
+}
+.button.lime:active:not(:disabled),
+.button.lime[data-demo-state='active']:not(:disabled) {
+  background: var(--lime);
+  filter: brightness(0.94);
+}
+:root[data-theme='paper'] .button.primary:active:not(:disabled),
+:root[data-theme='accessible'] .button.primary:active:not(:disabled),
+:root[data-theme='paper'] .button.primary[data-demo-state='active']:not(:disabled),
+:root[data-theme='accessible'] .button.primary[data-demo-state='active']:not(:disabled) {
+  background: var(--action-fill);
+}
+.button.primary[data-demo-state='hover']:not(:disabled) {
+  --button_gradient_top_color: var(--button-hover-top);
+  --button_gradient_bottom_color: var(--button-hover-bottom);
+}
+.button.secondary[data-demo-state='hover']:not(:disabled) {
+  filter: brightness(1.08);
+}
+.button.quiet-button[data-demo-state='hover']:not(:disabled) {
+  border-color: var(--ink);
+}
+.button[data-demo-state='focus'],
+.icon-button[data-demo-state='focus'] {
+  outline: 3px solid var(--purple);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .button:active,
+  .icon-button:active,
+  .button[data-demo-state='active'],
+  .icon-button[data-demo-state='active'] {
+    transform: none;
+  }
 }
