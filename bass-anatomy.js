@@ -201,17 +201,69 @@ export function anatomyMarkup(page) {
 }
 
 let artRequest = null;
-function loadArt() {
+function artText() {
   artRequest ||= fetch(ANATOMY_ART)
     .then(r => (r.ok ? r.text() : Promise.reject(new Error('Dessin introuvable'))))
-    .then(text =>
-      text.slice(text.indexOf('>', text.indexOf('<svg')) + 1, text.lastIndexOf('</svg>')),
-    )
     .catch(error => {
       artRequest = null;
       throw error;
     });
   return artRequest;
+}
+const loadArt = () =>
+  artText().then(text =>
+    text.slice(text.indexOf('>', text.indexOf('<svg')) + 1, text.lastIndexOf('</svg>')),
+  );
+
+/**
+ * Performance (téléphones d'entrée de gamme) : redessiner les ~400 Ko de tracés et leurs flous
+ * coûte 3 à 6 ms par image sur un ordinateur rapide, quel que soit le zoom ; une image du dessin,
+ * 0,3 à 0,8 ms. La scène montre donc une image du dessin dès que la caméra bouge, et pour toute
+ * vue fixe que cette image couvre en pleine résolution. Seule une vue fixe plus rapprochée revient
+ * au dessin vectoriel, net, qui n'est alors redessiné qu'une fois.
+ * L'image est calculée deux fois : vite en basse définition (vue d'ensemble), puis en haute
+ * définition (jusqu'au zoom RASTER_ZOOM, 4096 px de large au plus).
+ */
+export const RASTER_ZOOM = 3.5;
+const RASTER_LOW_ZOOM = 1.4;
+const RASTER_MAX = 4096 / (GEOMETRY.bounds[2] - GEOMETRY.bounds[0]);
+const rasters = new Map();
+function rasterArt(scale) {
+  const s = Math.min(RASTER_MAX, Math.max(0.5, Math.ceil(scale * 4) / 4));
+  if (!rasters.has(s))
+    rasters.set(
+      s,
+      artText()
+        .then(
+          text =>
+            new Promise((resolve, reject) => {
+              const [w, h] = [G.bounds[2] - G.bounds[0], G.bounds[3] - G.bounds[1]].map(v =>
+                  Math.round(v * s),
+                ),
+                url = URL.createObjectURL(
+                  new Blob([text.replace('<svg ', `<svg width="${w}" height="${h}" `)], {
+                    type: 'image/svg+xml',
+                  }),
+                ),
+                img = new Image();
+              img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                URL.revokeObjectURL(url);
+                canvas.toBlob(b => (b ? resolve(URL.createObjectURL(b)) : reject()), 'image/png');
+              };
+              img.onerror = reject;
+              img.src = url;
+            }),
+        )
+        .catch(() => {
+          rasters.delete(s);
+          return null;
+        }),
+    );
+  return rasters.get(s);
 }
 
 const ABORT = Symbol('abort');
@@ -256,7 +308,9 @@ class AnatomyScene {
     this.setCamera(this.cam);
     this.art.style.opacity = '0';
     try {
-      this.art.innerHTML = await loadArt();
+      this.art.innerHTML = `<g class="anatomy-vector">${await loadArt()}</g>`;
+      this.vector = this.art.firstElementChild;
+      this.prepareRaster();
     } catch {
       if (this.caption) this.caption.textContent = 'Le dessin de la basse n’a pas pu être chargé.';
       this.onDone?.();
@@ -325,10 +379,57 @@ class AnatomyScene {
       this.tasks.push(task);
     });
   }
+  /** Pixels d'écran physiques par unité du dessin, à zoom 1. */
+  devicePx() {
+    const width = this.svg.getBoundingClientRect().width || VIEW.width;
+    return (width / VIEW.width) * (globalThis.devicePixelRatio || 1);
+  }
+  /** Image du dessin (voir RASTER_ZOOM) : basse définition d'abord, puis haute. */
+  async prepareRaster() {
+    if (typeof document === 'undefined' || !globalThis.Blob || !URL.createObjectURL) return;
+    for (const zoom of [RASTER_LOW_ZOOM, RASTER_ZOOM]) {
+      const scale = Math.min(RASTER_MAX, Math.max(0.5, Math.ceil(this.devicePx() * zoom * 4) / 4)),
+        href = await rasterArt(scale);
+      if (!href || !this.root.isConnected || !this.vector) return;
+      if (!this.raster) {
+        const [x, y, x1, y1] = G.bounds;
+        this.raster = el('image', {
+          x,
+          y,
+          width: x1 - x,
+          height: y1 - y,
+          class: 'anatomy-raster',
+          'aria-hidden': 'true',
+        });
+        this.art.insertBefore(this.raster, this.vector);
+      }
+      this.raster.setAttribute('href', href);
+      this.rasterScale = scale;
+      this.useArt(!this.moving);
+    }
+  }
+  /** Image pendant les mouvements ; à l'arrêt, image si elle est assez fine, sinon vectoriel. */
+  useArt(rest) {
+    if (!this.raster) return;
+    const raster = !rest || this.cam.z * this.devicePx() <= this.rasterScale * 1.02;
+    if (raster === this.usingRaster) return;
+    this.usingRaster = raster;
+    this.raster.style.display = raster ? '' : 'none';
+    this.vector.style.display = raster ? 'none' : '';
+  }
   setCamera(c) {
     this.cam = c;
     lastCamera = c;
     this.camera.setAttribute('transform', cameraTransform(c));
+    if (!this.raster) return;
+    // La caméra bouge : image. Elle s'arrête depuis 150 ms : choix de l'arrêt.
+    this.moving = true;
+    this.useArt(false);
+    clearTimeout(this.restTimer);
+    this.restTimer = setTimeout(() => {
+      this.moving = false;
+      this.useArt(true);
+    }, 150);
   }
   moveCamera(to, ms, gen, ease = easeInOut) {
     const from = { ...this.cam };
