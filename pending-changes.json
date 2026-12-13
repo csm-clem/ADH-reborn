@@ -161,6 +161,11 @@
       "id": "ped01-french-default-notation-20261213",
       "type": "improvement",
       "text": "Sur un appareil réglé en français, la configuration propose Do · Ré · Mi par défaut."
+    },
+    {
+      "id": "bass-anatomy-raster-20261213",
+      "type": "improvement",
+      "text": "Visite de la basse plus fluide sur les téléphones d’entrée de gamme : pendant les mouvements de caméra et en vue d’ensemble, le dessin est affiché sous forme d’image calculée une fois ; le dessin vectoriel net revient à l’arrêt sur les vues très rapprochées."
     }
   ]
 }

@@ -56,6 +56,9 @@ with sync_playwright() as p:
         assert q.locator('[data-anatomy-nav=replay]').is_visible(), '« Revoir » à la place de Précédent'
         q.wait_for_timeout(600)
         assert 'Voilà votre basse' in q.locator('.anatomy-caption').text_content()
+        # Performance : vue d'ensemble affichée par l'image du dessin, pas par les tracés vectoriels.
+        assert q.evaluate('getComputedStyle(document.querySelector(".anatomy-raster")).display') != 'none'
+        assert q.evaluate('getComputedStyle(document.querySelector(".anatomy-vector")).display') == 'none'
         assert not fits(q), fits(q)
         q.screenshot(path=str(OUT / f'tour-end-{w}x{ht}.png'))
         # Questions : une mauvaise réponse change d'exemple, la bonne valide.
