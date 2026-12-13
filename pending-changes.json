@@ -176,6 +176,11 @@
       "id": "course-eyebrow-notion-removed-20261213",
       "type": "improvement",
       "text": "Les pages de cours n’affichent plus la mention « Une notion à la fois »."
+    },
+    {
+      "id": "bass-anatomy-highlight-20261213",
+      "type": "improvement",
+      "text": "Visite de la basse : plus de saccade au démarrage (images de la basse préparées à l’avance) ; surbrillances plus légères, au contour fixe, avec une onde de taille constante qui laisse voir l’instrument en s’effaçant ; dans les questions, une respiration douce sans onde ; les numéros de corde s’effacent avant les numéros de case."
     }
   ]
 }

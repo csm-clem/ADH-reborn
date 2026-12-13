@@ -56,9 +56,10 @@ with sync_playwright() as p:
         assert q.locator('[data-anatomy-nav=replay]').is_visible(), '« Revoir » à la place de Précédent'
         q.wait_for_timeout(600)
         assert 'Voilà votre basse' in q.locator('.anatomy-caption').text_content()
-        # Performance : vue d'ensemble affichée par l'image du dessin, pas par les tracés vectoriels.
-        assert q.evaluate('getComputedStyle(document.querySelector(".anatomy-raster")).display') != 'none'
+        # Performance : vue d'ensemble peinte par l'image pré-calculée (canvas), pas par les tracés.
+        assert q.evaluate('getComputedStyle(document.querySelector(".anatomy-raster")).visibility') == 'visible'
         assert q.evaluate('getComputedStyle(document.querySelector(".anatomy-vector")).display') == 'none'
+        assert q.evaluate('''()=>{const c=document.querySelector('.anatomy-raster');return c.width>=c.clientWidth&&c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data[3]>0}'''), 'image de la basse peinte'
         assert not fits(q), fits(q)
         q.screenshot(path=str(OUT / f'tour-end-{w}x{ht}.png'))
         # Questions : une mauvaise réponse change d'exemple, la bonne valide.
@@ -83,6 +84,7 @@ with sync_playwright() as p:
             q.screenshot(path=str(OUT / f'{page["id"]}-{w}x{ht}.png'))
             assert not fits(q), (page['id'], fits(q))
             assert q.locator('.anatomy-hl').count() >= 1, page['id']
+            assert q.locator('.hl-ripple').count() == 0, 'pas d’onde dans les questions'
             q.locator(f'[data-course-action=answer][data-value="{page["quiz"]["answer"]}"]').click()
             q.wait_for_timeout(300)
             assert q.locator('.anatomy-hl').count() >= 1, 'la surbrillance survit à la réponse'
@@ -97,7 +99,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
     q = ctx.new_page(); q.on('pageerror', lambda e: errors.append(str(e)))
     open_gd01(q); q.wait_for_timeout(600)
-    tr = q.locator('.anatomy-camera').get_attribute('transform')
+    tr = q.locator('.anatomy-fx .anatomy-camera').get_attribute('transform')
     q.screenshot(path=str(OUT / 'reduced-start.png'))
     q.locator('[data-anatomy-nav=skip]').click()
     q.locator('[data-course-action=next]').wait_for(state='visible', timeout=5000)

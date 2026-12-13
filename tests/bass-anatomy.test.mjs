@@ -5,6 +5,7 @@ import { makeProfile } from '../core.js';
 import { betaCatalog } from '../beta-catalog.js';
 import { betaCourses, coursePage } from '../beta-courses.js';
 import {
+  ANATOMY_RASTERS,
   FRAMES,
   GEOMETRY,
   anatomyMarkup,
@@ -111,9 +112,22 @@ test('La scène appartient au script entre deux rendus et le dessin est livré h
   });
   assert.match(html, /data-children-owned/);
   assert.match(html, /data-view-key="anatomy-anatomy-cell-0"/);
+  // Trois couches : dessin vectoriel, image peinte dans un canvas, surbrillances (seule lue).
+  assert.match(
+    html,
+    /<svg class="anatomy-svg anatomy-art-svg"[^>]*aria-hidden="true">.*<canvas class="anatomy-raster" aria-hidden="true"><\/canvas><svg class="anatomy-svg anatomy-fx"[^>]*role="img"/,
+  );
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.match(sw, /'\.\/bass-anatomy\.js'/);
   assert.match(sw, /'\.\/instruments\/bass4-anatomy\.svg'/);
+  // Images pré-calculées : listées pour le mode hors ligne, à la largeur annoncée.
+  for (const { width, src } of ANATOMY_RASTERS) {
+    assert.ok(sw.includes(`'${src}'`), src);
+    const webp = readFileSync(new URL('../' + src.slice(2), import.meta.url));
+    assert.equal(webp.toString('ascii', 8, 12), 'WEBP', src);
+    assert.equal(webp.toString('ascii', 12, 16), 'VP8X', `${src} : avec transparence`);
+    assert.equal(1 + webp.readUIntLE(24, 3), width, src);
+  }
   const art = readFileSync(new URL('../instruments/bass4-anatomy.svg', import.meta.url), 'utf8');
   for (const id of ['bo-body', 'bo-head', 'bo-fb', 'bass-strings', 'bass-nut'])
     assert.match(art, new RegExp(`id="${id}"`));
