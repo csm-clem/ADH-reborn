@@ -114,16 +114,19 @@ Une seule scène SVG, filmée par une caméra (centre, zoom, rotation) ; tout mo
 
 D'après les vidéos « Surbrillance dynamique » et « easing flash rouge » fournies par Clément.
 
+Règles mises à jour par Clément le 13 décembre 2026 (soir), après réglage sur la basse.
+
 | Temps | Ce qui se passe | Courbe |
 | --- | --- | --- |
 | 0 → 300 ms | Flash : l'élément apparaît | quad-in `cubic-bezier(.11,0,.5,0)`, pic pointu |
-| 0 → 1200 ms | L'élément grandit de 0,72 à 1 (0,96 pour une grande partie) | ease-out expo `cubic-bezier(.16,1,.3,1)` |
-| 300 → 2000 ms | L'onde part au pic du flash, grandit lentement et s'efface | zoom expo-out, fondu quad-out `cubic-bezier(.5,1,.89,1)` |
-| En question | Battement toutes les 2,3 s : 100 % → 35 % → 100 %, onde à chaque pic | mêmes courbes |
+| 0 → 1200 ms | Le fond grandit de 0,72 à 1 (0,96 pour une grande partie) ; la bordure apparaît sans jamais subir ce « plouf » de zoom | ease-out expo `cubic-bezier(.16,1,.3,1)` |
+| 300 → 2600 ms | Visite : l'onde part au pic du flash et dure 2,3 s. Elle n'est que le fond, sans bordure orange ni halo blanc, et grandit d'une taille fixe à l'écran (+18 px) quel que soit le zoom. Son fond s'efface jusqu'à 0 % en même temps qu'elle grandit | zoom expo-out, fondu quad-out `cubic-bezier(.5,1,.89,1)` |
+| En question | Pas d'onde : respiration continue en sinusoïde, opacité 100 % → 35 % → 100 % sur 2,8 s | sinusoïde |
 
+- Opacité du fond, allégée : corps 14 %, case 18 %, frette 30 %, sillet 25 %, repères de touche 14 % [C].
 - Zoom de l'onde lent et très amorti ; flash « punchy » qui pousse ce zoom [C].
-- En question, pulsation bien visible : grand écart d'opacité [C].
 - Couleur #ff5b14, liseré blanc et contour sombre autour du trait, épaisseur fixe à l'écran ; pendant la surbrillance d'une partie, le reste de l'instrument est légèrement assombri (décision de Clément, 13 décembre 2026, pour les instruments orange ou rouges ; rendu à valider en aperçu sur la guitare 6 cordes).
+- Les numéros de corde s'effacent avant que les numéros de case apparaissent : jamais deux séries de pastilles à la fois [C].
 - Un élément à la fois ; la surbrillance précédente disparaît avant la suivante [C].
 
 ### Questions
@@ -219,7 +222,9 @@ Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 
 - [ ] Intro sans temps mort, rotation sans dézoom, +2 s de lecture par texte
 - [ ] Titre coloré + description, aucune mention inutile
 - [ ] Contrôles ronds côte à côte, Passer/Revoir à la place de Suivant/Précédent
-- [ ] Questions : pas de re-zoom, ×2 désactivé, pulsation bien visible, vert franc, rouge 1 s
+- [ ] Surbrillance : onde = fond seul (+18 px fixes, 2,3 s, jusqu'à 0 %), bordure sans « plouf », fonds allégés
+- [ ] Questions : pas de re-zoom, ×2 désactivé, respiration sinusoïdale sans onde, vert franc, rouge 1 s
+- [ ] Numéros de corde effacés avant les numéros de case
 - [ ] Paysage : légende centrée, rien de masqué ni collé
 - [ ] Coût de dessin sous les seuils
 
