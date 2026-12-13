@@ -672,39 +672,3 @@ export function evaluateAchievements({
   }
   return fresh;
 }
-
-/** Compatibility for older callers; new UI consumes achievementContext once per render. */
-export function achievementProgress(def, attempts, plan, obtained, unlocks = [], session = null) {
-  if (obtained) return { value: 1, max: 1, percent: 100, label: 'Défi accompli' };
-  const p =
-    def.progress ||
-    (plan.profile
-      ? achievementContext({
-          profile: plan.profile,
-          data: { attempts, session },
-          existing: unlocks,
-        }).definitions.find(d => d.id === def.id)?.progress
-      : null);
-  return p
-    ? { ...p, percent: Math.min(99, p.percent) }
-    : { value: 0, max: 1, percent: 0, label: 'Voir les critères du défi' };
-}
-export function nextAchievementActivity(def, attempts, plan) {
-  if (def.target) return def.target.id;
-  if (def.activity) return def.activity;
-  if (plan.profile)
-    return achievementContext({ profile: plan.profile, data: { attempts } }).definitions.find(
-      d => d.id === def.id,
-    )?.target.id;
-  const passed = id =>
-    attempts.some(
-      a =>
-        a.activity === id &&
-        a.finished &&
-        a.events?.length >= 20 &&
-        a.events.filter(e => e.correct && !e.retry && !e.aids?.length).length / a.events.length >=
-          0.9,
-    );
-  if (def.id === 'open-strings') return ['opens', 'opens-find'].find(id => !passed(id)) || 'opens';
-  return plan.activityIds?.find(id => !passed(id)) || plan.modules[0]?.id || 'opens';
-}

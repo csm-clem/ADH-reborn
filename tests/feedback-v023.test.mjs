@@ -5,7 +5,7 @@ import { initialState, loadState } from '../state.js';
 import { PILOT_KEY, STATE_KEY } from '../release.js';
 import { makeProfile } from '../core.js';
 import { initialPilotStore, pilotPlan, practiceActivities, questionsFor } from '../pilot.js';
-import { nextAchievementActivity, ACHIEVEMENTS } from '../achievement-rules.js';
+import { achievementContext } from '../achievement-rules.js';
 import { simulatedCompletion } from '../debug-mode.js';
 import { newerVersion, updateTarget } from '../services/update-service.js';
 import { drivenString, instrumentVoice } from '../sound.js';
@@ -74,30 +74,29 @@ test('Unreadable old data stays protected and a failed migration cannot silently
 });
 test('Success challenge resumes the missing activity, including strict and family criteria', () => {
   const attempts = simulatedCompletion(profile, plan).profiles[profile.key].attempts;
-  const def = id => ACHIEVEMENTS.find(d => d.id === id);
+  const next = (id, subset) =>
+    achievementContext({ profile, data: { attempts: subset } }).definitions.find(d => d.id === id)
+      .target.id;
   assert.equal(
-    nextAchievementActivity(
-      def('open-strings'),
+    next(
+      'open-strings',
       attempts.filter(a => a.activity === 'opens'),
-      plan,
     ),
     'opens-find',
   );
   const completed = ['note-4', 'note-4-find', 'mix-4'];
   assert.equal(
-    nextAchievementActivity(
-      def('first-family'),
+    next(
+      'first-family',
       attempts.filter(a => completed.includes(a.activity)),
-      plan,
     ),
     'note-4-discover',
   );
   const natural = plan.order.filter(n => [0, 2, 4, 5, 7, 9, 11].includes(n)).at(-1);
   assert.equal(
-    nextAchievementActivity(
-      def('natural-map'),
+    next(
+      'natural-map',
       attempts.filter(a => a.activity === 'mix-' + natural),
-      plan,
     ),
     'mix-' + natural + '-find',
   );
