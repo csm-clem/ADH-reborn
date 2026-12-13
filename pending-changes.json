@@ -166,6 +166,11 @@
       "id": "bass-anatomy-raster-20261213",
       "type": "improvement",
       "text": "Visite de la basse plus fluide sur les téléphones d’entrée de gamme : pendant les mouvements de caméra et en vue d’ensemble, le dessin est affiché sous forme d’image calculée une fois ; le dessin vectoriel net revient à l’arrêt sur les vues très rapprochées."
+    },
+    {
+      "id": "course-eyebrow-notion-removed-20261213",
+      "type": "improvement",
+      "text": "Les pages de cours n’affichent plus la mention « Une notion à la fois »."
     }
   ]
 }
