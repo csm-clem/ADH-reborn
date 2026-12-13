@@ -273,14 +273,6 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
-/* Bouton rond à bascule (ex. vitesse ×2) : plein quand il est actif. */
-.icon-button.accent[aria-pressed='true'] {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: var(--on-brand);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent);
-}
-
 /* Course answers: a clear green when right; the wrong choice turns red for a second before a
    new example. The text below the choices repeats the verdict, so color is never the only cue. */
 .button.is-answer-correct:disabled,
@@ -338,18 +330,11 @@ select:focus-visible {
     box-shadow: 0 0 0 9px color-mix(in srgb, var(--note-wrong) 0%, transparent);
   }
 }
-/* Appui : le doigt « enfonce » la réponse avant le verdict. */
-.course-choices .button:active:not(:disabled) {
-  transform: scale(0.95);
-  transition: transform 0.06s ease-out;
-}
+/* L'appui des réponses suit la nomenclature commune (enfoncement à 97 %, « États des boutons »). */
 @media (prefers-reduced-motion: reduce) {
   .button.is-answer-correct:disabled,
   .button.is-answer-wrong:disabled {
     animation: none;
-  }
-  .course-choices .button:active:not(:disabled) {
-    transform: none;
   }
 }
 
