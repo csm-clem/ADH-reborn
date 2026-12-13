@@ -25,8 +25,8 @@ export function matchesCollectionFilter(def, filter) {
 }
 const categories = [
   ['all', 'Tout'],
-  ['landmarks', 'Repères'],
-  ['fluency', 'Fluidité'],
+  ['landmarks', 'Étapes'],
+  ['fluency', 'Vitesse'],
   ['music', 'Musiques'],
 ];
 export class AchievementsController {

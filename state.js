@@ -5,7 +5,9 @@ export function initialState() {
     version: 1,
     epoch: DATA_EPOCH,
     profile: null,
-    notation: 'international',
+    notation: globalThis.navigator?.language?.toLowerCase().startsWith('fr')
+      ? 'latin'
+      : 'international',
     accidentals: 'sharp',
     sound: true,
     voice: 'auto',

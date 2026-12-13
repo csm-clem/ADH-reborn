@@ -128,7 +128,7 @@ export function achievementContext({
         ),
       ),
       check(
-        'Emplacements vérifiés dans les deux sens',
+        'Positions vérifiées dans les deux sens',
         coverage(positions),
         positions.length * 2,
         coverTarget(positions, id),
@@ -293,7 +293,7 @@ export function achievementContext({
             .map(ch => [
               ...familyChecks(ch),
               check(
-                'Chaque emplacement nommé et retrouvé',
+                'Chaque position nommée et retrouvée',
                 coverage(ch.focus),
                 ch.focus.length * 2,
                 coverTarget(ch.focus, ch.scopeId),
@@ -343,7 +343,7 @@ export function achievementContext({
         return [
           done('Un exercice final à 100 %, sans aide', !!success, activity(success || ids[0])),
           check(
-            'Chaque emplacement nommé et retrouvé',
+            'Chaque position nommée et retrouvée',
             coverage(positions),
             positions.length * 2,
             coverTarget(positions, s),
@@ -379,12 +379,12 @@ export function achievementContext({
         return [
           check('Trois exercices différents à 100 % et ≤1 s', xs.length, 3, fallback),
           done(
-            'Au moins une activité Nommer',
+            'Au moins un exercice Nommer',
             xs.some(x => x.m.mode === 'name'),
             activity(catalog.activities.find(m => m.mode === 'name').id),
           ),
           done(
-            'Au moins une activité Retrouver',
+            'Au moins un exercice Retrouver',
             xs.some(x => x.m.mode === 'find'),
             activity(catalog.activities.find(m => m.mode === 'find').id),
           ),

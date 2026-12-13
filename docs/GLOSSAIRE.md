@@ -8,7 +8,7 @@ Ce sont les seuls termes techniques qu'un écran peut afficher sans les explique
 | Case | Espace entre deux barrettes. Son numéro grandit en allant vers le corps de l'instrument ; plus grand = plus aigu. Une case = un demi-ton. | Cours « Le diagramme du manche » ; « une case = un demi-ton » **pas encore enseigné** |
 | Sillet | Pièce claire au début du manche, d'où partent les cases. Compté comme case 0 (voir « Case 0 »). | Guide débutant ; visite animée du cours « Votre instrument » (basse 4 cordes) |
 | À vide | Corde jouée sans appuyer sur une case (case 0). | Guide débutant |
-| Repère fixe → **repère de touche** | Point incrusté sur le manche, qui aide à compter les cases. Ce n'est jamais une note. À la case 12, il a deux points. | Visite animée du cours « Votre instrument » (basse 4 cordes, sous le nom « repère de touche ») ; guide débutant et cours « Le diagramme du manche » (encore « repère fixe », à harmoniser : dft-roadmap#58) |
+| Repère de touche | Point incrusté sur le manche, qui aide à compter les cases. Ce n'est jamais une note. À la case 12, il a deux points. | Visite animée du cours « Votre instrument » (basse 4 cordes) ; guide débutant ; cours « Le diagramme du manche ». « Repère fixe » n'est plus employé (13 déc. 2026). |
 | Corps, tête, manche | Les trois parties de l'instrument : le corps porte les micros, la tête les mécaniques, le manche reçoit les doigts. | Visite animée du cours « Votre instrument » (basse 4 cordes) |
 | Frette | Barrette de métal qui sépare deux cases. | Visite animée du cours « Votre instrument » (basse 4 cordes) ; pages « élément » des autres instruments |
 | Case 0 | Le sillet, compté comme case 0 : la corde jouée « à vide ». | Visite animée du cours « Votre instrument » (basse 4 cordes) |

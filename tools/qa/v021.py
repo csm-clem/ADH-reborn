@@ -15,7 +15,7 @@ with sync_playwright() as p:
  page.locator('.lesson-row[data-module="note-4"]').click();dismiss_help(page)
  focus=page.evaluate('''async k=>{const {pilotPlan,practiceActivities}=await import('./pilot.js'),d=Object.values(JSON.parse(localStorage.getItem(k)).profiles)[0];return practiceActivities(pilotPlan(d.profile)).find(a=>a.id==='note-4').focus}''',KEY)
  for x in focus:tap(page,x['string'],x['fret'])
- assert page.locator('.discovery-progress').inner_text().endswith('Tous retrouvés !');before=json.dumps(snap(page)['session'],sort_keys=True)
+ assert page.locator('.discovery-progress').inner_text().endswith('Toutes trouvées !');before=json.dumps(snap(page)['session'],sort_keys=True)
  page.locator('[data-pilot-action="toggle-positions"]').click();assert page.locator('[data-pilot-action="position"]:enabled').count()==0
  page.locator('[data-pilot-action="position"]').first.dispatch_event('click');assert json.dumps(snap(page)['session'],sort_keys=True)==before
  page.screenshot(path=str(OUT/'discovery-complete.png'));page.locator('[data-pilot-action="exit"]').click();assert page.locator('.lesson-row').count()==50
@@ -24,7 +24,7 @@ with sync_playwright() as p:
  assert page.locator('.profile-audio svg path').get_attribute('d')=='m9 5 11 7-11 7z';mute=page.locator('#setting-sound');assert mute.get_attribute('class')=='icon-button sound-toggle'
  mute.click();assert page.locator('#setting-sound').get_attribute('aria-pressed')=='true';assert page.locator('.profile-audio').is_disabled();assert 'Coupé' in page.locator('label[for="setting-sound"]').inner_text();page.locator('#setting-sound').click();assert page.locator('.profile-audio').is_enabled()
  # Partial progress is visible next to every card, before simulation.
- page.locator('[data-action="achievements"]').last.click();assert page.locator('.achievement-card').count()==6;assert page.locator('.achievement-progress progress').count()==6;assert all('%' in s for s in page.locator('.achievement-progress strong').all_text_contents());assert any('Toutes ses places' in s for s in page.locator('.achievement-card h2').all_text_contents())
+ page.locator('[data-action="achievements"]').last.click();assert page.locator('.achievement-card').count()==6;assert page.locator('.achievement-progress progress').count()==6;assert all('%' in s for s in page.locator('.achievement-progress strong').all_text_contents());assert any('Toutes ses positions' in s for s in page.locator('.achievement-card h2').all_text_contents())
  page.locator('[data-action="settings"]').last.click();real=page.evaluate('(k)=>localStorage.getItem(k)',KEY);page.locator('[data-action="debug"]').click();assert 'Retrouver mes vrais résultats' in page.locator('[data-action="debug"]').inner_text();assert page.evaluate('(k)=>localStorage.getItem(k)',KEY)==real
  page.locator('[data-action="home"]').last.click();assert page.locator('.lesson-symbol.complete').count()==50
  page.locator('[data-action="achievements"]').last.click();counts={}

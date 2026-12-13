@@ -1336,7 +1336,7 @@ export class PilotController {
   }
   render(underLaunch = false) {
     if (!this.session || !this.module)
-      return '<p>Cette activité n’est plus disponible. Retrouvez votre parcours.</p><button data-pilot-action="home" class="button primary">Mon parcours</button>';
+      return '<p>Cet exercice n’est plus disponible. Retrouvez votre parcours.</p><button data-pilot-action="home" class="button primary">Mon parcours</button>';
     if (this.count && !underLaunch) return this.renderLaunch();
     if (this.introduction) return this.renderIntroduction();
     const s = this.session,
@@ -1350,7 +1350,7 @@ export class PilotController {
     const target = discovery ? m.focus[0] || m.pool[0] : practice ? q?.target : null;
     let title = discovery
       ? ['opens', 'tuning'].includes(m.kind)
-        ? 'Explorez vos cordes à vide'
+        ? 'Découvrez vos cordes à vide'
         : `Retrouvez tous les ${noteName(m.pitchClass, this.notation)}`
       : family
         ? `Retrouvez tous les ${noteName(this.familyPitches[s.familyIndex || 0], this.notation)}`
@@ -1358,16 +1358,16 @@ export class PilotController {
           ? 'À vous de jouer la suite'
           : q?.mode === 'name'
             ? q.answerKind === 'pitch'
-              ? 'Quelle est cette hauteur ?'
-              : 'Quelle est cette note ?'
+              ? 'Quelle note, avec son chiffre ?'
+              : 'Quelle note ?'
             : `Trouvez ${pitchLabel(q.target.midi, this.notation)}.`;
     let hint =
       discovery && ['opens', 'tuning'].includes(m.kind)
-        ? 'Touchez chaque départ une fois ; le nom accompagne le son.'
+        ? 'Touchez chaque corde à vide : son nom s’affiche et elle sonne.'
         : discovery
           ? 'Touchez le manche pour chercher.'
           : family
-            ? 'Tous les emplacements de la zone ; les notes trouvées restent marquées.'
+            ? 'Toutes les positions de la zone ; celles trouvées restent marquées.'
             : s.stage === 'motif'
               ? m.kind === 'transfer'
                 ? `Rejouez les mêmes noms sur les cordes ${[...new Set(this.motif().map(p => this.profile.tuning.length - p.string))].join(' puis ')}. Respectez la corde indiquée.`
@@ -1379,11 +1379,11 @@ export class PilotController {
                   : `Sur la corde ${this.profile.tuning.length - q.target.string}.`;
     const reveal = false;
     const body = discovery
-      ? `${this.longString ? this.longPositionButtons() : ''}${this.discoveryCounter()}${!s.discoveryDone ? `<p id="discovery-condition" class="disabled-reason">Encore ${m.focus.filter(p => !(s.explored || []).includes(positionKey(p))).length} ${m.focus.filter(p => !(s.explored || []).includes(positionKey(p))).length === 1 ? 'emplacement à trouver' : 'emplacements à trouver'}.</p>` : ''}<p class="discovery-direction" aria-live="polite">${this.feedback ? esc(this.feedback.correct ? 'Oui, trouvé !' : this.feedback.text) : 'Essayez librement.'}</p><button class="button primary" data-pilot-action="practice" ${!s.discoveryDone ? 'disabled aria-describedby="discovery-condition"' : ''}>${m.discoveryOnly ? 'Poursuivre' : 'J’essaie sans les noms'}</button>`
+      ? `${this.longString ? this.longPositionButtons() : ''}${this.discoveryCounter()}${!s.discoveryDone ? `<p id="discovery-condition" class="disabled-reason">Encore ${m.focus.filter(p => !(s.explored || []).includes(positionKey(p))).length} ${m.focus.filter(p => !(s.explored || []).includes(positionKey(p))).length === 1 ? 'position à trouver' : 'positions à trouver'}.</p>` : ''}<p class="discovery-direction" aria-live="polite">${this.feedback ? esc(this.feedback.correct ? 'Oui, trouvé !' : this.feedback.text) : 'Essayez librement.'}</p><button class="button primary" data-pilot-action="practice" ${!s.discoveryDone ? 'disabled aria-describedby="discovery-condition"' : ''}>${m.discoveryOnly ? 'Poursuivre' : 'J’essaie sans les noms'}</button>`
       : practice
         ? `<div class="pilot-response-stage">${q.mode === 'name' ? this.wheel() : `<p class="touch-prompt">Touchez ${esc(pitchLabel(q.target.midi, this.notation))} sur le manche.</p>${this.longString ? this.longPositionButtons() : ''}`}</div><button class="text-button" data-pilot-action="hint">Afficher les noms ${this.zone.start === 0 ? 'des cordes à vide' : 'de la case ' + this.zone.start}</button>`
         : family
-          ? `<p class="pilot-task">${s.familySelected?.length || 0} repère${(s.familySelected?.length || 0) > 1 ? 's' : ''} trouvé${(s.familySelected?.length || 0) > 1 ? 's' : ''}.</p><button class="button primary" data-pilot-action="family-next" ${!s.familyComplete ? 'disabled aria-describedby="family-condition"' : ''}>${s.familyIndex === this.familyPitches.length - 1 ? 'Terminer le diagnostic' : 'Note suivante'}</button>${!s.familyComplete ? '<p id="family-condition" class="disabled-reason">Retrouvez tous les emplacements pour poursuivre.</p>' : ''}`
+          ? `<p class="pilot-task">${s.familySelected?.length || 0} position${(s.familySelected?.length || 0) > 1 ? 's' : ''} trouvée${(s.familySelected?.length || 0) > 1 ? 's' : ''}.</p><button class="button primary" data-pilot-action="family-next" ${!s.familyComplete ? 'disabled aria-describedby="family-condition"' : ''}>${s.familyIndex === this.familyPitches.length - 1 ? 'Terminer le diagnostic' : 'Note suivante'}</button>${!s.familyComplete ? '<p id="family-condition" class="disabled-reason">Trouvez toutes les positions pour continuer.</p>' : ''}`
           : `${this.longString ? this.longPositionButtons() : ''}<p class="melody-caption">${esc(this.melody() ? this.melody().title + ' · extrait' : 'Suite d’entraînement')}</p><button class="button secondary compact" data-pilot-action="replay" ${this.muted ? 'disabled' : ''}>${this.host.icon('play')} Écouter l’exemple en rythme</button><div class="pilot-motif">${this.motif()
               .map(
                 (p, i) =>
@@ -1452,7 +1452,7 @@ export class PilotController {
               this.notation,
             ),
       listen = ['family', 'motif'].includes(help.kind);
-    return `<main id="main-content" tabindex="-1" class="instruction-page"><header class="game-header"><button class="icon-button" data-pilot-action="home" aria-label="Retour au parcours">${this.host.icon('back')}</button><div><strong>${esc(this.module.title)}</strong></div><button class="icon-button sound-toggle" data-pilot-action="mute" aria-label="${this.muted ? 'Activer' : 'Couper'} le son" aria-pressed="${this.muted}">${this.host.icon(this.muted ? 'mute' : 'sound')}</button></header><section class="instruction-content"><div class="instruction-heading"><p class="new-exercise-label">Nouvel exercice !</p><h1>${esc(help.title)}</h1></div><div class="instruction-visual"><div class="interaction-cue" aria-hidden="true">${esc(interactionCue(help, this.module))}</div>${visual}${help.kind !== 'motif' ? `<p class="discovery-direction" aria-live="polite">${this.lessonTrial?.key === help.key ? esc(this.lessonTrial.text) : 'Touchez le manche pour essayer.'}</p>` : ''}</div><div class="instruction-summary">${help.kind === 'find' ? `<p class="lesson-target">Exemple : ${esc(pitchLabel(example.midi, this.notation))} · corde ${this.profile.tuning.length - example.string}</p>` : ''}${help.kind === 'motif' && this.melody() ? `<p class="melody-attribution"><strong>${esc(this.melody().title)}</strong><small class="melody-passage">${esc(this.melody().section)}</small></p>` : ''}${this.module.baseId === 'opens' ? `<div class="lesson-tuning-reminder"><small>Votre accordage · ${this.profile.tuning.every((n, i) => !i || n >= this.profile.tuning[i - 1]) ? 'du grave à l’aigu' : 'cordes ' + this.profile.tuning.length + ' → 1'}</small><strong>${this.profile.tuning.map(n => esc(pitchLabel(n, this.notation))).join(' · ')}</strong></div>` : ''}<p>${esc(help.text)}</p>${standardTreble(this.profile) && this.module.pitchClass === 11 && this.zone.start === 0 && this.zone.end === 4 ? `<section><h2>${esc(pitchLabel(59, this.notation))} : deux places, un même son</h2><p>Sol, corde 3, case 4 et Si, corde 2 à vide produisent ${esc(pitchLabel(59, this.notation))}. L’écart Sol–Si vaut quatre demi-tons ; en accordage standard, les autres intervalles voisins valent cinq demi-tons. Si la consigne demande une hauteur, les deux positions conviennent. Si elle précise une corde, respectez cette position.</p><button class="button secondary" data-pilot-action="compare-si" ${this.muted ? 'disabled' : ''}>Comparer corde 3, case 4 et Si à vide</button></section>` : ''}</div></section><footer class="lesson-actions">${listen ? `<button class="button secondary" data-pilot-action="help-listen" ${this.muted ? 'disabled aria-describedby="listen-condition"' : ''}>Écouter</button>${this.muted ? '<span id="listen-condition" class="disabled-reason">Activez le son pour écouter.</span>' : ''}` : ''}<button class="button primary" data-pilot-action="help-next">À moi d’essayer</button></footer></main>`;
+    return `<main id="main-content" tabindex="-1" class="instruction-page"><header class="game-header"><button class="icon-button" data-pilot-action="home" aria-label="Retour au parcours">${this.host.icon('back')}</button><div><strong>${esc(this.module.title)}</strong></div><button class="icon-button sound-toggle" data-pilot-action="mute" aria-label="${this.muted ? 'Activer' : 'Couper'} le son" aria-pressed="${this.muted}">${this.host.icon(this.muted ? 'mute' : 'sound')}</button></header><section class="instruction-content"><div class="instruction-heading"><p class="new-exercise-label">${['neck', 'family'].includes(help.kind) ? 'Découverte' : 'Nouvel exercice !'}</p><h1>${esc(help.title)}</h1></div><div class="instruction-visual"><div class="interaction-cue" aria-hidden="true">${esc(interactionCue(help, this.module))}</div>${visual}${help.kind !== 'motif' ? `<p class="discovery-direction" aria-live="polite">${this.lessonTrial?.key === help.key ? esc(this.lessonTrial.text) : 'Touchez le manche pour essayer.'}</p>` : ''}</div><div class="instruction-summary">${help.kind === 'find' ? `<p class="lesson-target">Exemple : ${esc(pitchLabel(example.midi, this.notation))} · corde ${this.profile.tuning.length - example.string}</p>` : ''}${help.kind === 'motif' && this.melody() ? `<p class="melody-attribution"><strong>${esc(this.melody().title)}</strong><small class="melody-passage">${esc(this.melody().section)}</small></p>` : ''}${this.module.baseId === 'opens' ? `<div class="lesson-tuning-reminder"><small>Votre accordage · ${this.profile.tuning.every((n, i) => !i || n >= this.profile.tuning[i - 1]) ? 'du grave à l’aigu' : 'cordes ' + this.profile.tuning.length + ' → 1'}</small><strong>${this.profile.tuning.map(n => esc(pitchLabel(n, this.notation))).join(' · ')}</strong></div>` : ''}<p>${esc(help.text)}</p>${standardTreble(this.profile) && this.module.pitchClass === 11 && this.zone.start === 0 && this.zone.end === 4 ? `<section><h2>${esc(pitchLabel(59, this.notation))} : deux positions, un même son</h2><p>Corde 3, case 4 = ${esc(pitchLabel(59, this.notation))}. Corde 2 à vide = ${esc(pitchLabel(59, this.notation))}. Entre ces deux cordes, l’écart est de quatre cases ; entre les autres cordes voisines, il est de cinq. Si la consigne donne seulement la note, les deux positions conviennent. Si elle précise une corde, respectez-la.</p><button class="button secondary" data-pilot-action="compare-si" ${this.muted ? 'disabled' : ''}>Écouter les deux ${esc(noteName(59, this.notation))}</button></section>` : ''}</div></section><footer class="lesson-actions">${listen ? `<button class="button secondary" data-pilot-action="help-listen" ${this.muted ? 'disabled aria-describedby="listen-condition"' : ''}>Écouter</button>${this.muted ? '<span id="listen-condition" class="disabled-reason">Activez le son pour écouter.</span>' : ''}` : ''}<button class="button primary" data-pilot-action="help-next">À moi d’essayer</button></footer></main>`;
   }
   wheel() {
     const exact = this.question?.answerKind === 'pitch',
@@ -1533,7 +1533,7 @@ export class PilotController {
       found = this.module.focus.filter(p =>
         (this.session.explored || []).includes(positionKey(p)),
       ).length;
-    return `<div class="discovery-progress" role="status"><strong>${found}<span> / ${total}</span></strong><span>${found === total ? 'Tous retrouvés !' : 'emplacements à retrouver'}</span><progress max="${total}" value="${found}" aria-label="${found} emplacements retrouvés sur ${total}"></progress></div>`;
+    return `<div class="discovery-progress" role="status"><strong>${found}<span> / ${total}</span></strong><span>${found === total ? 'Toutes trouvées !' : 'positions à trouver'}</span><progress max="${total}" value="${found}" aria-label="${found} positions trouvées sur ${total}"></progress></div>`;
   }
   noteTag(p, g, color = 'var(--neck-ink)') {
     return noteTagSVG(p, g, this.notation, color);
@@ -1673,7 +1673,7 @@ export class PilotController {
         record.kind === 'accuracy'
           ? 'Nouveau record de précision'
           : record.kind === 'speed'
-            ? 'Nouveau record de fluidité'
+            ? 'Nouveau record de vitesse'
             : record.kind === 'first'
               ? 'Votre premier résultat'
               : record.previous

@@ -146,6 +146,21 @@
       "id": "button-states-press-20261212",
       "type": "improvement",
       "text": "Tous les boutons réagissent nettement à l’appui : ils s’enfoncent légèrement sous le doigt. Le survol n’apparaît plus qu’à la souris, et un bouton désactivé a le même gris, que son option soit active ou non."
+    },
+    {
+      "id": "ped01-plain-instructions-20261213",
+      "type": "improvement",
+      "text": "Consignes plus claires : une seule façon de nommer une position du manche, des questions « Quelle note ? » sans le mot hauteur, des indices au vouvoiement, des découvertes rédigées de la même manière pour chaque note, et l’Arcade expliquée en trois règles."
+    },
+    {
+      "id": "ped01-theory-fixes-20261213",
+      "type": "improvement",
+      "text": "Théorie : une case vaut un demi-ton, et l’app le dit. Le chiffre d’octave est expliqué à sa première apparition. Les dièses et bémols sont présentés comme une case au-dessus ou au-dessous d’une note. Le guide des noms de notes précise quelles tonalités contiennent quels dièses et bémols."
+    },
+    {
+      "id": "ped01-french-default-notation-20261213",
+      "type": "improvement",
+      "text": "Sur un appareil réglé en français, la configuration propose Do · Ré · Mi par défaut."
     }
   ]
 }

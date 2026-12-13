@@ -341,7 +341,7 @@ export class CourseController {
       case 'markers':
         return (
           neck() +
-          `<div class="course-symbols"><span><i class="inlay-symbol"></i>Repère fixe</span><span><i class="note-symbol"></i>Pastille de jeu</span></div>`
+          `<div class="course-symbols"><span><i class="inlay-symbol"></i>Repère de touche</span><span><i class="note-symbol"></i>Pastille</span></div>`
         );
       case 'direction':
         return (

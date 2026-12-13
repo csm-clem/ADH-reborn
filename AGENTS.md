@@ -1,5 +1,7 @@
 # Suivi DFT
 
+Tout texte affiché suit `docs/ECRITURE.md` (lexique unique, une consigne par écran, vouvoiement) ; `tests/ui-vocabulary.test.mjs` le vérifie.
+
 Avant chaque intervention, consulter le suivi privé GitHub : https://github.com/csm-clem/dft-roadmap/issues . Les 47 issues sont la source de vérité depuis le 28 octobre 2026. L'identifiant de tâche reste dans le titre ; `issue-map.json` du dépôt privé fait la correspondance. Lire la tâche, ses critères et ses commentaires, puis ajouter les preuves et décisions datées sans effacer les précédentes. Les labels `phase:*` et `statut:*` organisent le suivi ; les tâches terminées sont fermées. Le code, les tests, le déploiement et la validation humaine restent distincts. Ne pas marquer une tâche V1 entière terminée pour un correctif partiel. V1-11, V1-12 et V1-13 correspondent aux issues #11, #12 et #13 ; OPS-06 à #47.
 
 L'ancien Site https://daily-fretboard-roadmap.quirkybison9.chatgpt.site/ reste une archive privée ; ne plus y écrire ni demander une recopie manuelle. Le dépôt GitHub privé conserve l'export intégral de la version Sites 15, les sources, décisions et preuves originales. Ne jamais copier ce contenu privé dans le dépôt public de l'application. Si GitHub est indisponible, conserver un journal local explicite et signaler la limite, sans prétendre à une écriture distante.

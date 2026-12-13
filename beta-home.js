@@ -21,7 +21,7 @@ export const BEGINNER_CHAPTERS = [
     kind: 'course',
     title: 'Le diagramme du manche',
     subtitle: 'Lire les cordes et les cases',
-    goal: 'Une corde et une case : retrouver une place.',
+    goal: 'Une corde et une case : retrouver une position.',
   },
   {
     id: 'gd-03',
@@ -40,6 +40,11 @@ export const BEGINNER_CHAPTERS = [
     goal: 'Même nom, même hauteur ou autre octave ?',
   },
 ];
+/** Niveau 1 names its real strings (cs1, cs2 = the two lowest), never « zone I » or « vos premières cordes ». */
+function guidedSubtitle(c) {
+  const [a, b] = ['cs1', 'cs2'].map(id => c.catalog.byScope.get(id)?.title.toLowerCase());
+  return `Cases 0 à 4 sur toutes les cordes, puis la ${a} et la ${b} jusqu’à la case 12.`;
+}
 export function currentChapter(c) {
   return (
     c.catalog.byChapter.get(c.data.navigation?.chapter) ||
@@ -213,10 +218,10 @@ export function betaHome(c) {
         ? status(chapter)
           ? `<button class="text-button" data-pilot-action="beta-course" data-id="${chapter.courseId}">Revoir le cours</button>`
           : ''
-        : `<details class="chapter-options"><summary>Choisir une activité</summary><div class="chapter-activities">${chapter.discoveryId ? `<button class="lesson-row" data-pilot-action="start" data-module="${chapter.discoveryId}"><span class="lesson-symbol">◉</span><span class="lesson-copy"><strong>Découvrir les positions de ${esc(noteName(chapter.pitchClass, c.notation))}</strong><small>Touchez, écoutez, repérez.</small></span></button>` : ''}${chapter.activityIds
+        : `<details class="chapter-options"><summary>Choisir une étape</summary><div class="chapter-activities">${chapter.discoveryId ? `<button class="lesson-row" data-pilot-action="start" data-module="${chapter.discoveryId}"><span class="lesson-symbol">◉</span><span class="lesson-copy"><strong>Découvrir les positions de ${esc(noteName(chapter.pitchClass, c.notation))}</strong><small>Touchez, écoutez, repérez.</small></span></button>` : ''}${chapter.activityIds
             .map(id => {
               const a = c.resolve(id);
-              return `<button class="lesson-row" data-pilot-action="start" data-module="${id}"><span class="lesson-symbol ${evidence.passed(id) ? 'complete' : ''}">${evidence.passed(id) ? '✓' : '›'}</span><span class="lesson-copy"><strong>${esc(a.subtitle)}</strong><small>${esc(a.mode === 'name' ? 'Regardez le point. Choisissez son nom.' : 'Lisez la note. Touchez sa place.')} · ${evidence.passed(id) ? 'Réussi · rejouer' : ''}</small></span></button>`;
+              return `<button class="lesson-row" data-pilot-action="start" data-module="${id}"><span class="lesson-symbol ${evidence.passed(id) ? 'complete' : ''}">${evidence.passed(id) ? '✓' : '›'}</span><span class="lesson-copy"><strong>${esc(a.subtitle)}</strong><small>${esc(a.mode === 'name' ? 'Regardez la pastille. Choisissez son nom.' : 'Lisez la note. Touchez sa position.')} · ${evidence.passed(id) ? 'Réussi · rejouer' : ''}</small></span></button>`;
             })
             .join('')}</div></details>`;
     return (
@@ -232,9 +237,9 @@ export function betaHome(c) {
           ? chapter.goal || 'Une note à la fois.'
           : chapter.kind === 'opens'
             ? 'Reconnaître et retrouver vos cordes.'
-            : 'Apprendre ses places, puis la retrouver parmi les notes apprises.',
+            : 'Apprendre ses positions, puis les retrouver parmi les notes apprises.',
       ) +
-      `<section class="panel chapter-overview"><p class="chapter-context">${esc(scope ? scope.title + ' · ' + scope.subtitle : 'Les bases · facultatif')}</p><h2>${resume ? 'Votre séance vous attend' : status(chapter) ? 'Chapitre validé' : 'Votre prochaine activité'}</h2>${activityName ? `<p>${esc(activityName)}</p><p class="activity-instruction">${esc(c.resolve(resume ? saved.activity : next?.id)?.mode === 'name' ? 'Regardez le point. Choisissez son nom.' : 'Lisez la note. Touchez sa place.')}</p>` : ''}<p>${chapter.kind === 'course' ? 'Regardez, puis essayez. Sans chronomètre.' : record?.missing?.length ? `${record.missing.length} emplacement${record.missing.length > 1 ? 's' : ''} à confirmer dans les deux sens.` : 'Vos positions ont été vérifiées dans les deux sens.'}</p>${primary}</section>${list}`
+      `<section class="panel chapter-overview"><p class="chapter-context">${esc(scope ? scope.title + ' · ' + scope.subtitle : 'Les bases · facultatif')}</p><h2>${resume ? 'Votre séance vous attend' : status(chapter) ? 'Chapitre validé' : 'Votre prochaine étape'}</h2>${activityName ? `<p>${esc(activityName)}</p><p class="activity-instruction">${esc(c.resolve(resume ? saved.activity : next?.id)?.mode === 'name' ? 'Regardez la pastille. Choisissez son nom.' : 'Lisez la note. Touchez sa position.')}</p>` : ''}<p>${chapter.kind === 'course' ? 'Regardez, puis essayez. Sans chronomètre.' : record?.missing?.length ? `${record.missing.length} position${record.missing.length > 1 ? 's' : ''} à confirmer dans les deux sens.` : 'Vos positions ont été vérifiées dans les deux sens.'}</p>${primary}</section>${list}`
     );
   }
   if (nav.route) {
@@ -291,7 +296,7 @@ export function betaHome(c) {
       heading(
         title,
         nav.route === 'guided'
-          ? 'La première zone, puis vos deux premières cordes.'
+          ? guidedSubtitle(c)
           : scope?.subtitle || 'Quatre petits cours · facultatif',
       ) +
       `<section class="panel route-summary"><div><strong>${done} / ${chapters.length}</strong><span>chapitres validés</span></div><progress value="${done}" max="${chapters.length}" aria-label="${done} chapitres validés sur ${chapters.length}"></progress>${action}</section>${nav.route === 'guided' ? guidedSummary(c, evidence) : ''}${list}`
@@ -316,13 +321,14 @@ export function betaHome(c) {
       cards = tile(
         'guided',
         'Niveau 1 : Débutant',
-        'Zone I et deux cordes, avec des révisions',
+        guidedSubtitle(c),
         ss.reduce((s, e) => s + e.chapters, 0),
         ss.reduce((s, e) => s + e.total, 0),
       );
     } else {
       title = 'Pratique ciblée';
-      text = 'Choisissez ce que vous voulez travailler.';
+      text =
+        'Choisissez ce que vous voulez travailler. Les zones se chevauchent d’une case pour relier les parties du manche.';
       const categories = [
         ['zone', 'Zones'],
         ['string', 'Cordes'],

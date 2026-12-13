@@ -49,7 +49,7 @@ const rows = [
     'La première fait le jack',
     1,
     'landmarks',
-    'Terminer une activité évaluée d’au moins 20 questions, quel que soit le score.',
+    'Terminer un exercice d’au moins 20 questions, quel que soit le score.',
   ],
   [
     'opens-named',
@@ -88,7 +88,7 @@ const rows = [
   ],
   [
     'first-family',
-    'Toutes ses places',
+    'Toutes ses positions',
     2,
     'landmarks',
     'Découvrir les positions d’une note, puis réussir Nommer et Retrouver les notes.',
@@ -210,21 +210,21 @@ const rows = [
     'Zéro accroc',
     2,
     'landmarks',
-    'Réussir 20 premières réponses consécutives sans erreur ni aide dans une activité terminée.',
+    'Réussir 20 premières réponses consécutives sans erreur ni aide dans un exercice terminé.',
   ],
   [
     'perfect-name',
     'Le mot juste',
     2,
     'landmarks',
-    'Terminer une activité de nomination à 100 %, sans aide.',
+    'Terminer un exercice Nommer à 100 %, sans aide.',
   ],
   [
     'perfect-find',
     'Pile sous le doigt',
     2,
     'landmarks',
-    'Terminer une activité de recherche à 100 %, sans aide.',
+    'Terminer un exercice Retrouver à 100 %, sans aide.',
   ],
   [
     'perfect-natural',
@@ -315,7 +315,7 @@ const rows = [
     'Le rappel était dans les doigts',
     3,
     'music',
-    'Reproduire trois suites de morceaux différents sans erreur dès la première chaîne de chaque activité.',
+    'Rejouer la suite de trois morceaux différents sans erreur, dès le premier essai de chaque exercice.',
   ],
   [
     'three-strings',
