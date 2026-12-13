@@ -6,7 +6,8 @@ import { resetInstrumentProgress } from '../reset-progress.js';
 import { newArcadeRun, resolveArcade } from '../arcade-rules.js';
 import { responseTimeColor, responseTimeMap } from '../progress.js';
 import { rewardFor } from '../reward-music.js';
-import { melodyById } from '../melodies.js';
+import { melodyById, catalogMelodies } from '../melodies.js';
+import { betaCatalog } from '../beta-catalog.js';
 import { achievementArtwork } from '../achievement-art.js';
 
 const guitar = makeProfile('guitar6'),
@@ -53,7 +54,7 @@ test('Response-time heatmap uses per-position means and leaves legacy/unknown me
   assert.equal((html.match(/data-progress-fret=/g) || []).length, 150);
   assert.equal((html.match(/style="--response-color:/g) || []).length, 1);
 });
-test('Immigrant Song uses four bars, fewer octave jumps and one vocal call', () => {
+test('Immigrant Song is assignable, uses four bars, fewer octave jumps and one vocal call after the guitar', () => {
   const melody = melodyById('immigrant-song'),
     r = rewardFor(melody),
     v = r.events.filter(e => e.voice === 'guitar-clean'),
@@ -85,4 +86,10 @@ test('Immigrant Song uses four bars, fewer octave jumps and one vocal call', () 
   const svg = achievementArtwork({ music: melody });
   assert.equal((svg.match(/class="midi-event"/g) || []).length, 52);
   assert.ok(r.events.every(e => e.start + e.beats <= 16));
+  assert.ok(r.hasHarmony);
+  const riff = r.events.filter(e => e.voice === 'guitar-driven');
+  assert.ok(riff.some(e => e.start === 8));
+  assert.deepEqual([...new Set(riff.map(e => e.midi))], [42, 54]);
+  const assigned = [...catalogMelodies(betaCatalog(makeProfile('guitar6'))).values()];
+  assert.ok(assigned.some(m => m.id === 'immigrant-song'));
 });

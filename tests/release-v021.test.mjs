@@ -9,7 +9,7 @@ import {
   validatePilotStore,
 } from '../pilot.js';
 import { simulatedCompletion, debugAvailable } from '../debug-mode.js';
-import { ACHIEVEMENTS, achievementProgress } from '../achievement-rules.js';
+import { ACHIEVEMENTS, achievementContext } from '../achievement-rules.js';
 import { betaEvidence } from '../beta-catalog.js';
 import { PilotController } from '../pilot-ui.js';
 const profile = makeProfile('guitar6'),
@@ -130,32 +130,29 @@ test('Discovery freezes after all exact positions are found, for either input ro
   assert.match(c.positionButtons(), /button disabled data-pilot-action="position"/);
   assert.match(c.discoveryCounter(), /Toutes trouvées/);
 });
-test('Every achievement has bounded progress, qualified results, and no premature 100%', () => {
-  const defs = Object.fromEntries(ACHIEVEMENTS.map(d => [d.id, d])),
-    fixture = simulatedCompletion(profile, plan),
-    attempts = fixture.profiles[profile.key].attempts;
-  for (const d of ACHIEVEMENTS) {
-    assert.equal(achievementProgress(d, [], plan, null).percent, 0);
-    assert.equal(achievementProgress(d, attempts, plan, { id: d.id }).percent, 100);
-    assert.ok(achievementProgress(d, attempts, plan, null).percent < 100);
+test('Every achievement has bounded progress, qualified results, and 100% only when eligible', () => {
+  const attempts = simulatedCompletion(profile, plan).profiles[profile.key].attempts,
+    defs = (subset, session = null) =>
+      achievementContext({ profile, data: { attempts: subset, session } }).definitions,
+    percent = (id, subset, session) =>
+      defs(subset, session).find(d => d.id === id).progress.percent;
+  assert.ok(defs([]).every(d => d.progress.percent === 0));
+  for (const d of defs(attempts)) {
+    assert.ok(d.progress.percent >= 0 && d.progress.percent <= 100, d.id);
+    assert.equal(d.progress.percent === 100, !!d.eligible, d.id);
   }
   assert.equal(
-    achievementProgress(
-      defs['open-strings'],
+    percent(
+      'open-strings',
       attempts.filter(a => a.activity === 'opens'),
-      plan,
-      null,
-    ).percent,
+    ),
     50,
   );
-  assert.equal(
-    achievementProgress(defs['personal-fluidity'], attempts.slice(0, 1), plan, null).percent,
-    50,
-  );
+  assert.equal(percent('personal-fluidity', attempts.slice(0, 1)), 50);
   const a = { ...attempts[0], events: attempts[0].events.map(e => ({ ...e, ms: 2000 })) };
-  assert.equal(achievementProgress(defs['one-second'], [a], plan, null).percent, 50);
+  assert.equal(percent('one-second', [a]), 50);
   const aided = { ...a, events: a.events.map(e => ({ ...e, aids: ['open-names'] })) };
-  assert.equal(achievementProgress(defs['one-second'], [aided], plan, null).percent, 0);
+  assert.equal(percent('one-second', [aided]), 0);
   const session = { activity: 'opens-find', queue: Array(24), events: Array(12) };
-  assert.equal(achievementProgress(defs['first-chain'], [], plan, null, [], session).percent, 25);
+  assert.equal(percent('first-chain', [], session), 25);
 });

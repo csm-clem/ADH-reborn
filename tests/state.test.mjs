@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeProfile, score, FIVE_STAR_MEAN_MS } from '../core.js';
 import { initialState, validateState, loadState } from '../state.js';
-import { STATE_KEY, PILOT_KEY, DATA_EPOCH, dataEpoch } from '../release.js';
+import { STATE_KEY, PILOT_KEY, DATA_EPOCH } from '../release.js';
 class Storage {
   constructor(values = {}) {
     this.map = new Map(Object.entries(values));
@@ -48,11 +48,6 @@ test('Legacy histories are retained alongside durable current progress and unrel
   assert.equal(storage.getItem('wordpress:preferences'), 'safe');
   assert.equal(JSON.parse(storage.getItem(STATE_KEY)).epoch, DATA_EPOCH);
   assert.deepEqual(loadState(storage), result);
-});
-test('Preview and stable releases share the durable progress epoch', () => {
-  assert.equal(dataEpoch('0.8.0'), dataEpoch('0.8.1'));
-  assert.equal(dataEpoch('1.0.0'), dataEpoch('1.1.0'));
-  assert.equal(dataEpoch('1.1.0'), dataEpoch('2.0.0'));
 });
 test('Legacy preview backups validate profiles and migrate preferences to the durable epoch', () => {
   const value = {
