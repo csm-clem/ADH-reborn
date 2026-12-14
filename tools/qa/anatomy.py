@@ -122,7 +122,8 @@ with sync_playwright() as p:
             assert q.locator('.anatomy-recall strong').text_content(), 'rappel de la description'
             assert stage_top() == top0, ('une bonne réponse ne déplace pas l’animation', inst, w, page['id'], top0, stage_top())
             if page['id'] == 'anatomy-part': q.screenshot(path=str(OUT / f'{tag}-{page["id"]}-right.png'))
-            if not every_question: break
+            # Dernière question : la visite est désormais tout le cours (pages « à vide » retirées).
+            if not every_question or state['record']['index'] >= state['count'] - 1: break
             q.locator('[data-course-action=next]').click()
         checks.append({'instrument': inst, 'viewport': [w, ht], 'full': full, 'reached': page['id']})
         ctx.close()

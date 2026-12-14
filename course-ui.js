@@ -304,9 +304,6 @@ export class CourseController {
           `<svg class="course-feature shared-neck" viewBox="0 0 ${g.width} ${g.height}" role="img" aria-label="Un élément du manche est mis en évidence">${neckBase(this.profile, { g, id: 'feature' })}<g class="course-highlight ${['cell', 'neck'].includes(feature) ? 'is-area' : ''}">${shape}</g></svg>`
         );
       }
-      case 'open-comparison':
-      case 'open-choice':
-        return `<div class="course-pair">${page.points.map((p, i) => `<div>${neck([p], { showNames: false, lastFret: 4, startFret: 0, strings: null, interactive: false })}<span>${page.visual === 'open-choice' ? (i ? 'À droite' : 'À gauche') : p.fret ? 'Un doigt appuie' : 'Sans appuyer'}</span></div>`).join('')}</div>`;
       case 'notation':
         return `<div class="notation-pairs">${[0, 2, 4, 5, 7, 9, 11].map(pc => `<div><strong>${noteName(pc, 'latin')}</strong><span aria-hidden="true">↔</span><strong>${noteName(pc, 'international')}</strong></div>`).join('')}</div>`;
       case 'note-cycle':
