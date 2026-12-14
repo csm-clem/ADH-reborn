@@ -3,6 +3,11 @@
   "title": "Des résultats lumineux et fluides",
   "changes": [
     {
+      "id": "block-gap-rythme-vertical-20261215",
+      "type": "improvement",
+      "text": "Les blocs ne se touchent plus : un écart régulier sépare le bouton de retour du journal et son panneau, ainsi que le rappel d’accordage et la consigne des leçons."
+    },
+    {
       "id": "record-lumineux-results-20261102",
       "type": "improvement",
       "text": "Les résultats Arcade affichent un score progressif, des statistiques enchaînées sans rupture et un record jaune pastel célébré par de discrets éclats autour du chiffre."
