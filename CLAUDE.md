@@ -38,7 +38,7 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | `pilot.js` / `pilot-ui.js` | Activités d'entraînement : logique / interface (le plus gros fichier) |
 | `beta-catalog.js`, `beta-courses.js`, `beta-home.js`, `course-ui.js` | Parcours, chapitres, accueil, leçons |
 | `curriculum-rules.js`, `learning-evidence.js`, `mastery.js`, `progress.js` | Progression et preuves d'apprentissage |
-| `bass-anatomy.js`, `instrument-*.js`, `instruments/` | Visite animée de l'instrument (voir `docs/ANIMATIONS.md`) |
+| `anatomy-engine.js` (moteur), `anatomy-<id>.js` (données), `anatomy-instruments.js` (registre), `instrument-*.js`, `instruments/` | Visite animée de l'instrument (voir `docs/ANIMATIONS.md`) |
 | `neck-view.js`, `answer-wheel.js`, `tuning.js` | Manche, roue de réponse, accordages |
 | `arcade-rules.js` / `arcade-ui.js`, `trajectory.js` | Mode Arcade |
 | `achievement-*.js`, `achievements-ui.js` | Succès et cartes à collectionner |
@@ -53,7 +53,7 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | `tools/qa/*.py` | Recettes Playwright (≈ 96 ; seules celles de `verify.yml` tournent en CI) |
 | `tools/package.mjs`, `tools/release.mjs`, `tools/environments.py` | Paquet, release, essais lab |
 | `tools/deploy/` | FTPS o2switch (`ftps.py`, `tls_chain.py`) |
-| `tools/anatomy/` | Rastérisation des dessins d'anatomie |
+| `tools/anatomy/` | Dessins d'anatomie : vectorisation (`<id>.py`, `lib.py`, `parts.py`), rastérisation (`raster.py`), page de validation |
 | `docs/` | Docs de référence : `ECRITURE.md`, `GLOSSAIRE.md`, `DESIGN-SYSTEM.md`, `ANIMATIONS.md`, `ENVIRONNEMENTS.md`. Le reste est historique |
 
 Moteur d'animation et anatomie des instruments : se référer à `docs/ANIMATIONS.md` (source unique).

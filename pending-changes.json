@@ -181,6 +181,26 @@
       "id": "bass-anatomy-highlight-20261213",
       "type": "improvement",
       "text": "Visite de la basse : plus de saccade au démarrage (images de la basse préparées à l’avance) ; surbrillances plus légères, au contour fixe, avec une onde de taille constante qui laisse voir l’instrument en s’effaçant ; dans les questions, une respiration douce sans onde ; les numéros de corde s’effacent avant les numéros de case."
+    },
+    {
+      "id": "guitar6-anatomy-tour-20261214",
+      "type": "feature",
+      "text": "Guitare électrique 6 cordes : le cours « Votre instrument » commence par la visite animée de la guitare, avec son dessin détaillé, puis une question par élément."
+    },
+    {
+      "id": "anatomy-highlight-padding-20261214",
+      "type": "improvement",
+      "text": "Visites animées : le contour de surbrillance laisse un léger espace autour de l’élément mis en avant, quel que soit le zoom ; la scène passe au format 2,39:1 et les numéros de corde restent toujours dans la scène, même sur un petit écran."
+    },
+    {
+      "id": "anatomy-several-basses-20261214",
+      "type": "bug",
+      "text": "Visite de la basse : revoir l’animation en enchaînant très vite Précédent et Suivant n’affiche plus plusieurs basses à la fois."
+    },
+    {
+      "id": "anatomy-recall-stable-20261214",
+      "type": "bug",
+      "text": "Sur grand écran, la scène ne bouge plus d’un pixel quand le rappel de la case 12 s’affiche après une bonne réponse."
     }
   ]
 }
