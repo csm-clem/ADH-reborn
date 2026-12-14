@@ -1,0 +1,457 @@
+{
+ "id": "bass5",
+ "photo": "instruments/bass5strings.webp",
+ "label": "Basse électrique 5 cordes",
+ "scale": 0.5,
+ "neck_measure": {
+  "x": [
+   1000,
+   2000
+  ],
+  "y": [
+   300,
+   520
+  ]
+ },
+ "frets": {
+  "count": 22,
+  "x": [
+   740,
+   2110
+  ],
+  "prominence": 25,
+  "distance": 10
+ },
+ "nut_search": [
+  2100,
+  2140
+ ],
+ "fretboard_start_search": [
+  700,
+  800
+ ],
+ "strings": {
+  "count": 5,
+  "xa": 2060,
+  "xb": 430,
+  "ya": [
+   397.4,
+   19.7
+  ],
+  "yb": [
+   367.5,
+   34.0
+  ],
+  "bright": [
+   [
+    760,
+    2100
+   ],
+   [
+    430,
+    730
+   ]
+  ],
+  "nut_x": 2116
+ },
+ "inlays": {
+  "radius": 6.5,
+  "frets": [
+   3,
+   5,
+   7,
+   9,
+   12,
+   15,
+   17,
+   19,
+   21
+  ]
+ },
+ "erase": [
+  {
+   "why": "logo et nom du modèle",
+   "poly": [
+    [
+     2440,
+     372
+    ],
+    [
+     2500,
+     372
+    ],
+    [
+     2500,
+     470
+    ],
+    [
+     2440,
+     470
+    ]
+   ]
+  }
+ ],
+ "strap_zones": {
+  "bouton de sangle gauche": [
+   86,
+   412,
+   112,
+   446
+  ],
+  "bouton de sangle corne": [
+   1185,
+   175,
+   1222,
+   212
+  ]
+ },
+ "body": {
+  "smooth": 5.0,
+  "rim": 34,
+  "rim_smooth": 16,
+  "levels": 26
+ },
+ "string_widths": [
+  4.4,
+  3.8,
+  3.2,
+  2.6,
+  2.1
+ ],
+ "bridge": {
+  "saddle_x": 300,
+  "plate": [
+   176,
+   339,
+   278.5,
+   531.5
+  ],
+  "r": 4,
+  "lip": 184,
+  "eyelet": [
+   171,
+   4.6
+  ],
+  "saddle": [
+   219,
+   42,
+   20
+  ],
+  "stagger": 10,
+  "spring_dy": 0,
+  "mount": [
+   197,
+   17.25,
+   5.5
+  ]
+ },
+ "pickups": {
+  "length": 221,
+  "width": 87,
+  "screw_dt": 99,
+  "screw_r": 5.5,
+  "zones": [
+   [
+    336,
+    300,
+    456,
+    560
+   ],
+   [
+    528,
+    300,
+    648,
+    560
+   ]
+  ]
+ },
+ "knobs": {
+  "at": [
+   [
+    224.5,
+    601.5
+   ],
+   [
+    287,
+    676.5
+   ],
+   [
+    385.5,
+    677
+   ]
+  ],
+  "r": 17.5
+ },
+ "strap_buttons": [
+  {
+   "base": [
+    119,
+    434
+   ],
+   "angle": 180,
+   "length": 18.5,
+   "head": 27.5,
+   "neck": 12
+  },
+  {
+   "base": [
+    1185,
+    192.5
+   ],
+   "angle": 14,
+   "length": 31,
+   "head": 27,
+   "neck": 10
+  }
+ ],
+ "head_hw": {
+  "bushings": [
+   [
+    2241.6,
+    384.8
+   ],
+   [
+    2331.5,
+    402.9
+   ],
+   [
+    2420.3,
+    403
+   ],
+   [
+    2363.2,
+    452.8
+   ],
+   [
+    2269,
+    463.6
+   ]
+  ],
+  "bushing_r": 20.5,
+  "string_post": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "truss": {
+   "poly": [
+    [
+     2131,
+     399
+    ],
+    [
+     2180,
+     402
+    ],
+    [
+     2210,
+     410
+    ],
+    [
+     2224,
+     423
+    ],
+    [
+     2228,
+     438
+    ],
+    [
+     2222,
+     450
+    ],
+    [
+     2200,
+     458
+    ],
+    [
+     2160,
+     467
+    ],
+    [
+     2131,
+     472
+    ]
+   ],
+   "screws": [
+    [
+     2143.3,
+     408.3
+    ],
+    [
+     2216.7,
+     437.5
+    ],
+    [
+     2141.7,
+     460.8
+    ]
+   ],
+   "screw_r": 4
+  },
+  "wood_zones": [
+   [
+    2180,
+    335,
+    2222,
+    390
+   ],
+   [
+    2165,
+    478,
+    2215,
+    525
+   ]
+  ]
+ },
+ "key": {
+  "prof": [
+   [
+    0,
+    29
+   ],
+   [
+    0.8,
+    32.5
+   ],
+   [
+    2.5,
+    34.3
+   ],
+   [
+    16,
+    34
+   ],
+   [
+    22,
+    29.5
+   ],
+   [
+    28,
+    23.5
+   ],
+   [
+    34,
+    17.2
+   ],
+   [
+    40,
+    12.6
+   ],
+   [
+    46,
+    9.6
+   ],
+   [
+    52,
+    7.8
+   ],
+   [
+    57,
+    7
+   ]
+  ],
+  "inner": [
+   [
+    3.5,
+    27
+   ],
+   [
+    14,
+    28.5
+   ],
+   [
+    20,
+    25
+   ],
+   [
+    26,
+    19.5
+   ],
+   [
+    32,
+    13.5
+   ],
+   [
+    37,
+    9.2
+   ],
+   [
+    41,
+    6.2
+   ],
+   [
+    44,
+    3.8
+   ],
+   [
+    46,
+    2
+   ]
+  ],
+  "collar": [
+   [
+    63,
+    9.2
+   ]
+  ]
+ },
+ "closeups": [
+  {
+   "box": [
+    62,
+    150,
+    335,
+    290
+   ],
+   "text": "Chevalet redessiné (platine pliée, œillets des boules, ressorts et vis d'intonation, cinq pontets identiques au décalage régulier, vis de fixation) et deux micros noirs de même taille, chacun avec ses deux vis."
+  },
+  {
+   "box": [
+    80,
+    265,
+    230,
+    360
+   ],
+   "text": "Trois boutons chromés identiques en dôme, jupe moletée fine, reflet sombre du corps comme sur la photo. Vernis : dégradé lisse, reflets du bord arrondi, aucune ombre recopiée."
+  },
+  {
+   "box": [
+    1055,
+    125,
+    1255,
+    300
+   ],
+   "text": "Tête : face noire brillante unie, chants en bois aux deux évasements, cinq clés identiques (palette évasée), tiges et bagues, plaque de réglage du manche et ses trois vis ; logo et nom du modèle retirés. Bords lissés sous les tiges des clés."
+  },
+  {
+   "box": [
+    500,
+    60,
+    640,
+    135
+   ],
+   "text": "Corne supérieure : contour lissé, bouton de sangle redessiné."
+  },
+  {
+   "box": [
+    360,
+    120,
+    530,
+    280
+   ],
+   "text": "Jonction corps/manche : bout de touche droit aux coins arrondis, le corps passe dessous jusqu'à l'échancrure."
+  },
+  {
+   "box": [
+    800,
+    165,
+    1075,
+    270
+   ],
+   "rot": true,
+   "text": "Cases 1 à 5 vues par l'élève : sillet à gauche, frettes et repères aux positions mesurées, touche en dégradé uni sans ombres."
+  }
+ ]
+}
