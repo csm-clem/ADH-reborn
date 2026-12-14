@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test --test-reporter=dot tests/*.test.mjs",
+    "test:verbose": "node --test tests/*.test.mjs",
+    "verify": "node tools/verify-local.mjs",
     "check": "node tools/check-syntax.mjs",
     "package": "node tools/package.mjs",
     "verify:release": "node tools/verify-release.mjs",
