@@ -1,0 +1,279 @@
+{
+ "id": "guitar8",
+ "photo": "instruments/guitar8strings.webp",
+ "label": "Guitare électrique 8 cordes",
+ "scale": 0.5,
+ "neck_measure": {
+  "x": [
+   1450,
+   2450
+  ],
+  "y": [
+   380,
+   720
+  ]
+ },
+ "frets": {
+  "count": 24,
+  "x": [
+   895,
+   2470
+  ],
+  "dark": 95,
+  "min_height": 120
+ },
+ "fb_end_search": [
+  840,
+  0.25
+ ],
+ "zero_fret_search": [
+  55,
+  150
+ ],
+ "strings": {
+  "count": 8,
+  "xa": 2300,
+  "xb": 450,
+  "ya": [
+   479,
+   502,
+   527,
+   550,
+   572,
+   595,
+   617,
+   639
+  ],
+  "yb": [
+   447,
+   479,
+   510,
+   542,
+   575,
+   607,
+   640,
+   672
+  ],
+  "bright": [
+   [
+    470,
+    2450
+   ]
+  ],
+  "ref_x": [
+   450,
+   2500
+  ],
+  "why": "corde du haut sur la photo = corde 8 (la plus grave), comme la guitare 6 (vue de face, tête à droite)"
+ },
+ "inlays": {
+  "min_light": 185,
+  "area": [
+   12,
+   120
+  ]
+ },
+ "erase": [
+  {
+   "why": "marque et modèle gravés sur la table",
+   "poly": [
+    [
+     925,
+     340
+    ],
+    [
+     1140,
+     340
+    ],
+    [
+     1140,
+     440
+    ],
+    [
+     925,
+     440
+    ]
+   ]
+  }
+ ],
+ "strap_zones": {
+  "bouton de sangle": [
+   20,
+   270,
+   60,
+   325
+  ]
+ },
+ "body": {
+  "smooth": 6.0,
+  "rim": 30,
+  "rim_smooth": 18,
+  "levels": 22
+ },
+ "strap_button": {
+  "x": [
+   31,
+   58
+  ],
+  "y": [
+   276,
+   319
+  ],
+  "stem": 16
+ },
+ "tuners": {
+  "why": "huit mécaniques individuelles du chevalet, identiques, décalées en éventail",
+  "search_x": [
+   90,
+   445
+  ],
+  "length": 214,
+  "plate": [
+   197,
+   397,
+   337,
+   450
+  ]
+ },
+ "pickups": {
+  "zones": [
+   [
+    420,
+    650
+   ],
+   [
+    715,
+    880
+   ]
+  ],
+  "y": [
+   370,
+   760
+  ],
+  "screw_inset": 15
+ },
+ "knobs": {
+  "at": [
+   [
+    440,
+    791
+   ],
+   [
+    449,
+    948
+   ]
+  ]
+ },
+ "switch": {
+  "screws": [
+   [
+    527.5,
+    889.5
+   ],
+   [
+    641.5,
+    834
+   ]
+  ],
+  "slot": [
+   [
+    545,
+    882.5
+   ],
+   [
+    611,
+    851.5
+   ]
+  ],
+  "ball": [
+   620,
+   847.5
+  ],
+  "ball_r": 11
+ },
+ "head": {
+  "screw_zone": [
+   2545,
+   2665,
+   465,
+   655
+  ],
+  "screw_r": 8.6
+ },
+ "string_widths": [
+  3.2,
+  2.8,
+  2.4,
+  2.1,
+  1.9,
+  1.6,
+  1.35,
+  1.15
+ ],
+ "closeups": [
+  {
+   "box": [
+    40,
+    185,
+    240,
+    360
+   ],
+   "text": "Chevalet : huit mécaniques identiques (molette crantée, fût, boîtier, sabot chromé), décalées en éventail ; plaque de marque laissée nue."
+  },
+  {
+   "box": [
+    200,
+    185,
+    450,
+    370
+   ],
+   "text": "Micros : deux capots noirs de même taille, inclinés comme les frettes, vis nettes ; logos retirés."
+  },
+  {
+   "box": [
+    190,
+    370,
+    350,
+    500
+   ],
+   "text": "Boutons identiques et sélecteur redessinés nets."
+  },
+  {
+   "box": [
+    1190,
+    210,
+    1355,
+    345
+   ],
+   "text": "Tête : frette zéro (le sillet), barre guide-cordes, bloc de serrage, huit vis identiques ; bois en dégradé lisse."
+  },
+  {
+   "box": [
+    420,
+    200,
+    620,
+    345
+   ],
+   "text": "Bout de touche côté corps : bord arrondi relevé, frettes en éventail aux positions mesurées."
+  },
+  {
+   "box": [
+    0,
+    40,
+    260,
+    230
+   ],
+   "text": "Corne supérieure et bouton de sangle : contour lissé, vernis en dégradé, figure du bois en veines vectorielles."
+  },
+  {
+   "box": [
+    58,
+    228,
+    258,
+    342
+   ],
+   "rot": true,
+   "text": "Cases 1 à 5 vues par l'élève : sillet à gauche, frettes et repères aux positions mesurées."
+  }
+ ]
+}

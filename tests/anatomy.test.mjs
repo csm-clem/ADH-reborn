@@ -27,6 +27,10 @@ const DRAWN = {
     ids: ['ia-body', 'ia-head', 'ia-fb', 'ia-strings', 'ia-nut'],
     inlays: [3, 5, 7, 9, 12, 15, 17, 19, 21],
   },
+  guitar8: {
+    ids: ['ia-body', 'ia-headpiece', 'ia-fb', 'ia-strings', 'ia-nut'],
+    inlays: [3, 5, 7, 9, 12, 15, 17, 19, 21, 24],
+  },
 };
 const IDS = Object.keys(DRAWN);
 const course = id => {
@@ -49,7 +53,7 @@ test('Les instruments dessinés commencent « Votre instrument » par la visite 
       id,
     );
   }
-  for (const id of ['guitar7', 'guitar8', 'bass5', 'bass6']) {
+  for (const id of ['guitar7', 'bass5', 'bass6']) {
     assert.ok(!hasAnatomy(id), id);
     const other = course(id);
     assert.equal(other.pages[0].id, 'element-neck', id);
@@ -105,7 +109,13 @@ test('La géométrie relevée est cohérente : cases et numéros entre les frett
     const inlayFrets = [...new Set(I.inlays.map(i => i[3]))].sort((a, b) => a - b);
     assert.deepEqual(inlayFrets, DRAWN[id].inlays, id);
     assert.equal(I.inlays.filter(i => i[3] === 12).length, 2, id);
-    for (const [ix, , , f] of I.inlays) assert.ok(ix < I.fretX(f - 1) && ix > I.fretX(f), id);
+    // Frette à la hauteur du repère : interpolée entre ses deux bords (frettes en éventail).
+    const fretAt = (k, x, y) => {
+      const t = (y - I.neckTop(x)) / (I.neckBottom(x) - I.neckTop(x));
+      return I.fretX(k) + (I.fretX(k, 1) - I.fretX(k)) * t;
+    };
+    for (const [ix, iy, , f] of I.inlays)
+      assert.ok(ix < fretAt(f - 1, ix, iy) && ix > fretAt(f, ix, iy), `${id} repère ${f}`);
   }
 });
 
@@ -210,7 +220,8 @@ test('Une bonne réponse rappelle le terme et sa description ; les légendes sui
       }
     });
     const part = c.pages.findIndex(p => p.id === 'anatomy-part'),
-      body = coursePage(c, { index: part, variants: { 'anatomy-part': 1 } });
+      bodyVariant = c.pages[part].anatomy.values.indexOf('body'),
+      body = coursePage(c, { index: part, variants: { 'anatomy-part': bodyVariant } });
     assert.equal(anatomyRecall(body).title, 'Le corps', id);
     for (const key of ['body', 'head', 'neck', 'string', 'cell', 'fret', 'nut', 'open', 'inlays'])
       assert.ok(C[key].title, `${id} ${key}`);
