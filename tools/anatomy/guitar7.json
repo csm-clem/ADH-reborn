@@ -1,0 +1,330 @@
+{
+ "id": "guitar7",
+ "photo": "instruments/guitar7strings.webp",
+ "label": "Guitare électrique 7 cordes",
+ "scale": 0.56,
+ "neck_measure": {
+  "x": [
+   1000,
+   1560
+  ],
+  "y": [
+   500,
+   660
+  ]
+ },
+ "frets": {
+  "count": 24,
+  "x": [
+   625,
+   1665
+  ],
+  "prominence": 20,
+  "distance": 12
+ },
+ "nut_search": [
+  1636,
+  1660
+ ],
+ "fretboard_start": 621.5,
+ "strings": {
+  "count": 7,
+  "xa": 1630,
+  "xb": 290,
+  "ya": [
+   541.7,
+   13.2
+  ],
+  "yb": [
+   516.7,
+   21.9
+  ],
+  "bright": [
+   [
+    660,
+    1630
+   ],
+   [
+    350,
+    395
+   ],
+   [
+    545,
+    600
+   ]
+  ],
+  "start_x": 283
+ },
+ "inlays": {
+  "threshold": 90,
+  "radius": 6.0
+ },
+ "erase": [
+  {
+   "why": "logo et nom de la marque sur la tête",
+   "poly": [
+    [
+     1782,
+     532
+    ],
+    [
+     1895,
+     532
+    ],
+    [
+     1895,
+     573
+    ],
+    [
+     1782,
+     573
+    ]
+   ]
+  }
+ ],
+ "strap_zones": {
+  "bouton de sangle": [
+   8,
+   555,
+   40,
+   597
+  ]
+ },
+ "body": {
+  "smooth": 5.0,
+  "rim": 26,
+  "rim_smooth": 16,
+  "levels": 26,
+  "blur": 25
+ },
+ "side": {
+  "why": "chant naturel (érable) visible sous le vernis, au bord de la tête et du bas du corps"
+ },
+ "bridge": {
+  "plate": [
+   231,
+   493,
+   320.5,
+   668.5
+  ],
+  "r": 3.0,
+  "saddle_x": [
+   255,
+   290
+  ],
+  "saddle_h": 13,
+  "screws": [
+   [
+    247,
+    503.5
+   ],
+   [
+    310.5,
+    503.5
+   ],
+   [
+    247,
+    659
+   ],
+   [
+    310.5,
+    659
+   ]
+  ],
+  "screw_r": 4.2
+ },
+ "pickups": {
+  "zones": [
+   [
+    335,
+    470,
+    430,
+    695
+   ],
+   [
+    535,
+    470,
+    635,
+    695
+   ]
+  ],
+  "poles": 7
+ },
+ "knobs": {
+  "at": [
+   [
+    371.5,
+    731.4
+   ],
+   [
+    283.9,
+    833.3
+   ]
+  ],
+  "r": 18.3
+ },
+ "switch": {
+  "base": [
+   387.5,
+   799.5
+  ],
+  "collar": [
+   397.5,
+   788.5
+  ],
+  "tip": [
+   437,
+   752
+  ],
+  "cap": [
+   446.8,
+   741.8
+  ],
+  "cap_r": 4.6
+ },
+ "strap_button": {
+  "base": [
+   37.5,
+   575
+  ],
+  "angle": 180,
+  "length": 19,
+  "head": 25,
+  "neck": 12
+ },
+ "tuner_keys": [
+  [
+   1752.86,
+   668.23
+  ],
+  [
+   1793.83,
+   654.84
+  ],
+  [
+   1834.39,
+   640.78
+  ],
+  [
+   1873.28,
+   628.83
+  ],
+  [
+   1913.67,
+   616.03
+  ],
+  [
+   1952.95,
+   602.82
+  ],
+  [
+   1993.25,
+   589.5
+  ]
+ ],
+ "tuner_posts": [
+  [
+   1744.69,
+   629.38
+  ],
+  [
+   1787.4,
+   615.2
+  ],
+  [
+   1828.49,
+   601.38
+  ],
+  [
+   1868.62,
+   589.88
+  ],
+  [
+   1908.76,
+   577.37
+  ],
+  [
+   1949.1,
+   562.62
+  ],
+  [
+   1988.95,
+   550.03
+  ]
+ ],
+ "head_hw": {
+  "bushing_r": 14.0,
+  "truss_box": [
+   1650,
+   545,
+   1745,
+   625
+  ]
+ },
+ "string_widths": [
+  2.6,
+  2.3,
+  2.05,
+  1.8,
+  1.5,
+  1.3,
+  1.15
+ ],
+ "closeups": [
+  {
+   "box": [
+    112.0,
+    257.6,
+    369.6,
+    392.0
+   ],
+   "text": "Chevalet fixe noir (platine, sept pontets à décalage d'intonation régulier, vis d'intonation, quatre vis) et deux micros double bobinage identiques : même cadre, mêmes pattes, plots alignés sur les cordes."
+  },
+  {
+   "box": [
+    128.8,
+    380.8,
+    268.8,
+    487.2
+   ],
+   "text": "Deux boutons noirs identiques, sélecteur à levier (écrou, collerette, levier) et son embout, aux positions mesurées. Vernis en dégradé lisse, figure de l'érable discrète."
+  },
+  {
+   "box": [
+    918.4,
+    263.2,
+    1142.4,
+    403.2
+   ],
+   "text": "Tête inversée : sept clés identiques régulièrement espacées sous un bord droit, bagues noires, plaque de tige de réglage, sillet gris foncé ; logo et nom de marque retirés. Chant naturel de l'érable aux deux oreilles."
+  },
+  {
+   "box": [
+    313.6,
+    156.8,
+    537.6,
+    313.6
+   ],
+   "text": "Corne supérieure et jonction avec le manche : contour lissé, reflets du vernis, liseré naturel au bord."
+  },
+  {
+   "box": [
+    0.0,
+    313.6,
+    280.0,
+    515.2
+   ],
+   "text": "Bas du corps : contour lissé, chant clair continu qui s'affine aux bouts, bouton de sangle redessiné."
+  },
+  {
+   "box": [
+    195.0,
+    265.2,
+    447.0,
+    371.6
+   ],
+   "rot": true,
+   "text": "Cases 1 à 5 vues par l'élève : sillet à gauche, frettes et repères (décalés vers le bord) aux positions mesurées, bois de touche en dégradé propre."
+  }
+ ]
+}

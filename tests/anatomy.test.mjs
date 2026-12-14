@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { makeProfile } from '../core.js';
+import { INSTRUMENTS, makeProfile } from '../core.js';
 import { betaCatalog } from '../beta-catalog.js';
 import { betaCourses, coursePage } from '../beta-courses.js';
 import {
@@ -24,6 +24,18 @@ const DRAWN = {
     inlays: [3, 5, 7, 9, 12, 15, 17, 19],
   },
   guitar6: {
+    ids: ['ia-body', 'ia-head', 'ia-fb', 'ia-strings', 'ia-nut'],
+    inlays: [3, 5, 7, 9, 12, 15, 17, 19, 21],
+  },
+  bass5: {
+    ids: ['ia-body', 'ia-head', 'ia-fb', 'ia-strings', 'ia-nut'],
+    inlays: [3, 5, 7, 9, 12, 15, 17, 19, 21],
+  },
+  bass6: {
+    ids: ['ia-body', 'ia-head', 'ia-head-face', 'ia-fb', 'ia-strings', 'ia-nut'],
+    inlays: [3, 5, 7, 9, 12, 15, 17, 19, 21, 24],
+  },
+  guitar7: {
     ids: ['ia-body', 'ia-head', 'ia-fb', 'ia-strings', 'ia-nut'],
     inlays: [3, 5, 7, 9, 12, 15, 17, 19, 21],
   },
@@ -53,7 +65,8 @@ test('Les instruments dessinés commencent « Votre instrument » par la visite 
       id,
     );
   }
-  for (const id of ['guitar7', 'bass5', 'bass6']) {
+  // Instruments proposés sans visite dessinée (aucun depuis la guitare 8 cordes).
+  for (const id of INSTRUMENTS.map(i => i.id).filter(id => !IDS.includes(id))) {
     assert.ok(!hasAnatomy(id), id);
     const other = course(id);
     assert.equal(other.pages[0].id, 'element-neck', id);

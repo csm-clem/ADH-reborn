@@ -1,4 +1,4 @@
-"""Instruments dessinés (basse 4, guitare 6, guitare 8) : visite animée du cours « Votre instrument »,
+"""Instruments dessinés (basse 4, guitare 6, basses 5 et 6, guitares 7 et 8) : visite animée du cours « Votre instrument »,
 questions animées, mouvement réduit. ANATOMY_INSTRUMENTS=bass4,guitar6 (par défaut : tous)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -8,7 +8,7 @@ exec(Path('tools/qa/beta-browser.py').read_text().split('with sync_playwright()'
 OUT = Path(os.environ.get('ADH_QA_OUTPUT', '/tmp/dft-beta-qa')) / 'anatomy'
 OUT.mkdir(parents=True, exist_ok=True)
 FULL = os.environ.get('ANATOMY_FULL') == '1'
-INSTRUMENTS = {'bass4': 'basse', 'guitar6': 'guitare', 'guitar8': 'guitare'}
+INSTRUMENTS = {'bass4': 'basse', 'guitar6': 'guitare', 'bass5': 'basse', 'bass6': 'basse', 'guitar7': 'guitare', 'guitar8': 'guitare'}
 RUN = os.environ.get('ANATOMY_INSTRUMENTS', ','.join(INSTRUMENTS)).split(',')
 errors = []; checks = []
 
@@ -27,7 +27,7 @@ def fits(q):
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN') or None)
-    for inst, w, ht in [(i, w, ht) for i in RUN for w, ht in [(390, 844), (844, 390), (1280, 800)]]:
+    for inst, w, ht in [(i, w, ht) for i in RUN for w, ht in [(390, 844), (844, 390), (667, 375), (1280, 800)]]:
         tag = f'{inst}-{w}x{ht}'
         ctx = b.new_context(viewport={'width': w, 'height': ht})
         q = ctx.new_page()

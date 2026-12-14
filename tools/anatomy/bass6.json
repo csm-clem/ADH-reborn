@@ -1,0 +1,349 @@
+{
+ "id": "bass6",
+ "photo": "instruments/bass6strings.webp",
+ "label": "Basse électrique 6 cordes",
+ "scale": 0.5,
+ "neck_measure": {
+  "x": [
+   1100,
+   2000
+  ],
+  "y": [
+   200,
+   520
+  ]
+ },
+ "frets": {
+  "count": 24,
+  "x": [
+   595,
+   2040
+  ],
+  "prominence": 20,
+  "distance": 10
+ },
+ "nut_search": [
+  2045,
+  2085
+ ],
+ "fretboard_start_search": [
+  560,
+  600
+ ],
+ "strings": {
+  "count": 6,
+  "xa": 640,
+  "xb": 2040,
+  "ya": [
+   283.9,
+   35.0
+  ],
+  "yb": [
+   323.3,
+   20.4
+  ],
+  "spans": [
+   [
+    180,
+    232
+   ],
+   [
+    330,
+    395
+   ],
+   [
+    495,
+    575
+   ],
+   [
+    620,
+    2040
+   ]
+  ],
+  "saddle_x": 118,
+  "start_x": 88
+ },
+ "inlays": {
+  "threshold": 150
+ },
+ "erase": [
+  {
+   "why": "nom du modèle sur la tête",
+   "poly": [
+    [
+     2325,
+     290
+    ],
+    [
+     2352,
+     290
+    ],
+    [
+     2366,
+     430
+    ],
+    [
+     2338,
+     430
+    ]
+   ]
+  },
+  {
+   "why": "logo S sur la tête",
+   "poly": [
+    [
+     2140,
+     355
+    ],
+    [
+     2190,
+     355
+    ],
+    [
+     2190,
+     395
+    ],
+    [
+     2140,
+     395
+    ]
+   ]
+  }
+ ],
+ "strap_zones": {
+  "bouton de sangle gauche": [
+   8,
+   236,
+   40,
+   284
+  ],
+  "bouton de sangle corne": [
+   1018,
+   148,
+   1048,
+   188
+  ]
+ },
+ "body": {
+  "smooth": 5.0,
+  "rim": 30,
+  "rim_smooth": 14,
+  "levels": 30
+ },
+ "bridge": {
+  "plate": [
+   41,
+   237,
+   176,
+   489
+  ],
+  "rail": 20,
+  "saddle": [
+   76,
+   166
+  ],
+  "saddle_h": 24,
+  "spring": [
+   64,
+   98
+  ],
+  "spring_dy": 9.5
+ },
+ "pickups": {
+  "boxes": [
+   [
+    238,
+    244,
+    325,
+    490
+   ],
+   [
+    399,
+    244,
+    484,
+    490
+   ]
+  ],
+  "pole_dy": 7.8,
+  "pole_r": 4.7,
+  "col_dx": 17.0
+ },
+ "knobs": {
+  "r": 16.0,
+  "r_back": 18.5,
+  "side": [
+   11,
+   -2
+  ],
+  "at": [
+   [
+    119.5,
+    571,
+    null
+   ],
+   [
+    164,
+    620,
+    null
+   ],
+   [
+    246,
+    620,
+    null
+   ],
+   [
+    309,
+    595,
+    null
+   ],
+   [
+    359,
+    563,
+    null
+   ]
+  ]
+ },
+ "toggles": {
+  "r": 7,
+  "at": [
+   [
+    166,
+    530,
+    150,
+    529
+   ],
+   [
+    207,
+    530,
+    193,
+    541
+   ],
+   [
+    240,
+    528,
+    226,
+    540
+   ]
+  ]
+ },
+ "strap_buttons": [
+  {
+   "base": [
+    37,
+    258
+   ],
+   "angle": 180,
+   "length": 18,
+   "head": 34,
+   "neck": 16
+  },
+  {
+   "base": [
+    1019,
+    162
+   ],
+   "angle": 42,
+   "length": 22,
+   "head": 30,
+   "neck": 13
+  }
+ ],
+ "tuner_posts": [
+  [
+   2130,
+   308
+  ],
+  [
+   2199,
+   330
+  ],
+  [
+   2267,
+   348
+  ],
+  [
+   2297,
+   391
+  ],
+  [
+   2228,
+   408
+  ],
+  [
+   2158,
+   426
+  ]
+ ],
+ "head_hw": {
+  "bushing_r": 14.5,
+  "post_r": 6.5
+ },
+ "string_widths": [
+  4.6,
+  3.9,
+  3.2,
+  2.6,
+  2.1,
+  1.7
+ ],
+ "closeups": [
+  {
+   "box": [
+    10,
+    105,
+    260,
+    255
+   ],
+   "text": "Chevalet (six pontets identiques, vis et ressorts de réglage) et micros : deux capots identiques, 24 plots de même taille par micro, alignés de part et d'autre de chaque corde."
+  },
+  {
+   "box": [
+    40,
+    245,
+    215,
+    340
+   ],
+   "text": "Cinq boutons identiques et nets, trois mini-interrupteurs, vernis en dégradé lisse avec reflets du bord et figure ondée vectorielle."
+  },
+  {
+   "box": [
+    240,
+    115,
+    420,
+    245
+   ],
+   "text": "Bout de la touche arrondi, sans rampe : frettes, repères et cordes aux positions mesurées, sans ombre sur la touche."
+  },
+  {
+   "box": [
+    1015,
+    90,
+    1199,
+    270
+   ],
+   "text": "Tête : six clés identiques, bagues et axes redessinés, cache de tige de réglage ; nom du modèle et logo retirés."
+  },
+  {
+   "box": [
+    440,
+    30,
+    560,
+    110
+   ],
+   "text": "Corne supérieure : contour lissé, bouton de sangle redessiné, reflets du vernis."
+  },
+  {
+   "box": [
+    140,
+    96,
+    310,
+    216
+   ],
+   "rot": true,
+   "text": "Cases 1 à 5 vues par l'élève : sillet à gauche, frettes et repères aux positions mesurées."
+  }
+ ],
+ "fretboard_end": {
+  "depth": 12
+ }
+}
