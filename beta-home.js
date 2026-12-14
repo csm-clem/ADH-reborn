@@ -379,7 +379,7 @@ export function betaHome(c) {
     warning +
     heading('Parcours', 'Choisissez votre chemin.') +
     studyCard(c, { next: recommended }) +
-    `<div class="branch-stack">${entries
+    `<div class="branch-stack" data-guide="paths">${entries
       .map(([id, title, text, cta]) => {
         const here =
           saved && branchForRoute(saved.originRoute || c.resolve(saved.activity)?.scopeId) === id;
@@ -512,5 +512,5 @@ export function studyCard(c, { progress = false, next = nextStudy(c) } = {}) {
       : '';
   const previous = (c.data.attempts || []).filter(a => a.passed && a.finished).at(-1),
     last = previous && c.resolve(previous.activity);
-  return `<section class="panel study-card" aria-label="Votre prochaine séance"><div><p class="eyebrow">${next.review ? 'Revoir vos notes' : next.resume ? 'Votre séance vous attend' : 'Votre prochaine séance'}</p><h2>${esc(next.chapter.title)}</h2><p>${esc(next.activity?.subtitle || next.chapter.subtitle || 'Cours visuel')} · ${esc(routeLabel(c, next.route))}</p>${progress && last ? `<p class="last-practice"><span aria-hidden="true">✓</span> Dernière activité réussie : <strong>${esc(last.title)} · ${esc(last.subtitle || '')}</strong></p>` : ''}</div><button class="button primary" data-pilot-action="study-next">${next.review ? 'Revoir ces notes' : next.resume ? 'Reprendre ma séance' : 'Commencer la séance'} →</button></section>`;
+  return `<section class="panel study-card" aria-label="Votre prochaine séance"${progress ? '' : ' data-guide="study"'}><div><p class="eyebrow">${next.review ? 'Revoir vos notes' : next.resume ? 'Votre séance vous attend' : 'Votre prochaine séance'}</p><h2>${esc(next.chapter.title)}</h2><p>${esc(next.activity?.subtitle || next.chapter.subtitle || 'Cours visuel')} · ${esc(routeLabel(c, next.route))}</p>${progress && last ? `<p class="last-practice"><span aria-hidden="true">✓</span> Dernière activité réussie : <strong>${esc(last.title)} · ${esc(last.subtitle || '')}</strong></p>` : ''}</div><button class="button primary" data-pilot-action="study-next">${next.review ? 'Revoir ces notes' : next.resume ? 'Reprendre ma séance' : 'Commencer la séance'} →</button></section>`;
 }

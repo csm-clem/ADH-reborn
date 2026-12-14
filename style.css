@@ -149,6 +149,8 @@ a {
   width: 240px;
   position: fixed;
   inset: 0 auto 0 0;
+  /* Paysage court : sans défilement, Succès et Réglages sortaient de l'écran. */
+  overflow-y: auto;
   background: var(--surface);
   border-right: 1px solid var(--line);
   padding: 35px 25px;

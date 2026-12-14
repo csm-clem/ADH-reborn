@@ -135,6 +135,7 @@ jobs:
           python tools/qa/sandbox-update.py
           python tools/qa/lab-refinements.py
           python tools/qa/navigation-ux.py
+          python tools/qa/product-tour.py
           python tools/qa/ux-next.py
           python tools/qa/neck-settings-v039.py
           python tools/qa/round-wheel-v039.py

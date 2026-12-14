@@ -1,4 +1,5 @@
 import { makeProfile, pitchLabel } from './core.js';
+import { emptyGuidance, guidanceState } from './guidance.js';
 import { DATA_EPOCH, STATE_KEY, PILOT_KEY, CHANNEL } from './release.js';
 export function initialState() {
   return {
@@ -14,6 +15,7 @@ export function initialState() {
     theme: 'light',
     positionButtons: false,
     beginnerGuide: false,
+    guidance: emptyGuidance(),
     collection: { category: 'all', filter: 'all', layout: 'list', sort: 'path' },
   };
 }
@@ -25,6 +27,9 @@ export function preferences(value) {
     state.theme = value.theme;
   if (['sharp', 'flat', 'mixed'].includes(value.accidentals)) state.accidentals = value.accidentals;
   if (typeof value.beginnerGuide === 'boolean') state.beginnerGuide = value.beginnerGuide;
+  // Absent from older saves: no aid is due to an existing player (the tour is only offered after
+  // a first setup, see app.js).
+  state.guidance = guidanceState(value.guidance);
   if (typeof value.positionButtons === 'boolean') state.positionButtons = value.positionButtons;
   if (typeof value.sound === 'boolean') state.sound = value.sound;
   if (

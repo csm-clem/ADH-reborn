@@ -54,6 +54,7 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
 - `card-skins*.py` : cartes à collectionner (thèmes, dispositions, toucher, hors ligne).
 - `refinement-v028.py` : géométrie du manche sur neuf configurations, roues, réponses rapides,
   progrès.
+- `product-tour.py` : visite de l’interface après le premier réglage (4 formats, clavier, 4 apparences, « Plus tard », relance, joueur existant).
 - `onboarding-v029.py` : six instruments, réglage personnalisé, formats portrait et paysage.
 
 Un contrôle sur iPhone réel reste nécessaire : ces recettes ne le remplacent pas.

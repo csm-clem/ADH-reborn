@@ -8,6 +8,7 @@ KEY='fretboard-trainer:pilot:stable';SETTINGS='fretboard-trainer:settings';LEGAC
 
 def setup_standard(page):
  page.get_by_role('button',name='Suivant →',exact=True).click();page.get_by_role('button',name='Suivant →',exact=True).click();page.get_by_role('button',name='Commencer',exact=True).click();page.locator('[data-guide=skip]').click()
+ page.locator('[data-tour=visit]').click();page.locator('[data-tour=skip]').click()
 def snap(page):return page.evaluate('(k)=>Object.values(JSON.parse(localStorage.getItem(k)).profiles)[0]',KEY)
 def tick(page,ms=40):
  if getattr(page,'fast_clock',False):page.clock.run_for(ms)

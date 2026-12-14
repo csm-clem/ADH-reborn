@@ -431,3 +431,30 @@
   --anatomy-stage: radial-gradient(ellipse at 50% 40%, #fff 0%, #f0f0f0 75%);
   --anatomy-art-filter: grayscale(1);
 }
+
+/* Visite de l'interface : voile, anneau du projecteur et bulle, dans les quatre apparences. */
+:root {
+  --tour-veil: rgb(12 18 32 / 0.6);
+  --tour-ring-inner: #fff;
+  --tour-ring-outer: var(--brand);
+  --tour-ring-width: 3px;
+  --tour-bubble: var(--surface);
+  --tour-bubble-ink: var(--ink);
+  --tour-dot: var(--line);
+  --tour-dot-on: var(--brand);
+}
+:root[data-theme='dark'] {
+  --tour-veil: rgb(4 8 16 / 0.7);
+  --tour-ring-outer: #ff9a6e;
+}
+:root[data-theme='accessible'] {
+  --tour-veil: rgb(0 0 0 / 0.78);
+  --tour-ring-width: 4px;
+  --tour-bubble-ink: #000;
+}
+:root[data-theme='paper'] {
+  /* Lu par l'épaisseur et le double trait, pas par la couleur. */
+  --tour-veil: rgb(0 0 0 / 0.55);
+  --tour-ring-outer: #000;
+  --tour-ring-width: 4px;
+}

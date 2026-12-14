@@ -236,6 +236,11 @@
       "id": "anatomy-stories-bar-20261214",
       "type": "improvement",
       "text": "La visite animée de l’instrument a une barre de progression comme des stories : un segment par étape, en haut de l’image. Touchez le bord gauche de l’image pour revenir à l’étape précédente, le bord droit pour passer à la suivante. La surbrillance reprend les dégradés de la charte, la corde surlignée est plus épaisse et la bonne réponse ressort mieux en Studio nuit."
+    },
+    {
+      "id": "product-tour-interface-20261214",
+      "type": "feature",
+      "text": "Après le premier réglage, une visite de 30 secondes est proposée sur Parcours : votre prochaine séance, les chemins, Arcade, Progrès et Succès, puis Réglages. Elle se termine sur « Commencer ma séance ». « Plus tard » la repropose une seule fois. Dans Réglages, rubrique Aide, « Revoir les explications » la relance. En paysage sur téléphone, la colonne de navigation défile pour atteindre Succès et Réglages."
     }
   ]
 }
