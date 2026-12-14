@@ -89,7 +89,7 @@ La scène est un bandeau large qui ne bouge jamais pendant une page ; tout le re
 | Format | Disposition |
 | --- | --- |
 | Téléphone portrait, grand écran | Une colonne centrée verticalement : titre, scène, légende, contrôles, réponses, verdict, rappel [C] |
-| Téléphone paysage (hauteur ≤ 600 px) | Scène et contrôles à gauche ; consigne, légende (titre + description) et réponses à droite [C]. Pendant la visite, la légende est centrée en hauteur face à la scène [C] |
+| Téléphone paysage (hauteur ≤ 600 px) | Scène et contrôles à gauche ; consigne, légende (titre + description) et réponses à droite [C]. Pendant la visite, la légende est centrée en hauteur face à la scène [C] Questions : partage scène/texte 1,25:1 (1:1 jusqu'à 700 px de large, 0,8:1,2 jusqu'à 600 px), verdict et rappel à la même place ; un contenu trop haut défile, jamais coupé en haut (Clément, 14 décembre 2026) [C] |
 
 ### Stabilité
 

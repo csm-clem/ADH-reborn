@@ -336,7 +336,8 @@
   overflow: auto;
   min-height: 0;
   text-align: center;
-  align-content: center;
+  /* safe : trop haut, le contenu défile depuis son début au lieu d'être coupé en haut. */
+  align-content: safe center;
   padding: 12px 4px;
   scrollbar-width: thin;
 }
@@ -2181,6 +2182,41 @@
   .course-content:has(.anatomy) .course-feedback {
     min-height: 22px;
     margin: 2px 0 0;
+  }
+  /* Questions sur un petit téléphone à l'horizontale (667 × 375, 568 × 320) : la colonne de
+     droite s'élargit (titre sur une ligne, plus de choix par ligne) et le verdict partage la
+     place du rappel : l'un après une mauvaise réponse, l'autre après la bonne, jamais les deux. */
+  .course-content:has(.anatomy:not(.is-tour)) {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  @media (max-width: 700px) {
+    .course-content:has(.anatomy:not(.is-tour)) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 600px) {
+    .course-content:has(.anatomy:not(.is-tour)) {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+  .course-content:has(.anatomy:not(.is-tour)) > h1 {
+    grid-row: 1;
+  }
+  .course-content:has(.anatomy:not(.is-tour)) > h1 + p {
+    grid-row: 2;
+  }
+  .course-content:has(.anatomy:not(.is-tour)) .course-choices {
+    grid-row: 3;
+  }
+  .course-content:has(.anatomy:not(.is-tour)) .course-choices .button {
+    min-width: 0;
+    padding-inline: 8px;
+  }
+  .course-content:has(.anatomy:not(.is-tour)) .course-feedback,
+  .course-content:has(.anatomy:not(.is-tour)) .anatomy-recall {
+    grid-row: 4;
+    align-self: start;
   }
   .anatomy-controls {
     gap: 2px 14px;

@@ -27,7 +27,7 @@ def fits(q):
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN') or None)
-    for inst, w, ht in [(i, w, ht) for i in RUN for w, ht in [(390, 844), (844, 390), (1280, 800)]]:
+    for inst, w, ht in [(i, w, ht) for i in RUN for w, ht in [(390, 844), (844, 390), (667, 375), (1280, 800)]]:
         tag = f'{inst}-{w}x{ht}'
         ctx = b.new_context(viewport={'width': w, 'height': ht})
         q = ctx.new_page()
