@@ -201,6 +201,11 @@
       "id": "anatomy-recall-stable-20261214",
       "type": "bug",
       "text": "Sur grand écran, la scène ne bouge plus d’un pixel quand le rappel de la case 12 s’affiche après une bonne réponse."
+    },
+    {
+      "id": "guitar7-anatomy-tour-20261214",
+      "type": "feature",
+      "text": "Guitare électrique 7 cordes : le cours « Votre instrument » commence par la visite animée de la guitare, avec son dessin détaillé, puis une question par élément."
     }
   ]
 }

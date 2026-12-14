@@ -1,4 +1,4 @@
-"""Instruments dessinés (basse 4, guitare 6) : visite animée du cours « Votre instrument »,
+"""Instruments dessinés (basse 4, guitares 6 et 7) : visite animée du cours « Votre instrument »,
 questions animées, mouvement réduit. ANATOMY_INSTRUMENTS=bass4,guitar6 (par défaut : tous)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -8,7 +8,7 @@ exec(Path('tools/qa/beta-browser.py').read_text().split('with sync_playwright()'
 OUT = Path(os.environ.get('ADH_QA_OUTPUT', '/tmp/dft-beta-qa')) / 'anatomy'
 OUT.mkdir(parents=True, exist_ok=True)
 FULL = os.environ.get('ANATOMY_FULL') == '1'
-INSTRUMENTS = {'bass4': 'basse', 'guitar6': 'guitare'}
+INSTRUMENTS = {'bass4': 'basse', 'guitar6': 'guitare', 'guitar7': 'guitare'}
 RUN = os.environ.get('ANATOMY_INSTRUMENTS', ','.join(INSTRUMENTS)).split(',')
 errors = []; checks = []
 
