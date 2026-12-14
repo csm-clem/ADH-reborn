@@ -35,6 +35,10 @@ const DRAWN = {
     ids: ['ia-body', 'ia-head', 'ia-head-face', 'ia-fb', 'ia-strings', 'ia-nut'],
     inlays: [3, 5, 7, 9, 12, 15, 17, 19, 21, 24],
   },
+  guitar7: {
+    ids: ['ia-body', 'ia-head', 'ia-fb', 'ia-strings', 'ia-nut'],
+    inlays: [3, 5, 7, 9, 12, 15, 17, 19, 21],
+  },
 };
 const IDS = Object.keys(DRAWN);
 const course = id => {
@@ -57,7 +61,7 @@ test('Les instruments dessinés commencent « Votre instrument » par la visite 
       id,
     );
   }
-  for (const id of ['guitar7', 'guitar8']) {
+  for (const id of ['guitar8']) {
     assert.ok(!hasAnatomy(id), id);
     const other = course(id);
     assert.equal(other.pages[0].id, 'element-neck', id);
