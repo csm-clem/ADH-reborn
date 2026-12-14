@@ -193,6 +193,11 @@
       "text": "Basse électrique 5 cordes : le cours « Votre instrument » commence par la visite animée de la basse, avec son dessin détaillé, puis une question par élément."
     },
     {
+      "id": "bass6-anatomy-tour-20261214",
+      "type": "feature",
+      "text": "Basse électrique 6 cordes : le cours « Votre instrument » commence par la visite animée de la basse, avec son dessin détaillé, puis une question par élément."
+    },
+    {
       "id": "anatomy-highlight-padding-20261214",
       "type": "improvement",
       "text": "Visites animées : le contour de surbrillance laisse un léger espace autour de l’élément mis en avant, quel que soit le zoom ; la scène passe au format 2,39:1 et les numéros de corde restent toujours dans la scène, même sur un petit écran."
