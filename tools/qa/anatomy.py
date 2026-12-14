@@ -1,5 +1,11 @@
 """Instruments dessinés (basse 4, guitare 6, basses 5 et 6, guitares 7 et 8) : visite animée du cours « Votre instrument »,
-questions animées, mouvement réduit. ANATOMY_INSTRUMENTS=bass4,guitar6 (par défaut : tous)."""
+questions animées, mouvement réduit. ANATOMY_INSTRUMENTS=bass4,guitar6 (par défaut : tous).
+
+Visite complète (pause, ×2, mauvaises réponses) sur l'instrument de référence seulement
+(ANATOMY_REFERENCE, par défaut bass4 ; « all » pour tous, après une modification du moteur).
+Les autres instruments passent des contrôles courts : 4 formats, fin de visite via « Passer »,
+ajustement à l'écran, questions répondues juste (toutes en 390×844 et 667×375, la première ailleurs). Le moteur est commun : ce qui change d'un
+instrument à l'autre, ce sont le dessin, les cadrages et les questions."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json, os
@@ -10,6 +16,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 FULL = os.environ.get('ANATOMY_FULL') == '1'
 INSTRUMENTS = {'bass4': 'basse', 'guitar6': 'guitare', 'bass5': 'basse', 'bass6': 'basse', 'guitar7': 'guitare', 'guitar8': 'guitare'}
 RUN = os.environ.get('ANATOMY_INSTRUMENTS', ','.join(INSTRUMENTS)).split(',')
+REFERENCE = os.environ.get('ANATOMY_REFERENCE', 'bass4')
 errors = []; checks = []
 
 def open_gd01(q, inst):
@@ -29,6 +36,9 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN') or None)
     for inst, w, ht in [(i, w, ht) for i in RUN for w, ht in [(390, 844), (844, 390), (667, 375), (1280, 800)]]:
         tag = f'{inst}-{w}x{ht}'
+        full = REFERENCE in ('all', inst)
+        # Hors référence, toutes les questions en portrait et petit paysage ; la première seulement ailleurs.
+        every_question = full or (w, ht) in ((390, 844), (667, 375))
         ctx = b.new_context(viewport={'width': w, 'height': ht})
         q = ctx.new_page()
         q.on('pageerror', lambda e: errors.append(str(e)))
@@ -44,7 +54,7 @@ with sync_playwright() as p:
             for t in range(0, 96):
                 q.screenshot(path=str(OUT / f'{inst}-tour-{t:02d}.png'))
                 q.wait_for_timeout(1000)
-        else:
+        elif full:
             q.wait_for_timeout(5200)
             q.screenshot(path=str(OUT / f'{tag}-tour-turned.png'))
             # Pause : l'horloge s'arrête, la légende ne change plus.
@@ -55,6 +65,8 @@ with sync_playwright() as p:
             # ×2 : bascule ronde à côté de la pause.
             q.locator('[data-anatomy-speed]').click()
             assert q.locator('[data-anatomy-speed]').get_attribute('aria-pressed') == 'true'
+            q.locator('[data-anatomy-nav=skip]').click()
+        else:
             q.locator('[data-anatomy-nav=skip]').click()
         nxt.wait_for(state='visible', timeout=60000)
         assert q.locator('[data-anatomy-nav=replay]').is_visible(), '« Revoir » à la place de Précédent'
@@ -74,7 +86,7 @@ with sync_playwright() as p:
             if page.get('visual') != 'anatomy': break
             stage_top = lambda: q.locator('.anatomy-stage').evaluate('e => Math.round(e.getBoundingClientRect().top)')
             top0 = stage_top()
-            if page['id'] in ('anatomy-part', 'anatomy-cell-number'):
+            if full and page['id'] in ('anatomy-part', 'anatomy-cell-number'):
                 wrong = next(c['value'] for c in page['quiz']['choices'] if c['value'] != page['quiz']['answer'])
                 q.locator(f'[data-course-action=answer][data-value="{wrong}"]').click(); q.wait_for_timeout(300)
                 # Le choix faux reste rouge 1 s, puis un nouvel exemple arrive.
@@ -96,8 +108,9 @@ with sync_playwright() as p:
             assert q.locator('.anatomy-recall strong').text_content(), 'rappel de la description'
             assert stage_top() == top0, ('une bonne réponse ne déplace pas l’animation', inst, w, page['id'], top0, stage_top())
             if page['id'] == 'anatomy-part': q.screenshot(path=str(OUT / f'{tag}-{page["id"]}-right.png'))
+            if not every_question: break
             q.locator('[data-course-action=next]').click()
-        checks.append({'instrument': inst, 'viewport': [w, ht], 'reached': page['id']})
+        checks.append({'instrument': inst, 'viewport': [w, ht], 'full': full, 'reached': page['id']})
         ctx.close()
     # Mouvement réduit : la visite défile sans mouvement de caméra, le bouton Suivant arrive à la fin.
     ctx = b.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')

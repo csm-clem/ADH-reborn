@@ -1,8 +1,8 @@
 """Browser regression of viewport use, wheel choices, feedback and full-board progress."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import json
-OUT=Path('docs/v0.28');OUT.mkdir(parents=True,exist_ok=True)
+import json, os
+OUT=Path(os.environ.get('ADH_QA_OUTPUT','work'))/'refinement-v028';OUT.mkdir(parents=True,exist_ok=True)
 BASE='http://localhost:4173/'
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);ctx=b.new_context(service_workers='block');page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))

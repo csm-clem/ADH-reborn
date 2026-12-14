@@ -209,7 +209,7 @@ Trois couches [P] :
 - `anatomy-<id>.js`, les données d'un instrument : géométrie mesurée, identifiants du dessin, cadrages ;
 - le scénario, décrit en données (`DEFAULT_TOUR` du moteur, ou `tour` dans les données) : quoi montrer, pas comment l'animer.
 
-Ajouter un instrument : `anatomy-<id>.js`, une ligne dans `anatomy-instruments.js`, le dessin et ses trois images dans `instruments/`, ces fichiers dans `sw.js` et `tools/package.mjs`, l'instrument dans `tests/anatomy.test.mjs` et `tools/qa/anatomy.py`. Le cours « Votre instrument » prend la visite dès que l'instrument est enregistré.
+Ajouter un instrument : `anatomy-<id>.js`, une ligne dans `anatomy-instruments.js`, le dessin et ses trois images dans `instruments/`, ces fichiers dans `sw.js` et `tools/package.mjs`, l'instrument dans `tests/anatomy.test.mjs` et `tools/qa/anatomy.py` (`INSTRUMENTS` ; la visite complète reste sur l'instrument de référence, `ANATOMY_REFERENCE`). Le cours « Votre instrument » prend la visite dès que l'instrument est enregistré.
 
 Contrat d'un instrument (valeurs de la basse) :
 
@@ -257,7 +257,7 @@ Trois validations de Clément : le dessin, le scénario, le rendu. Rien n'est co
 6. **Faire tourner le scénario** dans un aperçu à trois cadres (téléphone portrait, téléphone paysage, grand écran), qui s'ajustent au redimensionnement. **Validation 2 : scénario et textes.**
 7. **Itérer sur l'aperçu seul**, sans commit, sans tests, sans CI ; une capture suffit. Demander à Clément de regrouper ses retours.
 8. **Mesurer la performance** avant chaque aperçu montré.
-9. **Validation 3 : rendu.** Puis une seule passe d'intégration : code, tests (`tests/anatomy.test.mjs`), recette navigateur `tools/qa/anatomy.py` (portrait, paysage, bureau, mouvement réduit, scène immobile, rien ne dépasse), cohérence UI, formatage, commit, PR vers `sandbox/dft`, CI. Une PR par instrument, fusionnées une par une.
+9. **Validation 3 : rendu.** Puis une seule passe d'intégration : code, tests (`tests/anatomy.test.mjs`), recette navigateur `ANATOMY_INSTRUMENTS=<id> python3 tools/qa/anatomy.py` (portrait, paysage, bureau, mouvement réduit, scène immobile, rien ne dépasse), cohérence UI, formatage, commit, PR vers `sandbox/dft`, CI. Une PR par instrument, fusionnées une par une.
 10. **Essai réel** sur le lab : Moto g35 et iPhone 15.
 
 Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 cordes. Intégrés : guitare 6 cordes, basse 5 cordes, basse 6 cordes, guitare 7 cordes, guitare 8 cordes.
