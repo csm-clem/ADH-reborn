@@ -108,6 +108,8 @@ La scène est un bandeau large qui ne bouge jamais pendant une page ; tout le re
 - « ×2 » : même design que la pause, texte sans gras, plein quand il est actif (`aria-pressed`) [C].
 - Dans la barre de navigation : « Passer l'animation » remplace Suivant, « Revoir l'animation » remplace Précédent, symbole à droite du texte [C]. Suivant n'apparaît qu'à la fin de la visite [C].
 - États des boutons : nomenclature de `docs/DESIGN-SYSTEM.md` [V].
+- Barre de progression comme des « stories » (Clément, 14 décembre 2026) : en haut de l'image (8 px du bord), 3 px de haut, un segment arrondi par étape du scénario ; le segment en cours se remplit au rythme de l'étape (durées mesurées par une exécution à vide du scénario, `tourDurations`) ; le dégradé `--anatomy-bar` court d'un bord à l'autre de la barre, à travers les segments [C].
+- Toucher le tiers gauche de l'image revient à l'étape précédente, le tiers droit passe à la suivante ; le tiers central ne fait rien. Les étapes sautées s'exécutent instantanément, pour retrouver cadrage et numéros. Barre et zones n'existent que pendant la visite : en question, on répond par les boutons sous la scène [C].
 
 ### Pastilles
 
@@ -152,7 +154,7 @@ Règles mises à jour par Clément le 13 décembre 2026 (soir), après réglage 
 
 - Opacité du fond, allégée : corps 14 %, case 18 %, frette 30 %, sillet 25 %, repères de touche 14 % [C].
 - Zoom de l'onde lent et très amorti ; flash « punchy » qui pousse ce zoom [C].
-- Couleur de surbrillance du mode (`--anatomy-hl`, #ff5b14 en Atelier), liseré blanc de part et d'autre du trait, épaisseur fixe à l'écran [C].
+- Couleur de surbrillance du mode (`--anatomy-hl`), liseré blanc de part et d'autre du trait, épaisseur fixe à l'écran [C]. Corde : trait épais (7 px) pour que sa couleur se voie sur toutes les touches ; 4 px quand toutes les cordes s'allument ensemble (numéros de corde), sinon elles se touchent. Pas de bord sombre autour de la corde : hors charte (refusé le 14 décembre 2026) [C].
 - Écart de 2 px à l'écran, quel que soit le zoom, entre l'élément et son contour (`HL_PAD_PX`), sauf pour les cordes (Clément, 14 décembre 2026) [C].
 - Contour sombre et assombrissement du reste de l'instrument : essayés sur la guitare 6 cordes, abandonnés (« lourd », 14 décembre 2026) [C].
 - Les numéros de corde s'effacent avant que les numéros de case apparaissent : jamais deux séries de pastilles à la fois [C].
@@ -179,13 +181,14 @@ Règle impérative de Clément (14 décembre 2026) : toute animation, et tout te
 - **Seuils** : titre ≥ 4,5:1 sur le fond de la page ; chiffre des pastilles ≥ 3:1 sur leur fond (chiffre gras) ; la description garde l'encre du mode (`--ink`). La couleur seule de la surbrillance peut rester sous 3:1 face au fond de scène si un liseré de contraste opposé la porte [C].
 - **Surbrillance visible par la clarté**, pas seulement par la teinte : un trait entouré d'un liseré clair. C'est ce qui la garde lisible en gris, pour une perception des couleurs réduite et sur un instrument de la même teinte (la basse 4 est bleue) [C].
 - **Papier = aucune couleur** : instrument en gris (`--anatomy-art-filter`), surbrillance et titre en encre [C]. Une impression lancée depuis un autre mode ne bascule pas d'elle-même en Papier (Clément, 14 décembre 2026) [C].
-- **Charte de marque** : en Studio nuit, surbrillance en dégradé bleu marine #202980 → #57abcf à 300°, comme le bouton mis en avant de la charte ; les traits fins (corde, fil) et les pastilles prennent le marine plein : un trait ne peut pas porter de dégradé, et un chiffre blanc doit rester lisible [C].
+- **Charte de marque** : surbrillance en dégradé de la charte, à 300° : principal #e94647 → #f8a744 en Atelier, secondaire bleu marine #202980 → #57abcf en Studio nuit. Un trait ne peut pas porter de dégradé : la corde et le fil des pastilles prennent un aplat (`--anatomy-hl-line` : #ff5b14 en Atelier, bleu clair #57abcf en Studio nuit, le marine y étant trop sombre) ; les pastilles aussi (`--anatomy-chip`, marine #202980 en Studio nuit pour que le chiffre blanc reste lisible) [C].
+- Bonne réponse d'une question en Studio nuit : vert franc #2ecc71 (`--answer-correct`), qui se détache des choix gris [C].
 - Une nouvelle animation réutilise ces réglages ; s'il en faut un nouveau, il est défini dans les quatre modes et vérifié par le test [C].
 
 | Mode | Fond de scène | Instrument | Surbrillance | Titre |
 | --- | --- | --- | --- | --- |
-| Atelier | blanc | couleur | #ff5b14 | #c2410c (4,7:1) |
-| Studio nuit | bleu nuit | couleur | dégradé #202980 → #57abcf, corde #202980 | #7cc0e0 (8,7:1) |
+| Atelier | blanc | couleur | dégradé #e94647 → #f8a744, corde et pastilles #ff5b14 | #c2410c (4,7:1) |
+| Studio nuit | bleu nuit | couleur | dégradé #202980 → #57abcf, corde #57abcf, pastilles #202980 | #7cc0e0 (8,7:1) |
 | Inclusif-contrasté | blanc | couleur | #111827 | #005a9c (6,3:1) |
 | Papier | blanc neutre | gris | #111 | #222 (13:1) |
 
@@ -299,6 +302,7 @@ Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 
 - [ ] Numéros de corde effacés avant les numéros de case, toutes les pastilles dans la scène (portrait 320 px compris)
 - [ ] Paysage : légende centrée, rien de masqué ni collé
 - [ ] Coût de dessin sous les seuils
+- [ ] Barre stories en haut, touchers aux bords, segments au rythme des étapes
 - [ ] Une capture par mode d'apparence (Atelier, Studio nuit, Inclusif-contrasté, Papier) + une en gris : surbrillance, pastilles et textes lisibles
 
 ## Particularités des autres photos

@@ -2042,6 +2042,47 @@
 .anatomy-art-svg {
   filter: var(--anatomy-art-filter);
 }
+/* Barre de progression de la visite, comme des « stories » : très fine, en haut de l'image, un
+   segment arrondi par étape ; le dégradé court d'un bord à l'autre (sizeProgress). Toucher le
+   tiers gauche ou droit de l'image change d'étape (.anatomy-tap). */
+.anatomy-progress {
+  position: absolute;
+  inset: 8px 10px auto;
+  display: flex;
+  gap: 4px;
+  pointer-events: none;
+}
+.anatomy-segment {
+  flex: 1;
+  height: 3px;
+  position: relative;
+  border-radius: 2px;
+  background: var(--anatomy-bar-track);
+}
+.anatomy-segment i {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: var(--anatomy-bar) no-repeat;
+  clip-path: inset(0 100% 0 0);
+}
+.anatomy-tap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.anatomy-tap[data-anatomy-tap='-1'] {
+  left: 0;
+}
+.anatomy-tap[data-anatomy-tap='1'] {
+  right: 0;
+}
 .anatomy-hl-from {
   stop-color: var(--anatomy-hl-from, var(--anatomy-hl-line));
 }

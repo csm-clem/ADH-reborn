@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const MODES = ['light', 'dark', 'accessible', 'paper'];
-const KEYS = ['hl', 'hl-line', 'halo', 'term', 'stage', 'art-filter'];
+const KEYS = ['hl', 'hl-line', 'halo', 'term', 'stage', 'art-filter', 'bar', 'bar-track'];
 const HEX = /#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi;
 
 /** Variables de tokens.css vues par un mode : blocs :root puis :root[data-theme], dans l'ordre. */
@@ -52,7 +52,7 @@ test('titres et pastilles lisibles dans chaque mode', () => {
   for (const mode of MODES) {
     const t = tokens(mode),
       term = contrast(t['--anatomy-term'], t['--bg']),
-      chip = contrast(t['--anatomy-halo'], solid(t['--anatomy-hl-line']));
+      chip = contrast(t['--anatomy-halo'], solid(t['--anatomy-chip'] || t['--anatomy-hl-line']));
     assert.ok(term >= 4.5, `${mode} : titre ${term.toFixed(2)}:1 sur ${t['--bg']}`);
     assert.ok(chip >= 3, `${mode} : chiffre des pastilles ${chip.toFixed(2)}:1`);
   }
