@@ -45,6 +45,7 @@ for (const file of [
   'anatomy-bass5.js',
   'anatomy-bass6.js',
   'anatomy-guitar7.js',
+  'anatomy-guitar8.js',
   'beta-catalog.js',
   'beta-courses.js',
   'beta-home.js',
