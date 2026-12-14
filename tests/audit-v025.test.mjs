@@ -120,7 +120,7 @@ test('All GD-04 profiles require naming a shown point and locating a requested p
   }
 });
 test('Wrong course answers produce another figure and retain a valid reachable target', () => {
-  // Question sans animation (corde à vide), présente que l'instrument ait une visite animée ou non :
+  // Question sans animation (repères de touche), présente que l'instrument ait une visite animée ou non :
   // les questions animées ont leur propre délai, testé à part (tests/anatomy.test.mjs).
   const bass5 = makeProfile('bass5'),
     courses = betaCourses(profile, catalog),
@@ -135,10 +135,10 @@ test('Wrong course answers produce another figure and retain a valid reachable t
       return '';
     },
   });
-  c.open('gd-01');
-  c.record.index = c.course.pages.findIndex(p => p.id === 'open-check');
+  c.open('gd-02');
+  c.record.index = c.course.pages.findIndex(p => p.id === 'markers-check');
   const before = c.page;
-  c.answer('left');
+  c.answer(before.quiz.choices.find(o => o.value !== before.quiz.answer).value);
   assert.equal(c.page.variant, before.variant + 1);
   assert.notEqual(c.page.variant, before.variant);
   assert.ok(!c.record.correct.includes(before.id));
