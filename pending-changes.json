@@ -188,6 +188,11 @@
       "text": "Guitare électrique 6 cordes : le cours « Votre instrument » commence par la visite animée de la guitare, avec son dessin détaillé, puis une question par élément."
     },
     {
+      "id": "bass5-anatomy-tour-20261214",
+      "type": "feature",
+      "text": "Basse électrique 5 cordes : le cours « Votre instrument » commence par la visite animée de la basse, avec son dessin détaillé, puis une question par élément."
+    },
+    {
       "id": "bass6-anatomy-tour-20261214",
       "type": "feature",
       "text": "Basse électrique 6 cordes : le cours « Votre instrument » commence par la visite animée de la basse, avec son dessin détaillé, puis une question par élément."
@@ -206,6 +211,11 @@
       "id": "anatomy-recall-stable-20261214",
       "type": "bug",
       "text": "Sur grand écran, la scène ne bouge plus d’un pixel quand le rappel de la case 12 s’affiche après une bonne réponse."
+    },
+    {
+      "id": "anatomy-small-landscape-20261214",
+      "type": "bug",
+      "text": "Questions sur l’instrument, téléphone à l’horizontale : le titre n’est plus coupé en haut et la consigne, les réponses et le rappel tiennent à l’écran, y compris sur les petits téléphones."
     }
   ]
 }
