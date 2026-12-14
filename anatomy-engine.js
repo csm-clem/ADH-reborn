@@ -265,7 +265,7 @@ export function anatomyMarkup(page) {
   const controls = tour
     ? `<p class="anatomy-caption" aria-live="polite"></p><div class="anatomy-controls"><button type="button" class="icon-button" data-anatomy-action="pause" aria-label="Mettre en pause">${icon('pause')}</button><button type="button" class="icon-button anatomy-speed" data-anatomy-speed aria-pressed="false" aria-label="Vitesse double" title="Vitesse double">×2</button></div>`
     : '';
-  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-instrument="${esc(inst.id)}" data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}" data-anatomy-variant="${esc(page.variant || 0)}"><div class="anatomy-stage"><svg class="anatomy-svg anatomy-art-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" aria-hidden="true"><g class="anatomy-camera"><g class="anatomy-art"></g></g></svg><canvas class="anatomy-raster" aria-hidden="true"></canvas><svg class="anatomy-svg anatomy-fx" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="anatomy-hl-grad" x1=".933" y1=".75" x2=".067" y2=".25"><stop class="anatomy-hl-from" offset="0"/><stop class="anatomy-hl-to" offset="1"/></linearGradient></defs><g class="anatomy-camera"><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg></div>${controls}</div>`;
+  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-instrument="${esc(inst.id)}" data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}" data-anatomy-variant="${esc(page.variant || 0)}"><div class="anatomy-stage"><svg class="anatomy-svg anatomy-art-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" aria-hidden="true"><g class="anatomy-camera"><g class="anatomy-art"></g></g></svg><canvas class="anatomy-raster" aria-hidden="true"></canvas><svg class="anatomy-svg anatomy-fx" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="anatomy-hl-grad" x1=".933" y1=".75" x2=".067" y2=".25"><stop class="anatomy-hl-from" offset="0"/><stop class="anatomy-hl-to" offset="1"/></linearGradient></defs><g class="anatomy-camera"><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg>${tour ? '<div class="anatomy-progress"></div>' : ''}</div>${controls}</div>`;
 }
 
 // Par instrument : le dessin, téléchargé une fois, puis analysé une fois (vectorNodes).
@@ -418,7 +418,7 @@ const TOUR_STEPS = {
     this.say(this.inst.captions.stringNumbers);
     for (let n = 1; n <= this.inst.strings; n++) {
       this.stringChip(n);
-      const line = this.highlight('string', n);
+      const line = this.highlight('string', n, { thin: true });
       line.style.opacity = '.55';
       await this.wait(380, gen);
     }
@@ -478,6 +478,44 @@ const TOUR_STEPS = {
   },
 };
 
+// Objet muet : absorbe tout ce qu'une étape dessine pendant la mesure de sa durée.
+const MUTE = new Proxy(function () {}, {
+  get: (_, k) =>
+    k === Symbol.iterator
+      ? () => [][Symbol.iterator]()
+      : k === Symbol.toPrimitive
+        ? () => 0
+        : k === 'then'
+          ? undefined
+          : MUTE,
+  apply: () => MUTE,
+  set: () => true,
+});
+/**
+ * Durée nominale (ms, vitesse 1) de chaque étape du scénario, sans rien dessiner : les étapes ne
+ * mesurent le temps qu'avec wait, tween et leurs dérivés, que l'on additionne ici.
+ */
+async function tourDurations(inst) {
+  const out = [];
+  for (const step of inst.tour) {
+    let ms = 0;
+    const add = n => ((ms += n), Promise.resolve()),
+      timers = {
+        wait: add,
+        tween: add,
+        rotate: add,
+        moveCamera: (_, n) => add(n),
+        fadeOut: (_, n) => add(n),
+        step: (_, __, n) => add(n),
+        guard: () => {},
+      },
+      dry = new Proxy({}, { get: (_, k) => (k === 'inst' ? inst : (timers[k] ?? MUTE)) });
+    await TOUR_STEPS[step.show].call(dry, 0, step);
+    out.push(ms);
+  }
+  return out;
+}
+
 class AnatomyScene {
   constructor(root, { onDone, onStart, reduced }) {
     Object.assign(this, { root, onDone, onStart, reduced });
@@ -492,6 +530,14 @@ class AnatomyScene {
     this.overlay = root.querySelector('.anatomy-overlay');
     this.labels = root.querySelector('.anatomy-labels');
     this.caption = root.querySelector('.anatomy-caption');
+    this.progress = root.querySelector('.anatomy-progress');
+    // Comme des « stories » : toucher le bord gauche de l'image revient à l'étape précédente, le
+    // bord droit passe à la suivante. Seulement pendant la visite : les questions se répondent par
+    // les boutons sous la scène, jamais en touchant l'instrument.
+    this.progress?.insertAdjacentHTML(
+      'afterend',
+      '<button type="button" class="anatomy-tap" data-anatomy-tap="-1" aria-label="Étape précédente"></button><button type="button" class="anatomy-tap" data-anatomy-tap="1" aria-label="Étape suivante"></button>',
+    );
     this.time = 0;
     this.paused = false;
     this.gen = 0;
@@ -502,6 +548,8 @@ class AnatomyScene {
     this.cam = { ...this.whole(0) };
     root.addEventListener('click', e => {
       if (e.target.closest('[data-anatomy-speed]')) return this.setSpeed(this.speed === 2 ? 1 : 2);
+      const tap = e.target.closest('[data-anatomy-tap]');
+      if (tap) return this.stepBy(Number(tap.dataset.anatomyTap));
       const b = e.target.closest('[data-anatomy-action]');
       if (!b) return;
       e.preventDefault();
@@ -513,7 +561,11 @@ class AnatomyScene {
     live.add(this);
     this.measure();
     if (globalThis.ResizeObserver) {
-      this.resizer = new ResizeObserver(() => this.alive() && this.measure() && this.draw());
+      this.resizer = new ResizeObserver(() => {
+        if (!this.alive()) return;
+        this.sizeProgress();
+        if (this.measure()) this.draw();
+      });
       this.resizer.observe(this.canvas);
     }
     this.setArtOpacity(0);
@@ -581,6 +633,7 @@ class AnatomyScene {
     if (this.last != null && !this.paused) this.time += Math.min(now - this.last, 64) * this.speed;
     this.last = now;
     for (const task of [...this.tasks]) task(this.time);
+    this.drawProgress();
     this.raf = requestAnimationFrame(t => this.loop(t));
   }
   ensureLoop() {
@@ -593,6 +646,7 @@ class AnatomyScene {
     if (gen !== this.gen || !this.alive()) throw ABORT;
   }
   wait(ms, gen) {
+    if (this.skipping) return gen === this.gen ? Promise.resolve() : Promise.reject(ABORT);
     this.ensureLoop();
     const end = this.time + ms;
     return new Promise((resolve, reject) => {
@@ -610,7 +664,8 @@ class AnatomyScene {
     });
   }
   tween(ms, apply, gen, ease = easeInOut) {
-    if (this.reduced || ms <= 0) {
+    if (this.skipping && gen !== this.gen) return Promise.reject(ABORT);
+    if (this.reduced || this.skipping || ms <= 0) {
       apply(1);
       return Promise.resolve();
     }
@@ -810,9 +865,14 @@ class AnatomyScene {
     const css = getComputedStyle(this.overlay),
       v = name => css.getPropertyValue(name).trim(),
       hl = v('--anatomy-hl');
-    return { hl, line: v('--anatomy-hl-line') || hl, halo: v('--anatomy-halo') };
+    return {
+      hl,
+      line: v('--anatomy-hl-line') || hl,
+      halo: v('--anatomy-halo'),
+      chip: v('--anatomy-chip') || v('--anatomy-hl-line') || hl,
+    };
   }
-  highlight(kind, value, { pulse = false } = {}) {
+  highlight(kind, value, { pulse = false, thin = false } = {}) {
     const I = this.inst,
       C = this.colors(),
       HL = kind === 'string' ? C.line : C.hl,
@@ -876,7 +936,9 @@ class AnatomyScene {
         { d: `M${x0} ${stringY(value, x0)}L${x1} ${stringY(value, x1)}`, fill: 'none' },
         g,
       );
-      w = 4;
+      // Trait épais : la couleur de la corde doit se voir sur toutes les touches (retour du 14 déc.).
+      // Toutes les cordes à la fois (numéros de corde) : trait fin, sinon elles se touchent.
+      w = thin ? 4 : 7;
     } else if (kind === 'cell') {
       // Frettes en éventail : chaque bord de case a son abscisse en haut et en bas.
       const pad = value === 1 ? 0 : 1,
@@ -1172,7 +1234,7 @@ class AnatomyScene {
       outer = el('g', { transform: `translate(${x} ${y}) rotate(${-this.cam.r})` }, parent),
       inner = el('g', { class: 'anatomy-chip' }, outer);
     const C = this.colors();
-    el('circle', { r: r, fill: C.line, stroke: C.halo, 'stroke-width': (2 * s).toFixed(3) }, inner);
+    el('circle', { r: r, fill: C.chip, stroke: C.halo, 'stroke-width': (2 * s).toFixed(3) }, inner);
     const t = el(
       'text',
       {
@@ -1204,8 +1266,51 @@ class AnatomyScene {
     await this.wait(ms, gen);
   }
   // ---- visite guidée : le scénario (données) dit quoi montrer, chaque étape sait comment ----
-  async play() {
+  /**
+   * Barre de progression en haut de l'image, comme des « stories » : un segment par étape du
+   * scénario, le segment en cours se remplit ; le dégradé court d'un bord à l'autre.
+   */
+  async buildProgress() {
+    if (!this.progress || this.durations) return;
+    this.durations = await tourDurations(this.inst);
+    this.progress.innerHTML = this.durations
+      .map(() => '<span class="anatomy-segment"><i></i></span>')
+      .join('');
+    this.fills = [...this.progress.querySelectorAll('i')];
+    this.sizeProgress();
+  }
+  /** Étape précédente ou suivante ; après la dernière, fin de visite. */
+  stepBy(d) {
+    const cur = this.done ? this.inst.tour.length : (this.stepIndex ?? 0),
+      next = cur + d;
+    if (next >= this.inst.tour.length) return this.done || this.finish();
+    this.play(Math.max(0, next));
+  }
+  /** Le dégradé de la barre court d'un bord à l'autre de la scène, à travers les segments. */
+  sizeProgress() {
+    if (!this.fills) return;
+    const bar = this.progress.getBoundingClientRect();
+    for (const f of this.fills) {
+      const b = f.parentElement.getBoundingClientRect();
+      f.style.backgroundSize = `${bar.width}px 100%`;
+      f.style.backgroundPosition = `${bar.left - b.left}px 0`;
+    }
+  }
+  drawProgress() {
+    if (!this.fills) return;
+    const cur = this.done ? this.fills.length : (this.stepIndex ?? -1),
+      part =
+        cur >= 0 && cur < this.fills.length
+          ? Math.min(1, (this.time - this.stepStart) / (this.durations[cur] || 1))
+          : 0;
+    this.fills.forEach((f, i) => {
+      const v = i < cur ? 1 : i === cur ? part : 0;
+      if (f._v !== v) f.style.clipPath = `inset(0 ${100 - 100 * (f._v = v)}% 0 0)`;
+    });
+  }
+  async play(from = 0) {
     const gen = ++this.gen;
+    this.done = false;
     this.paused = false;
     this.syncControls(false);
     this.onStart?.();
@@ -1214,8 +1319,16 @@ class AnatomyScene {
     this.time = 0;
     this.setCamera({ ...this.whole(0), z: this.whole(0).z * 0.82 });
     this.setArtOpacity(0);
+    await this.buildProgress();
     try {
-      for (const step of this.inst.tour) await TOUR_STEPS[step.show].call(this, gen, step);
+      // Saut à une étape : les précédentes s'exécutent instantanément (cadrage, numéros…).
+      for (const [i, step] of this.inst.tour.entries()) {
+        this.skipping = i < from;
+        this.stepIndex = i;
+        this.stepStart = this.time;
+        await TOUR_STEPS[step.show].call(this, gen, step);
+      }
+      this.skipping = false;
       this.finish();
     } catch (error) {
       if (error !== ABORT) throw error;
@@ -1230,6 +1343,9 @@ class AnatomyScene {
   finish() {
     this.gen++;
     this.paused = false;
+    this.skipping = false;
+    this.done = true;
+    this.drawProgress();
     this.clear();
     this.setArtOpacity(1);
     this.setCamera(this.whole(180));

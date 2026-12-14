@@ -65,6 +65,18 @@ with sync_playwright() as p:
             # ×2 : bascule ronde à côté de la pause.
             q.locator('[data-anatomy-speed]').click()
             assert q.locator('[data-anatomy-speed]').get_attribute('aria-pressed') == 'true'
+            # Barre « stories » : un segment par étape, en haut de l'image ; toucher le bord droit
+            # passe à l'étape suivante (segment précédent plein), le bord gauche revient en arrière.
+            segs = q.locator('.anatomy-segment').count()
+            assert segs >= 10, segs
+            bar_top = q.evaluate('''()=>document.querySelector('.anatomy-progress').getBoundingClientRect().top-document.querySelector('.anatomy-stage').getBoundingClientRect().top''')
+            assert 0 <= bar_top <= 12, bar_top
+            full_segs = '''()=>[...document.querySelectorAll('.anatomy-segment i')].filter(i=>i.style.clipPath==='inset(0px 0% 0px 0px)'||i.style.clipPath==='inset(0 0% 0 0)').length'''
+            before = q.evaluate(full_segs)
+            q.locator('[data-anatomy-tap="1"]').click(); q.wait_for_timeout(300)
+            assert q.evaluate(full_segs) == before + 1, (before, q.evaluate(full_segs))
+            q.locator('[data-anatomy-tap="-1"]').click(); q.wait_for_timeout(300)
+            assert q.evaluate(full_segs) == before, (before, q.evaluate(full_segs))
             q.locator('[data-anatomy-nav=skip]').click()
         else:
             q.locator('[data-anatomy-nav=skip]').click()
@@ -72,6 +84,7 @@ with sync_playwright() as p:
         assert q.locator('[data-anatomy-nav=replay]').is_visible(), '« Revoir » à la place de Précédent'
         q.wait_for_timeout(600)
         assert f'Voilà votre {INSTRUMENTS[inst]}' in q.locator('.anatomy-caption').text_content()
+        assert q.locator('.anatomy-tap').count() == 2, 'touchers aux bords pendant la visite'
         # Performance : vue d'ensemble peinte par l'image pré-calculée (canvas), pas par les tracés.
         assert q.evaluate('getComputedStyle(document.querySelector(".anatomy-raster")).visibility') == 'visible'
         assert q.evaluate('getComputedStyle(document.querySelector(".anatomy-vector")).display') == 'none'
@@ -101,6 +114,7 @@ with sync_playwright() as p:
             assert not fits(q), (page['id'], fits(q))
             assert q.locator('.anatomy-hl').count() >= 1, page['id']
             assert q.locator('.hl-ripple').count() == 0, 'pas d’onde dans les questions'
+            assert q.locator('.anatomy-tap, .anatomy-progress').count() == 0, 'ni barre ni touchers aux bords en question'
             q.locator(f'[data-course-action=answer][data-value="{page["quiz"]["answer"]}"]').click()
             q.wait_for_timeout(300)
             assert q.locator('.anatomy-hl').count() >= 1, 'la surbrillance survit à la réponse'

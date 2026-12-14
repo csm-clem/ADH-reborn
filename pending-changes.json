@@ -231,6 +231,11 @@
       "id": "anatomy-appearance-modes-20261214",
       "type": "improvement",
       "text": "La visite animée de l’instrument suit l’apparence choisie : scène sombre et surbrillance bleu marine en Studio nuit, surbrillance noire très contrastée en Inclusif-contrasté, instrument en gris en Papier. Les titres de légende sont plus lisibles."
+    },
+    {
+      "id": "anatomy-stories-bar-20261214",
+      "type": "improvement",
+      "text": "La visite animée de l’instrument a une barre de progression comme des stories : un segment par étape, en haut de l’image. Touchez le bord gauche de l’image pour revenir à l’étape précédente, le bord droit pour passer à la suivante. La surbrillance reprend les dégradés de la charte, la corde surlignée est plus épaisse et la bonne réponse ressort mieux en Studio nuit."
     }
   ]
 }
