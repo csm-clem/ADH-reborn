@@ -59,9 +59,9 @@ test('Les instruments dessinés commencent « Votre instrument » par la visite 
     assert.equal(c.pages[0].visual, 'anatomy-tour', id);
     assert.equal(c.pages[0].text, '', id);
     assert.ok(!c.pages[0].quiz, id);
-    assert.deepEqual(
-      c.pages.slice(-3).map(p => p.id),
-      ['open', 'open-check', 'pressed-check'],
+    // Les anciennes pages « à vide » (mini-manches) sont retirées : la visite enseigne la case 0.
+    assert.ok(
+      c.pages.every(p => p.visual?.startsWith('anatomy')),
       id,
     );
   }

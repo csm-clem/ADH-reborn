@@ -3,6 +3,11 @@
   "title": "Des résultats lumineux et fluides",
   "changes": [
     {
+      "id": "course-instrument-open-pages-removed-20261214",
+      "type": "improvement",
+      "text": "« Votre instrument » se termine avec la visite animée : les trois anciennes pages « à vide » et leurs mini-manches sont retirées. La case 0 reste expliquée dans la visite et dans « Le diagramme du manche »."
+    },
+    {
       "id": "record-lumineux-results-20261102",
       "type": "improvement",
       "text": "Les résultats Arcade affichent un score progressif, des statistiques enchaînées sans rupture et un record jaune pastel célébré par de discrets éclats autour du chiffre."
