@@ -260,7 +260,7 @@ Trois validations de Clément : le dessin, le scénario, le rendu. Rien n'est co
 9. **Validation 3 : rendu.** Puis une seule passe d'intégration : code, tests (`tests/anatomy.test.mjs`), recette navigateur `tools/qa/anatomy.py` (portrait, paysage, bureau, mouvement réduit, scène immobile, rien ne dépasse), cohérence UI, formatage, commit, PR vers `sandbox/dft`, CI. Une PR par instrument, fusionnées une par une.
 10. **Essai réel** sur le lab : Moto g35 et iPhone 15.
 
-Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 cordes. Tous sont à faire.
+Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 cordes. Intégrés : basse 4, guitare 6, basse 6 cordes.
 
 ### Liste de contrôle avant de montrer un aperçu
 
