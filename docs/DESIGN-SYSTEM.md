@@ -54,6 +54,10 @@ Une page peut positionner un bouton, définir sa largeur ou l’aligner dans une
 
 Les panneaux réutilisent `.panel` et les contrôles réutilisent les règles communes des champs. Les nouveaux composants de jeu doivent s’appuyer sur les tokens et être mutualisés lorsqu’ils sont utilisés dans plusieurs formats.
 
+## Modes d’apparence des animations
+
+Les visites animées prennent leurs couleurs dans `tokens.css` (`--anatomy-*`), mode par mode : surbrillance, liseré, titre, fond de scène, filtre de l’instrument (gris en Papier). Règle et seuils : `docs/ANIMATIONS.md`, section « Modes d’apparence ».
+
 ## Référence et contrôles
 
 `ui-kit.html` est une galerie interne sans lien dans la navigation du produit. Elle montre les actions, les variantes compactes, les commandes désactivées, un champ et le bouton de détails. Elle est aussi présente dans le paquet FTP.

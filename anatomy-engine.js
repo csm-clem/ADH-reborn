@@ -16,7 +16,6 @@ import { anatomyInstrument } from './anatomy-instruments.js';
 // Format large (2,39:1, retour du 14 déc.) : peu de hauteur perdue sur un téléphone tenu
 // verticalement, assez pour les numéros de corde d'une guitare 8 cordes.
 export const VIEW = { width: 1000, height: 418 };
-const HL = '#ff5b14';
 const SVGNS = 'http://www.w3.org/2000/svg';
 // Flash : courbe fournie par Clément, pic pointu (montée quad-in, retombée quad-out).
 const FLASH_IN = 'cubic-bezier(.11,0,.5,0)';
@@ -266,7 +265,7 @@ export function anatomyMarkup(page) {
   const controls = tour
     ? `<p class="anatomy-caption" aria-live="polite"></p><div class="anatomy-controls"><button type="button" class="icon-button" data-anatomy-action="pause" aria-label="Mettre en pause">${icon('pause')}</button><button type="button" class="icon-button anatomy-speed" data-anatomy-speed aria-pressed="false" aria-label="Vitesse double" title="Vitesse double">×2</button></div>`
     : '';
-  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-instrument="${esc(inst.id)}" data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}" data-anatomy-variant="${esc(page.variant || 0)}"><div class="anatomy-stage"><svg class="anatomy-svg anatomy-art-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" aria-hidden="true"><g class="anatomy-camera"><g class="anatomy-art"></g></g></svg><canvas class="anatomy-raster" aria-hidden="true"></canvas><svg class="anatomy-svg anatomy-fx" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><g class="anatomy-camera"><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg></div>${controls}</div>`;
+  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-instrument="${esc(inst.id)}" data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}" data-anatomy-variant="${esc(page.variant || 0)}"><div class="anatomy-stage"><svg class="anatomy-svg anatomy-art-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" aria-hidden="true"><g class="anatomy-camera"><g class="anatomy-art"></g></g></svg><canvas class="anatomy-raster" aria-hidden="true"></canvas><svg class="anatomy-svg anatomy-fx" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="anatomy-hl-grad" x1=".933" y1=".75" x2=".067" y2=".25"><stop class="anatomy-hl-from" offset="0"/><stop class="anatomy-hl-to" offset="1"/></linearGradient></defs><g class="anatomy-camera"><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg></div>${controls}</div>`;
 }
 
 // Par instrument : le dessin, téléchargé une fois, puis analysé une fois (vectorNodes).
@@ -800,8 +799,23 @@ class AnatomyScene {
     });
   }
   // ---- surbrillances ----
+  /**
+   * Couleurs de la scène, lues dans l'apparence choisie (tokens.css, --anatomy-*) : le moteur
+   * n'en contient aucune (règle du 14 déc. 2026, docs/ANIMATIONS.md « Modes d'apparence »).
+   * hl : surbrillance (couleur ou url(#dégradé) suivie d'une couleur de secours) ; line : trait
+   * fin et pastille, en aplat (un trait ne porte pas de dégradé, un chiffre doit rester lisible) ;
+   * halo : liseré et texte des pastilles.
+   */
+  colors() {
+    const css = getComputedStyle(this.overlay),
+      v = name => css.getPropertyValue(name).trim(),
+      hl = v('--anatomy-hl');
+    return { hl, line: v('--anatomy-hl-line') || hl, halo: v('--anatomy-halo') };
+  }
   highlight(kind, value, { pulse = false } = {}) {
     const I = this.inst,
+      C = this.colors(),
+      HL = kind === 'string' ? C.line : C.hl,
       { neckTop, neckBottom, stringY, fretX } = I,
       s = 1 / this.px(),
       g = el('g', { class: 'anatomy-hl', 'data-kind': kind }, this.overlay),
@@ -814,7 +828,7 @@ class AnatomyScene {
       halo = (node, w) => {
         const h = node.cloneNode();
         h.classList.replace('hl-main', 'hl-halo');
-        h.setAttribute('stroke', '#fff');
+        h.setAttribute('stroke', C.halo);
         h.setAttribute('stroke-opacity', '.9');
         h.setAttribute('fill', 'none');
         h.setAttribute('stroke-width', ((w + 3) * s).toFixed(3));
@@ -975,7 +989,8 @@ class AnatomyScene {
    * sinusoïdal.
    */
   reveal(g, pulse) {
-    const big = g.dataset.kind === 'part',
+    const { hl } = this.colors(),
+      big = g.dataset.kind === 'part',
       line = g.dataset.kind === 'string',
       rise = 300,
       zoom = 2300,
@@ -1028,9 +1043,9 @@ class AnatomyScene {
         ring.removeAttribute('mask');
         ring.removeAttribute('data-pad-mask');
         if (!line) {
-          ring.setAttribute('fill', HL);
+          ring.setAttribute('fill', hl);
           ring.setAttribute('fill-opacity', '1');
-          ring.setAttribute('stroke', HL);
+          ring.setAttribute('stroke', hl);
           ring.setAttribute('stroke-linejoin', 'round');
         }
         ring.setAttribute('stroke-opacity', '1');
@@ -1107,7 +1122,7 @@ class AnatomyScene {
         y1: stringY(n, this.inst.nutAt(n)),
         x2: x - r * s,
         y2: y,
-        stroke: HL,
+        stroke: this.colors().line,
         'stroke-width': (1.6 * s).toFixed(3),
         'stroke-linecap': 'round',
       },
@@ -1156,7 +1171,8 @@ class AnatomyScene {
       r = 14 * k * s,
       outer = el('g', { transform: `translate(${x} ${y}) rotate(${-this.cam.r})` }, parent),
       inner = el('g', { class: 'anatomy-chip' }, outer);
-    el('circle', { r: r, fill: HL, stroke: '#fff', 'stroke-width': (2 * s).toFixed(3) }, inner);
+    const C = this.colors();
+    el('circle', { r: r, fill: C.line, stroke: C.halo, 'stroke-width': (2 * s).toFixed(3) }, inner);
     const t = el(
       'text',
       {
@@ -1164,7 +1180,7 @@ class AnatomyScene {
         'text-anchor': 'middle',
         'font-size': (16 * k * s).toFixed(3),
         'font-weight': '700',
-        fill: '#fff',
+        fill: C.halo,
       },
       inner,
     );
