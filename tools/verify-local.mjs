@@ -5,10 +5,13 @@
  *
  *   npm run verify            vérifications de source (≈ 30 s)
  *   npm run verify -- --qa    + recettes navigateur de la CI (plusieurs minutes)
+ *   npm run verify -- --qa --serial   les mêmes, un groupe après l'autre
  *   npm run verify -- --only=test,format
  *
- * La liste des recettes est lue dans .github/workflows/verify.yml (étape
- * « Parcours et hors ligne ») : la CI reste la seule source de vérité.
+ * La liste des recettes est lue dans .github/workflows/verify.yml (étapes
+ * « Recettes : … ») : la CI reste la seule source de vérité. Chaque étape est
+ * un job parallèle en CI ; ici, les groupes tournent aussi en parallèle (les
+ * recettes passent surtout leur temps à attendre des animations).
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -20,6 +23,7 @@ const logs = join(root, 'work/verify');
 mkdirSync(logs, { recursive: true });
 const args = process.argv.slice(2);
 const withQa = args.includes('--qa');
+const serial = args.includes('--serial');
 const only = args
   .find(a => a.startsWith('--only='))
   ?.slice(7)
@@ -65,11 +69,7 @@ function excerpt(name, output) {
 
 const failures = [];
 const seen = new Set();
-function step(name, command) {
-  seen.add(name);
-  if (only && !only.includes(name)) return;
-  const started = Date.now();
-  const result = run(command);
+function report(name, started, result) {
   const output = (result.stdout || '') + (result.stderr || '');
   writeFileSync(join(logs, name + '.log'), output);
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
@@ -80,6 +80,23 @@ function step(name, command) {
     failures.push(name);
     console.log(`ÉCHEC ${name} (${seconds} s, code ${result.status})\n${excerpt(name, output)}`);
   }
+}
+function step(name, command) {
+  seen.add(name);
+  if (only && !only.includes(name)) return;
+  report(name, Date.now(), run(command));
+}
+/** Même chose sans bloquer : permet de lancer plusieurs groupes de recettes à la fois. */
+function stepAsync(name, command) {
+  const started = Date.now();
+  return new Promise(resolve => {
+    const child = spawn('bash', ['-c', command], { cwd: root, env });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', d => (stdout += d));
+    child.stderr.on('data', d => (stderr += d));
+    child.on('close', status => resolve(report(name, started, { status, stdout, stderr })));
+  });
 }
 
 step('syntax', 'node tools/check-syntax.mjs');
@@ -98,14 +115,18 @@ if (withQa) {
     process.exit(1);
   }
   const workflow = readFileSync(join(root, '.github/workflows/verify.yml'), 'utf8');
-  const block =
-    workflow.split('- name: Parcours et hors ligne')[1]?.split(/\n\s+- (?:run|uses|name):/)[0] ||
-    '';
-  const recipes = block
-    .split('\n')
-    .map(l => l.trim())
-    .filter(l => /^(?:[A-Z_]+=\S+ )*(?:python|node) tools\//.test(l));
-  if (!recipes.length) {
+  const groups = workflow
+    .split(/- name: '?Recettes :/)
+    .slice(1)
+    .map(part =>
+      part
+        .split(/\n\s+- (?:run|uses|name):/)[0]
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => /^(?:[A-Z_]+=\S+ )*(?:python|node) tools\//.test(l)),
+    )
+    .filter(group => group.length);
+  if (!groups.length) {
     console.log('ÉCHEC qa : liste des recettes introuvable dans verify.yml');
     process.exit(1);
   }
@@ -118,13 +139,22 @@ if (withQa) {
       if (!up) run('sleep 1');
     }
     if (!up) failures.push('serveur');
-    else
-      for (const line of recipes) {
-        let name = line.match(/tools\/(?:qa\/)?([\w.-]+?)\.(?:py|mjs)/)?.[1] || 'recette';
-        if (seen.has(name)) name += '-qa';
-        seen.add(name);
-        step(name, line.replace(/^python /, 'python3 ').replace(/ python /, ' python3 '));
-      }
+    else {
+      const runGroup = async lines => {
+        for (const line of lines) {
+          let name = line.match(/tools\/(?:qa\/)?([\w.-]+?)\.(?:py|mjs)/)?.[1] || 'recette';
+          if (seen.has(name)) name += '-qa';
+          seen.add(name);
+          if (only && !only.includes(name)) continue;
+          await stepAsync(
+            name,
+            line.replace(/^python /, 'python3 ').replace(/ python /, ' python3 '),
+          );
+        }
+      };
+      if (serial) for (const group of groups) await runGroup(group);
+      else await Promise.all(groups.map(runGroup));
+    }
     // Comme en CI : le paquet de production est servi par le même serveur.
     step('release-production', 'npm run --silent release:production');
     step('production-smoke', 'python3 tools/qa/production-smoke.py');

@@ -50,7 +50,7 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | `*.css` | `tokens.css` (variables), `components.css` (états des boutons, source unique), un CSS par écran |
 | `tests/*.test.mjs` | Tests Node (`node:test`), ~284 |
 | `tests/*_test.py` | `environments_test.py`, `deploy_economy_test.py` |
-| `tools/qa/*.py` | Recettes Playwright (≈ 96 ; seules celles de `verify.yml` tournent en CI) |
+| `tools/qa/*.py` | Recettes Playwright (43, toutes en CI ; répartition dans `tools/qa/README.md`) |
 | `tools/package.mjs`, `tools/release.mjs`, `tools/environments.py` | Paquet, release, essais lab |
 | `tools/deploy/` | FTPS o2switch (`ftps.py`, `tls_chain.py`) |
 | `tools/anatomy/` | Dessins d'anatomie : vectorisation (`<id>.py`, `lib.py`, `parts.py`), rastérisation (`raster.py`), page de validation |
@@ -64,7 +64,7 @@ Suivi des tâches : issues de `csm-clem/dft-roadmap` (ne pas recopier d'état ic
 ```sh
 npm start                      # serveur local http://localhost:4173/ (PORT pour changer)
 npm run verify                 # syntaxe, tests, tests Python, cohérence release, format (≈ 30 s)
-npm run verify -- --qa         # + toutes les recettes navigateur de verify.yml (≈ 13 min mesurés)
+npm run verify -- --qa         # + recettes de verify.yml, 3 groupes en parallèle (≈ 10 min mesurés)
 npm run verify -- --only=test,format
 npm test                       # tests Node, sortie concise
 npm run check                  # syntaxe de tous les .js/.mjs
@@ -80,8 +80,9 @@ Recettes navigateur en session cloud : `pip install playwright==1.56.0 pillow==1
 `/usr/bin/chromium` en dur : `npm run verify -- --qa` crée le lien. Variables :
 `ADH_BASE_URL`, `ADH_QA_OUTPUT`. Détail des recettes : `tools/qa/README.md`.
 
-Ne lancer que ce qui a échoué pendant une correction ; `--qa` une fois, avant la PR. Les
-recettes absentes de `verify.yml` sont historiques (non auditées) : ne pas les lancer par défaut.
+Ne lancer que ce qui a échoué pendant une correction ; `--qa` une fois, avant la PR. La visite
+d'instrument complète ne tourne que sur la basse 4 (`ANATOMY_REFERENCE=all` après une
+modification d'`anatomy-engine.js`). Les recettes retirées le 14 déc. 2026 restent dans git.
 
 ## Conventions
 
@@ -102,7 +103,9 @@ recettes absentes de `verify.yml` sont historiques (non auditées) : ne pas les 
 - `main` = miroir du live ; n'avance qu'après une promotion live vérifiée. Ne jamais y pousser.
 - `deploy-dft.yml` (live) : déclenchement manuel uniquement, sur approbation explicite par
   Clément d'un essai précis.
-- `verify.yml` : sur chaque push et PR (source-checks, ui-visual, beta-and-production).
+- `verify.yml` : sur chaque push et PR (source-checks, ui-visual, puis trois jobs de recettes en
+  parallèle : instrument-tour, courses-and-game, beta-and-production). `sandbox-dft.yml` ne rejoue
+  que les recettes du bac à sable.
 
 ## Pièges connus
 

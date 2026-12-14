@@ -18,4 +18,4 @@ with sync_playwright() as p:
    page.locator('[data-setup-action=adjust][data-delta="-1"]:not([data-string])').click();page.locator('#setup-form button[type=submit]').click()
    state=page.evaluate("JSON.parse(localStorage.getItem('fretboard-trainer:settings'))");assert state['profile']['instrumentId']==instrument and state['notation']=='latin';assert len(state['profile']['tuning'])==int(instrument[-1]);results.append({'instrument':instrument,'viewport':[w,h],'custom_editor_pages_fit':True,'per_string_and_global_adjustment':True,'profile_saved':True})
  assert not errors,errors
- Path('docs/v0.29/verification-onboarding-personnalise.json').write_text(json.dumps({'checks':results,'errors':errors},ensure_ascii=False,indent=2));print(json.dumps({'custom_configurations':len(results),'errors':errors}));b.close()
+ Path('work/onboarding-v029').mkdir(parents=True,exist_ok=True);Path('work/onboarding-v029/verification.json').write_text(json.dumps({'checks':results,'errors':errors},ensure_ascii=False,indent=2));print(json.dumps({'custom_configurations':len(results),'errors':errors}));b.close()
