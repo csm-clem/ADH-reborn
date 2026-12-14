@@ -68,7 +68,7 @@ jobs:
           node tools/qa/roadmap-foundations.mjs
           python tools/qa/full-curriculum.py
           python tools/qa/course-curriculum.py
-          ADH_QA_OUTPUT=work/ci python tools/qa/bass-anatomy.py
+          ADH_QA_OUTPUT=work/ci python tools/qa/anatomy.py
           python tools/qa/scroll-neck.py
           python tools/environments.py sandbox --number 999999 --ledger release-ledger.json --output work/sandbox/artifacts
           node tools/verify-release.mjs --sandbox

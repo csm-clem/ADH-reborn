@@ -1,19 +1,20 @@
-"""Images pré-calculées de la basse (instruments/bass4-anatomy-{1024,2048,4096}.webp).
+"""Images pré-calculées d'un instrument (instruments/<id>-anatomy-{1024,2048,4096}.webp).
 
-La visite animée (bass-anatomy.js) les peint pendant les mouvements de caméra : rastériser le
+La visite animée (anatomy-engine.js) les peint pendant les mouvements de caméra : rastériser le
 SVG dans le navigateur bloquait l'écran 0,4 puis 1,8 s sur un téléphone lent. À relancer après
-toute retouche de instruments/bass4-anatomy.svg :
+toute retouche de instruments/<id>-anatomy.svg :
 
-    python tools/anatomy/bass-anatomy-raster.py
+    python tools/anatomy/raster.py bass4
 
 Chromium (Playwright) dessine le SVG en entier, puis l'encode en WebP avec transparence.
 """
-import base64, os, re
+import base64, os, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-SVG = (ROOT / 'instruments/bass4-anatomy.svg').read_text()
+ID = sys.argv[1] if len(sys.argv) > 1 else 'bass4'
+SVG = (ROOT / f'instruments/{ID}-anatomy.svg').read_text()
 _, _, VW, VH = map(float, re.search(r'viewBox="([^"]+)"', SVG).group(1).split())
 
 with sync_playwright() as p:
@@ -32,7 +33,7 @@ with sync_playwright() as p:
             }""",
             [SVG, width, height],
         )
-        out = ROOT / f'instruments/bass4-anatomy-{width}.webp'
+        out = ROOT / f'instruments/{ID}-anatomy-{width}.webp'
         out.write_bytes(base64.b64decode(data.split(',', 1)[1]))
         print(out.relative_to(ROOT), width, 'x', height, out.stat().st_size // 1024, 'Ko')
     browser.close()

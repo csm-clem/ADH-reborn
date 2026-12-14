@@ -1,0 +1,163 @@
+{
+ "id": "guitar6",
+ "photo": "instruments/guitar6strings.webp",
+ "label": "Guitare électrique 6 cordes",
+ "scale": 0.5,
+ "neck_measure": {
+  "x": [1000, 1760],
+  "y": [200, 480]
+ },
+ "frets": {
+  "count": 22,
+  "x": [740, 1860],
+  "prominence": 25,
+  "distance": 12
+ },
+ "nut_search": [1815, 1850],
+ "fretboard_start_search": [700, 800],
+ "strings": {
+  "count": 6,
+  "xa": 1745,
+  "xb": 470,
+  "ya": [320.8, 16.85],
+  "yb": [305, 23.6],
+  "bright": [[1000, 1820]],
+  "dark": [[470, 500], [520, 545], [615, 640]],
+  "start_x": 318,
+  "nut_x": 1829.5
+ },
+ "inlays": {
+  "threshold": 90,
+  "radius": 7.0
+ },
+ "erase": [
+  {
+   "why": "logo de tête",
+   "poly": [[1922, 401], [2041, 401], [2041, 449], [1922, 449]]
+  },
+  {
+   "why": "nom du modèle",
+   "poly": [[2040, 409], [2131, 409], [2131, 433], [2040, 433]]
+  },
+  {
+   "why": "mention près du bout de la tête",
+   "poly": [[2180, 427], [2223, 427], [2223, 463], [2180, 463]]
+  }
+ ],
+ "strap_zones": {
+  "bouton de sangle bas": [0, 340, 24, 382],
+  "bouton de sangle haut": [1058, 116, 1100, 154]
+ },
+ "body": {
+  "smooth": 6.0,
+  "rim": 30,
+  "rim_smooth": 18,
+  "levels": 28
+ },
+ "guard": {
+  "chroma": 70,
+  "smooth": 4.0,
+  "face": "#ece8de",
+  "bevel": 2.0,
+  "ply": 1.3
+ },
+ "bridge": {
+  "plate": [279, 280, 371, 449],
+  "plate_ext": [279, 449, 338, 470.5],
+  "r_left": 2,
+  "r_right": 7,
+  "cut": [62, 3.5],
+  "saddle_x": [299, 350],
+  "saddle_h": 21,
+  "intonation_x": [282, 299],
+  "height_x": 311.5,
+  "height_dy": 6.5,
+  "hole_x": 318,
+  "pivots": [[362, 300], [363.5, 428]],
+  "pivot_r": 6.5,
+  "arm_socket": [306, 441]
+ },
+ "arm": {
+  "path": [[306, 441], [345, 460], [395, 483.3], [445, 503.3], [475, 516.5], [497, 522], [530, 524.5]],
+  "width": 8,
+  "tip": [[528, 524.5], [616, 526]],
+  "tip_width": 12
+ },
+ "jack": {
+  "zone": [120, 480, 300, 690],
+  "cup": [-17.6, 55, 24],
+  "jack": [21, 12],
+  "screws": [-83.3, 83.3],
+  "screw_r": 4.2
+ },
+ "strap_buttons": [
+  {
+   "base": [21, 365.5],
+   "angle": 180,
+   "length": 18,
+   "head": 29,
+   "neck": 11
+  },
+  {
+   "base": [1062, 133],
+   "angle": 22,
+   "length": 22,
+   "head": 30,
+   "neck": 9
+  }
+ ],
+ "pickups": {
+  "centers": [[440, 362], [568, 362], [706, 362]],
+  "poles": 6
+ },
+ "screws": {
+  "why": "vis de plaque, de micros et du sélecteur (positions approchées, recalées sur la photo)",
+  "r": 4.4,
+  "at": [[476.7, 213.3], [358.7, 250], [593.3, 250], [823.3, 258.7], [751.3, 442], [726, 614], [862, 630], [510, 598], [394, 650], [264.7, 674.7], [504.7, 552], [433.3, 614.7], [451.3, 274.9], [420.9, 444.8], [568.1, 274], [567.1, 449.4], [705.3, 274.2], [704.9, 449.5]]
+ },
+ "knobs": {
+  "at": [[415.5, 485.5], [367, 575], [299.5, 651.5]],
+  "r": 29
+ },
+ "switch": {
+  "slot": [[447, 605], [492, 560]],
+  "tip": [465, 580, 13, 8]
+ },
+ "tuner_posts": [[1925, 315], [1977, 330], [2030, 344], [2085, 360], [2140, 377], [2197, 395]],
+ "head_hw": {
+  "bushing_r": 15.5,
+  "string_tree": [1997.8, 392.8, 13, 24.5]
+ },
+ "string_widths": [2.4, 2.1, 1.9, 1.6, 1.35, 1.15],
+ "closeups": [
+  {
+   "box": [0, 120, 160, 330],
+   "text": "Vernis : dégradé lisse calé sur la photo, reflets du bord arrondi repris en bandes parallèles au contour, veinage discret. Plus aucune ombre recopiée de la photo."
+  },
+  {
+   "box": [125, 125, 390, 255],
+   "text": "Chevalet (platine en L comme sur la photo, six pontets régulièrement espacés, vis et ressorts d'intonation, deux pivots) et micros : trois capots identiques, plots de même taille, alignés et régulièrement espacés."
+  },
+  {
+   "box": [60, 215, 300, 370],
+   "text": "Boutons identiques et nets, levier de vibrato passé par-dessus le bouton de volume, sélecteur, prise jack redessinée (plaque, cuvette, embase, vis)."
+  },
+  {
+   "box": [900, 120, 1135, 262],
+   "text": "Tête : bord supérieur droit, six clés identiques, bagues, guide-cordes et fente de réglage redessinés ; logo, nom du modèle et mentions retirés."
+  },
+  {
+   "box": [430, 20, 560, 110],
+   "text": "Corne supérieure : contour lissé, bouton de sangle redessiné, reflets du vernis."
+  },
+  {
+   "box": [350, 125, 500, 235],
+   "text": "Bout de la touche côté corps : la plaque passe dessous, chanfrein de la plaque (liseré clair puis pli noir)."
+  },
+  {
+   "box": [200, 122, 400, 244],
+   "rot": true,
+   "text": "Cases 1 à 5 vues par l'élève : sillet à gauche, frettes et repères aux positions mesurées."
+  }
+ ]
+}

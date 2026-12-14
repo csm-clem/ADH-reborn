@@ -1962,7 +1962,7 @@
   }
 }
 
-/* Visite animée de la basse (bass-anatomy.js) : une seule scène, filmée par une caméra. */
+/* Visites animées des instruments (anatomy-engine.js) : une seule scène, filmée par une caméra. */
 /* Sur une même page, le bloc d'animation ne bouge jamais : le contenu reste centré, mais sa
    hauteur ne change pas (titre sur 2 lignes, verdict et rappel réservés même vides). D'une page
    à l'autre, glideAnatomy fait glisser le contenu de l'ancienne position à la nouvelle. */
@@ -1995,7 +1995,7 @@
   overflow: hidden;
   position: relative;
 }
-/* Format large (2,5:1) : la largeur du téléphone suffit, la hauteur reste aux explications. */
+/* Format large (2,39:1) : la largeur du téléphone suffit, la hauteur reste aux explications. */
 .anatomy-svg {
   display: block;
   width: 100%;
@@ -2043,8 +2043,9 @@
   color: var(--ink);
 }
 @media (min-width: 700px) {
+  /* Titre + deux lignes (rappel de la case 12) : la scène ne bouge pas à la bonne réponse. */
   .anatomy-recall {
-    min-height: 4.6em;
+    min-height: 4.8em;
   }
 }
 .anatomy-recall:not(:empty) {
@@ -2164,6 +2165,18 @@
   .course-content:has(.anatomy) .course-choices .button {
     min-width: 84px;
     padding-inline: 12px;
+  }
+  /* Six choix et plus (numéros de corde d'une guitare 7 ou 8 cordes) : deux lignes au plus,
+     pour que le titre et le rappel restent à l'écran. */
+  .course-content:has(.anatomy) .course-choices:has(> :nth-child(6)) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px 4px;
+    width: 100%;
+  }
+  .course-content:has(.anatomy) .course-choices:has(> :nth-child(6)) .button {
+    min-width: 0;
+    padding-inline: 4px;
   }
   .course-content:has(.anatomy) .course-feedback {
     min-height: 22px;

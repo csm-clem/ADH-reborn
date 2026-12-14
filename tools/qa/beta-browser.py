@@ -87,7 +87,7 @@ with sync_playwright() as p:
  # The four beginner chapters, one entry course, and a correspondence course.
  for course_id in ['gd-01','gd-02','gd-03','gd-04','cs1-entry','z2-entry','z1-co','z3-co','cs1-co']:
   page.set_viewport_size({'width':390,'height':844});seed(page)
-  data=page.evaluate('''async id=>{const {betaCatalog}=await import('./beta-catalog.js'),{betaCourses}=await import('./beta-courses.js'),d=Object.values(JSON.parse(localStorage.getItem('fretboard-trainer:pilot:stable')).profiles)[0];return betaCourses(d.profile,betaCatalog(d.profile)).get(id);}''',course_id)
+  data=page.evaluate('''async id=>{const {betaCatalog}=await import('./beta-catalog.js'),{betaCourses,coursePage}=await import('./beta-courses.js'),d=Object.values(JSON.parse(localStorage.getItem('fretboard-trainer:pilot:stable')).profiles)[0],c=betaCourses(d.profile,betaCatalog(d.profile)).get(id);return {...c,pages:c.pages.map((_,index)=>coursePage(c,{index,variants:{}}))};}''',course_id)
   # Navigate via the actual route and chapter card.
   route='beginner' if course_id.startswith('gd-') else course_id.split('-')[0]
   page.locator(f'[data-pilot-action=beta-branch][data-id="{"beginner" if route=="beginner" else "targeted"}"]').click()
@@ -95,6 +95,8 @@ with sync_playwright() as p:
   page.locator(f'[data-pilot-action=beta-chapter][data-id="{course_id}"]').click()
   assert page.locator('.course-page').count(),'Single-activity course should open directly'
   for index,card in enumerate(data['pages']):
+   # Visite animée (instruments dessinés) : Suivant n'apparaît qu'une fois la visite passée.
+   if card.get('visual')=='anatomy-tour':page.locator('[data-anatomy-nav=skip]').click()
    if card.get('quiz'):
     q=card['quiz']
     if q['kind']=='choice':page.locator(f'[data-course-action=answer][data-value="{q["answer"]}"]').click()

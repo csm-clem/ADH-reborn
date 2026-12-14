@@ -10,7 +10,7 @@ import {
   anatomyNavigation,
   anatomyRecall,
   mountAnatomy,
-} from './bass-anatomy.js';
+} from './anatomy-engine.js';
 const esc = v =>
   String(v).replace(
     /[&<>"']/g,

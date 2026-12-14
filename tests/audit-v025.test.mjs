@@ -120,11 +120,13 @@ test('All GD-04 profiles require naming a shown point and locating a requested p
   }
 });
 test('Wrong course answers produce another figure and retain a valid reachable target', () => {
-  const courses = betaCourses(profile, catalog),
-    pilot = { catalog, data: { courses: {} }, save() {}, leave() {} };
+  // Cours sans visite animée (basse 5 cordes) : la scène animée a son propre délai, testé à part.
+  const bass5 = makeProfile('bass5'),
+    courses = betaCourses(profile, catalog),
+    pilot = { catalog: betaCatalog(bass5), data: { courses: {} }, save() {}, leave() {} };
   const c = new CourseController({
     pilot,
-    getState: () => ({ ...initialState(), profile }),
+    getState: () => ({ ...initialState(), profile: bass5 }),
     render() {},
     home() {},
     playSequence() {},

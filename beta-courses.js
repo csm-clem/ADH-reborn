@@ -1,5 +1,6 @@
 import { noteName, pitchLabel, standardGuitar, ascendingTuning } from './core.js';
 import { isNatural, positionKey } from './pilot.js';
+import { anatomyInstrument, hasAnatomy } from './anatomy-instruments.js';
 
 const NATURALS = [0, 2, 4, 5, 7, 9, 11];
 const at = (profile, string, fret) => ({
@@ -16,14 +17,21 @@ const ELEMENTS = [
   option('fret', 'Frette'),
   option('nut', 'Sillet'),
 ];
-/** Basse 4 cordes : visite animée de l'instrument, puis une question par élément (bass-anatomy.js). */
-function anatomyPages() {
+/**
+ * Instruments dessinés (anatomy-instruments.js) : visite animée de l'instrument, puis une question
+ * par élément (moteur : anatomy-engine.js).
+ */
+function anatomyPages(instrument) {
+  const { short, strings: n, parts } = anatomyInstrument(instrument);
+  // Parties dessinées seulement : un instrument sans tête n'a ni question ni choix « Tête ».
+  const shown = ['head', 'body', 'neck'].filter(p => parts?.[p]),
+    partNames = { body: 'Corps', head: 'Tête', neck: 'Manche' };
   const quiz = (id, title, text, anatomy, answer, choices) => ({
     id,
     title,
     text,
     visual: 'anatomy',
-    anatomy,
+    anatomy: { instrument, ...anatomy },
     quiz: choice(answer, choices),
   });
   const numbers = (prefix, label, count) =>
@@ -31,9 +39,10 @@ function anatomyPages() {
   return [
     {
       id: 'anatomy-tour',
-      title: 'Découvrez votre basse',
+      title: `Découvrez votre ${short}`,
       text: '',
       visual: 'anatomy-tour',
+      instrument,
     },
     quiz(
       'anatomy-part',
@@ -42,14 +51,14 @@ function anatomyPages() {
       {
         frame: 'full',
         kind: 'part',
-        values: ['head', 'body', 'neck'],
-        answers: ['head', 'body', 'neck'],
+        values: shown,
+        answers: shown,
       },
-      'head',
-      [option('body', 'Corps'), option('head', 'Tête'), option('neck', 'Manche')],
+      shown[0],
+      ['body', 'head', 'neck'].filter(p => shown.includes(p)).map(p => option(p, partNames[p])),
     ),
     ...[
-      ['string', [4, 2, 3, 1]],
+      ['string', [n, 2, 3, 1]],
       ['cell', [2, 4, 1, 3]],
       ['fret', [3, 1, 4, 2]],
       ['nut', [0]],
@@ -70,12 +79,12 @@ function anatomyPages() {
       {
         frame: 'start',
         kind: 'string',
-        values: [1, 3, 4, 2],
-        answers: ['s1', 's3', 's4', 's2'],
+        values: [1, 3, n, 2],
+        answers: ['s1', 's3', 's' + n, 's2'],
         recall: 'stringNumbers',
       },
       's1',
-      numbers('s', 'Corde', 4),
+      numbers('s', 'Corde', n),
     ),
     quiz(
       'anatomy-cell-number',
@@ -175,14 +184,14 @@ export function betaCourses(profile, catalog, notation = 'international') {
       quiz: choice('right', [option('left', 'À gauche'), option('right', 'À droite')]),
     },
   );
-  const bass4 = profile.instrumentId === 'bass4';
+  const drawn = hasAnatomy(profile.instrumentId);
   add(
     'gd-01',
     'Votre instrument',
-    bass4
+    drawn
       ? 'Reconnaître le corps, la tête, le manche, les cordes, les cases, les frettes, le sillet et les repères de touche.'
       : 'Reconnaître le manche, les cordes, les cases, les frettes et le sillet.',
-    bass4 ? [...anatomyPages(), ...elementPages.slice(-3)] : elementPages,
+    drawn ? [...anatomyPages(profile.instrumentId), ...elementPages.slice(-3)] : elementPages,
   );
   const coordinates = [
     at(profile, 0, 0),
