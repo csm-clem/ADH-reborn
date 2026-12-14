@@ -226,6 +226,11 @@
       "id": "guitar7-anatomy-tour-20261214",
       "type": "feature",
       "text": "Guitare électrique 7 cordes : le cours « Votre instrument » commence par la visite animée de la guitare, avec son dessin détaillé, puis une question par élément."
+    },
+    {
+      "id": "anatomy-appearance-modes-20261214",
+      "type": "improvement",
+      "text": "La visite animée de l’instrument suit l’apparence choisie : scène sombre et surbrillance bleu marine en Studio nuit, surbrillance noire très contrastée en Inclusif-contrasté, instrument en gris en Papier. Les titres de légende sont plus lisibles."
     }
   ]
 }

@@ -99,7 +99,7 @@ La scène est un bandeau large qui ne bouge jamais pendant une page ; tout le re
 
 ### Légende
 
-- Un élément nommé = titre (le terme officiel) + description en mots simples [C]. Titre : police de titre, 1,3 em, orange #e8540f ; description : 16 px, graisse 600 (14 px en paysage).
+- Un élément nommé = titre (le terme officiel) + description en mots simples [C]. Titre : police de titre, 1,3 em, couleur `--anatomy-term` du mode (orange #c2410c en Atelier) ; description : 16 px, graisse 600 (14 px en paysage).
 - Place réservée : titre + trois lignes (6 em), 46 caractères de large au plus [V]. Entrée : fondu et montée de 6 px en 320 ms [V].
 
 ### Contrôles
@@ -111,7 +111,7 @@ La scène est un bandeau large qui ne bouge jamais pendant une page ; tout le re
 
 ### Pastilles
 
-- Rayon 10 à 14 px à l'écran quel que soit le zoom (8 px au moins quand la place manque), toujours à l'endroit, fond orange, liseré blanc, chiffre blanc gras [V].
+- Rayon 10 à 14 px à l'écran quel que soit le zoom (8 px au moins quand la place manque), toujours à l'endroit, fond couleur de surbrillance, liseré et chiffre couleur `--anatomy-halo`, chiffre gras [V].
 - Cordes trop serrées pour y poser les numéros : pastilles en colonne à côté du sillet, chacune reliée à sa corde par un trait [V]. La colonne est recalée pour rester dans la scène ; trop haute, elle passe en quinconce. Réglé sur la guitare 8 cordes, en portrait 320 et 390 px et en paysage [C].
 - Avant un changement de cadrage, les pastilles s'effacent (300 ms) ; seuls les numéros dont il est question s'affichent [C].
 
@@ -152,7 +152,7 @@ Règles mises à jour par Clément le 13 décembre 2026 (soir), après réglage 
 
 - Opacité du fond, allégée : corps 14 %, case 18 %, frette 30 %, sillet 25 %, repères de touche 14 % [C].
 - Zoom de l'onde lent et très amorti ; flash « punchy » qui pousse ce zoom [C].
-- Couleur #ff5b14, liseré blanc de part et d'autre du trait, épaisseur fixe à l'écran [C].
+- Couleur de surbrillance du mode (`--anatomy-hl`, #ff5b14 en Atelier), liseré blanc de part et d'autre du trait, épaisseur fixe à l'écran [C].
 - Écart de 2 px à l'écran, quel que soit le zoom, entre l'élément et son contour (`HL_PAD_PX`), sauf pour les cordes (Clément, 14 décembre 2026) [C].
 - Contour sombre et assombrissement du reste de l'instrument : essayés sur la guitare 6 cordes, abandonnés (« lourd », 14 décembre 2026) [C].
 - Les numéros de corde s'effacent avant que les numéros de case apparaissent : jamais deux séries de pastilles à la fois [C].
@@ -170,6 +170,26 @@ Règles mises à jour par Clément le 13 décembre 2026 (soir), après réglage 
 ### Mouvement réduit
 
 Si l'appareil le demande, tout est instantané (caméra, surbrillance, glissement entre pages) et la visite reste complète [V].
+
+## Modes d'apparence
+
+Règle impérative de Clément (14 décembre 2026) : toute animation, et tout texte à côté d'elle, reste lisible dans chacun des quatre modes de l'application : Atelier (`light`), Studio nuit (`dark`), Inclusif-contrasté (`accessible`) et Papier (`paper`, niveaux de gris). Cela vaut pour les productions actuelles et futures [C].
+
+- **Aucune couleur en dur** dans le moteur, les données d'instrument ou le CSS d'une animation. Les couleurs sont des réglages `--anatomy-*` de `tokens.css`, définis dans chacun des quatre modes ; le moteur les lit au moment de dessiner (`colors()`). Seul le masque technique du contour (`#000`/`#fff`) fait exception [C].
+- **Seuils** : titre ≥ 4,5:1 sur le fond de la page ; chiffre des pastilles ≥ 3:1 sur leur fond (chiffre gras) ; la description garde l'encre du mode (`--ink`). La couleur seule de la surbrillance peut rester sous 3:1 face au fond de scène si un liseré de contraste opposé la porte [C].
+- **Surbrillance visible par la clarté**, pas seulement par la teinte : un trait entouré d'un liseré clair. C'est ce qui la garde lisible en gris, pour une perception des couleurs réduite et sur un instrument de la même teinte (la basse 4 est bleue) [C].
+- **Papier = aucune couleur** : instrument en gris (`--anatomy-art-filter`), surbrillance et titre en encre [C]. Une impression lancée depuis un autre mode ne bascule pas d'elle-même en Papier (Clément, 14 décembre 2026) [C].
+- **Charte de marque** : en Studio nuit, surbrillance en dégradé bleu marine #202980 → #57abcf à 300°, comme le bouton mis en avant de la charte ; les traits fins (corde, fil) et les pastilles prennent le marine plein : un trait ne peut pas porter de dégradé, et un chiffre blanc doit rester lisible [C].
+- Une nouvelle animation réutilise ces réglages ; s'il en faut un nouveau, il est défini dans les quatre modes et vérifié par le test [C].
+
+| Mode | Fond de scène | Instrument | Surbrillance | Titre |
+| --- | --- | --- | --- | --- |
+| Atelier | blanc | couleur | #ff5b14 | #c2410c (4,7:1) |
+| Studio nuit | bleu nuit | couleur | dégradé #202980 → #57abcf, corde #202980 | #7cc0e0 (8,7:1) |
+| Inclusif-contrasté | blanc | couleur | #111827 | #005a9c (6,3:1) |
+| Papier | blanc neutre | gris | #111 | #222 (13:1) |
+
+Vérification : `tests/anatomy-themes.test.mjs` (réglages présents dans les quatre modes, contrastes, Papier sans couleur, aucune couleur en dur dans `anatomy-*.js` ni dans le CSS de la scène). À la validation visuelle : une capture par mode, plus la même capture passée en gris [C].
 
 ## Performance mobile
 
@@ -279,6 +299,7 @@ Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 
 - [ ] Numéros de corde effacés avant les numéros de case, toutes les pastilles dans la scène (portrait 320 px compris)
 - [ ] Paysage : légende centrée, rien de masqué ni collé
 - [ ] Coût de dessin sous les seuils
+- [ ] Une capture par mode d'apparence (Atelier, Studio nuit, Inclusif-contrasté, Papier) + une en gris : surbrillance, pastilles et textes lisibles
 
 ## Particularités des autres photos
 
