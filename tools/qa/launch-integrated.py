@@ -42,8 +42,8 @@ with sync_playwright() as p:
   checks.append({'mode':mode,'palette':f['bg'],'no_launch_controls':True});q.close()
  # A deterministic far first question must survive replacement of the launch underlay.
  q=b.new_page(viewport={'width':844,'height':390},service_workers='block');q.on('pageerror',lambda e:errors.append(str(e)))
- h['seed'](q,'guitar6','c24s1-mix-4')
- q.evaluate("""async()=>{const {PILOT_KEY}=await import('./release.js'),{questionsFor}=await import('./pilot.js'),{betaCatalog}=await import('./beta-catalog.js'),store=JSON.parse(localStorage.getItem(PILOT_KEY)),d=Object.values(store.profiles)[0],m=betaCatalog(d.profile,{full:true}).activities.find(m=>m.id==='c24s1-mix-4'),queue=questionsFor(m,{random:()=>.37});const first=queue.findIndex(q=>q.mode==='name'&&q.target.fret>=18);if(first<0)throw Error('Missing far naming question');[queue[0],queue[first]]=[queue[first],queue[0]];d.session={id:'far-first-launch',activity:m.id,stage:'practice',queue,index:0,events:[],startedAt:1,motifIndex:0,motifErrors:0};localStorage.setItem(PILOT_KEY,JSON.stringify(store));}""")
+ h['seed'](q,'guitar6','c24s1-mix-5')
+ q.evaluate("""async()=>{const {PILOT_KEY}=await import('./release.js'),{questionsFor}=await import('./pilot.js'),{betaCatalog}=await import('./beta-catalog.js'),store=JSON.parse(localStorage.getItem(PILOT_KEY)),d=Object.values(store.profiles)[0],m=betaCatalog(d.profile,{full:true}).activities.find(m=>m.id==='c24s1-mix-5'),queue=questionsFor(m,{random:()=>.37});const first=queue.findIndex(q=>q.mode==='name'&&q.target.fret>=18);if(first<0)throw Error('Missing far naming question');[queue[0],queue[first]]=[queue[first],queue[0]];d.session={id:'far-first-launch',activity:m.id,stage:'practice',queue,index:0,events:[],startedAt:1,motifIndex:0,motifErrors:0};localStorage.setItem(PILOT_KEY,JSON.stringify(store));}""")
  q.reload();q.locator('[data-pilot-action=beta-begin]').click();q.wait_for_selector('.pilot-count',state='detached');q.wait_for_timeout(100)
  assert q.locator('#pilot-neck').evaluate('e=>e.scrollLeft>0')
  v=q.locator('#pilot-neck').bounding_box();dot=q.locator('.pilot-marker.tone-neutral').bounding_box()
