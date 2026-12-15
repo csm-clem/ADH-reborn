@@ -1,6 +1,6 @@
 """Recette de la visite de l'interface (product-tour.js).
 
-Vérifie, après un premier réglage : invitation, 5 étapes ancrées et visibles sans recouvrement,
+Vérifie, après un premier réglage : invitation, 4 étapes ancrées et visibles sans recouvrement,
 fin sur la séance, « Plus tard » limité à deux propositions, rien pour un joueur existant,
 relance depuis Réglages › Aide, clavier seul, quatre formats et quatre apparences (captures au
 format de l'écran dans ADH_QA_OUTPUT).
@@ -23,9 +23,6 @@ def setup(page):
     page.get_by_role('button', name='Suivant →', exact=True).click()
     page.get_by_role('button', name='Suivant →', exact=True).click()
     page.get_by_role('button', name='Commencer', exact=True).click()
-    # « Les bases » s'ouvre encore tant que le Niveau 0 n'est pas intégré.
-    if page.locator('dialog[open] [data-guide=skip]').count():
-        page.locator('dialog[open] [data-guide=skip]').click()
 
 
 def entry(page):
@@ -45,7 +42,7 @@ def geometry(page):
 
 
 def check_step(page, label):
-    page.wait_for_timeout(450)  # défilement doux et transition
+    page.wait_for_timeout(900)  # défilement doux et transformation (0,55 s)
     g = geometry(page)
     s, b = g['spot'], g['bubble']
     assert b['l'] >= 0 and b['t'] >= 0 and b['r'] <= g['vw'] + 1 and b['b'] <= g['vh'] + 1, (label, g)
@@ -72,8 +69,8 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT / f'tour-{w}x{h}-0-invitation.png'))
         assert page.evaluate('document.activeElement.dataset.tour') == 'visit'
         page.keyboard.press('Enter')
-        for i in range(1, 6):
-            page.wait_for_selector(f'.tour-bubble[aria-label="Visite, étape {i} sur 5"]')
+        for i in range(1, 5):
+            page.wait_for_selector(f'.tour-bubble[aria-label="Visite, étape {i} sur 4"]')
             check_step(page, f'{w}x{h} étape {i}')
             page.screenshot(path=str(OUT / f'tour-{w}x{h}-{i}.png'))
             # Tab reste dans la bulle.
@@ -81,9 +78,9 @@ with sync_playwright() as p:
                 page.keyboard.press('Tab')
                 assert page.evaluate("!!document.activeElement.closest('.tour-bubble')")
             page.locator('.tour-bubble .button.primary').focus()
-            if i < 5:
+            if i < 4:
                 page.keyboard.press('Enter')
-        assert page.locator('.tour-bubble .button.primary').inner_text() == 'Commencer ma séance'
+        assert page.locator('.tour-bubble .button.primary').inner_text() == 'Lancer ma séance'
         page.keyboard.press('Enter')
         page.wait_for_selector('.tour-layer', state='detached')
         page.wait_for_function("document.querySelector('#app').dataset.view!=='home'")
@@ -92,19 +89,21 @@ with sync_playwright() as p:
         page.reload()
         page.wait_for_timeout(600)
         assert not page.locator('.tour-layer').count(), 'la visite ne revient pas'
-        checks.append(f'{w}x{h} : invitation, 5 étapes visibles, fin sur la séance')
+        checks.append(f'{w}x{h} : invitation, 4 étapes visibles, fin sur la séance')
         page.close()
 
     # 2. Quatre apparences, étape 1 et étape 3 (barre de navigation) au format téléphone.
     page = browser.new_page(viewport={'width': 390, 'height': 844})
     setup(page)
     page.locator('[data-tour=visit]').click()
+    page.wait_for_timeout(1500)  # captures après l'entrée animée
     for theme in THEMES:
         page.evaluate(f"document.documentElement.dataset.theme='{theme}'")
         page.wait_for_timeout(100)
         page.screenshot(path=str(OUT / f'tour-theme-{theme}-1.png'))
     page.locator('[data-tour=next]').click()
     page.locator('[data-tour=next]').click()
+    page.wait_for_timeout(1500)
     for theme in THEMES:
         page.evaluate(f"document.documentElement.dataset.theme='{theme}'")
         page.wait_for_timeout(100)
@@ -137,7 +136,7 @@ with sync_playwright() as p:
     # 4. Relance depuis Réglages › Aide, directement sur l'étape 1.
     page.locator('[data-action=settings]:visible').click()
     page.locator('[data-action=review-guidance]').click()
-    page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 1 sur 5"]')
+    page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 1 sur 4"]')
     page.locator('[data-tour=skip]').click()
     assert entry(page)['r'] == 1
     checks.append('Réglages › Aide : « Revoir les explications » relance la visite')
@@ -145,14 +144,16 @@ with sync_playwright() as p:
     # 5. Élément visé absent : étape sautée.
     page.locator('[data-action=settings]:visible').click()
     page.locator('[data-action=review-guidance]').click()
-    page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 1 sur 5"]')
+    page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 1 sur 4"]')
     page.evaluate(
-        "document.querySelectorAll('[data-guide=nav-arcade],[data-guide=nav-explorer]')"
+        "document.querySelectorAll('[data-guide=nav-stats],[data-guide=nav-achievements]')"
         ".forEach(e=>e.removeAttribute('data-guide'))"
     )
     page.locator('[data-tour=next]').click()
     page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 2 sur 4"]')
-    assert page.locator('#tour-title').inner_text() == 'Progrès et Succès'
+    page.locator('[data-tour=next]').click()
+    page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 3 sur 3"]')
+    assert page.locator('#tour-title').inner_text() == 'Prêt à jouer\u202f?'
     page.keyboard.press('Escape')
     checks.append('ancre absente : étape sautée sans erreur')
     page.close()

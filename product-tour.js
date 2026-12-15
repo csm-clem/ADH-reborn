@@ -8,42 +8,50 @@ export const TOUR_ID = 'tour:app';
 export const TOUR_VERSION = 1;
 
 export const TOUR_INVITATION = Object.freeze({
-  title: 'Bienvenue dans Daily Fretboard Trainer',
-  text: 'Une visite de 30 secondes pour savoir où trouver chaque chose ?',
+  title: 'Bienvenue dans Daily Fretboard Trainer 🎸',
+  text: 'Une petite visite de 30 secondes pour découvrir votre terrain de jeu ?',
 });
+/** Textes de Clément (15 déc. 2026). Une étape peut avoir une surtitre et plusieurs sections. */
 export const TOUR_STEPS = Object.freeze([
   {
-    anchors: ['paths'],
-    title: 'Les chemins',
-    text: 'Niveau 0 si vous débutez complètement, Progression guidée pas à pas, ou Pratique ciblée pour une zone ou une corde.',
+    anchors: ['nav-home'],
+    title: 'Parcours',
+    text: 'Les leçons de zéro à héros. Laissez-vous guider ou choisissez un cours ciblé.',
   },
   {
-    // Variante validée le 15 déc. 2026 : dès que l'onglet Explorer existe (fil Explorer).
     anchors: ['nav-arcade', 'nav-explorer'],
     requires: 'nav-explorer',
-    title: 'Arcade et Explorer',
-    text: 'Arcade : des parties chronométrées avec trois vies, pour gagner en vitesse. Explorer : touchez le manche pour entendre chaque note, ou choisissez une note pour voir toutes ses positions. Rien n’y est obligatoire.',
+    title: 'Arcade & Explorer',
+    sections: [
+      ['Arcade', 'Trois vies. Le chrono tourne. Jusqu’où irez-vous ? ⚡'],
+      [
+        'Explorer',
+        'Touchez, écoutez, explorez ! Ici, pas de chrono : laissez parler votre curiosité.',
+      ],
+    ],
   },
   {
+    // Tant que l'onglet Explorer n'existe pas.
     anchors: ['nav-arcade'],
     unless: 'nav-explorer',
     title: 'Arcade',
-    text: 'Des parties chronométrées avec trois vies, pour gagner en vitesse. Rien n’y est obligatoire.',
+    text: 'Trois vies. Le chrono tourne. Jusqu’où irez-vous ? ⚡',
   },
   {
     anchors: ['nav-stats', 'nav-achievements'],
-    title: 'Progrès et Succès',
-    text: 'Progrès montre la carte de votre manche, case par case. Succès réunit les cartes gagnées en relevant des défis.',
-  },
-  {
-    anchors: ['nav-settings'],
-    title: 'Réglages',
-    text: 'Instrument, accordage, son et apparence. Vous pourrez revoir cette visite dans Réglages, rubrique Aide.',
+    title: 'Progrès & Succès',
+    sections: [
+      [
+        'Progrès',
+        'Mesurez, comprenez, progressez. Analysez vos résultats pour savoir quoi travailler.',
+      ],
+      ['Succès', 'Un défi relevé, une carte gagnée ! À vous de compléter la collection. 🏆'],
+    ],
   },
   {
     anchors: ['study'],
-    title: 'Votre prochaine séance',
-    text: 'Le plus simple : revenez ici chaque jour. L’appli choisit la séance utile pour vous.',
+    title: 'Prêt à jouer ?',
+    text: 'Votre prochaine séance vous attend ici. Un peu chaque jour, le manche devient plus familier.',
   },
 ]);
 
@@ -107,6 +115,13 @@ export function placeBubble(r, bw, bh, vw, vh, gap = 14, margin = 12) {
   return { side: 'panel', left: clampX((vw - bw) / 2), top: vh - bh - margin };
 }
 
+/** Motion grammar of the brand (charte, section 9), off when the system asks for less motion. */
+export const TOUR_MOTION = Object.freeze({ move: 550, leave: 260, pulse: 650 });
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, calm() ? 0 : ms));
+
+/** Espace fine insécable avant ! ? : et avant un pictogramme final, pour qu'ils ne passent pas seuls à la ligne. */
+const typo = t => t.replace(/ ([!?:⚡🏆🎸])/gu, '\u202f$1');
 const esc = v =>
   String(v).replace(
     /[&<>"']/g,
@@ -144,7 +159,8 @@ export class ProductTour {
   mount() {
     this.root.inert = true;
     const layer = (this.layer = document.createElement('div'));
-    layer.className = 'tour-layer';
+    layer.className = 'tour-layer is-entering';
+    setTimeout(() => layer.classList.remove('is-entering'), 400);
     layer.innerHTML =
       '<div class="tour-veil" aria-hidden="true"></div><div class="tour-spot" aria-hidden="true"></div><div class="tour-bubble" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text"></div><p class="visually-hidden" aria-live="polite" id="tour-live"></p>';
     document.body.append(layer);
@@ -159,6 +175,7 @@ export class ProductTour {
     });
   }
   act(action) {
+    if (this.closing) return;
     if (action === 'visit') return this.go(0);
     if (action === 'later') {
       this.deferredThisLaunch = true;
@@ -197,9 +214,13 @@ export class ProductTour {
       total = this.steps.length,
       last = this.index === total - 1;
     this.layer.dataset.mode = invite ? 'invite' : 'step';
+    // Charte : face à un choix, l'action souhaitée (bouton principal) à droite, l'autre à gauche.
+    // Une étape à sections n'a pas de titre visible : chaque section porte le sien (encre).
+    const body = `<h2 id="tour-title"${step.sections ? ' class="visually-hidden"' : ''}>${esc(typo(step.title))}</h2><div id="tour-text">${step.sections ? step.sections.map(([label, text]) => `<div class="tour-section"><h3>${esc(label)}</h3><p>${esc(typo(text))}</p></div>`).join('') : `<p>${esc(typo(step.text))}</p>`}</div>`;
     bubble.innerHTML = invite
-      ? `<h2 id="tour-title">${esc(step.title)}</h2><p id="tour-text">${esc(step.text)}</p><div class="tour-actions"><button class="button primary" data-tour="visit">Visiter</button><button class="button secondary" data-tour="later">Plus tard</button></div>`
-      : `<div class="tour-dots" aria-hidden="true">${this.steps.map((_, i) => `<i class="${i <= this.index ? 'on' : ''}"></i>`).join('')}</div><h2 id="tour-title">${esc(step.title)}</h2><p id="tour-text">${esc(step.text)}</p><div class="tour-actions"><span class="tour-count"><span aria-hidden="true">${this.index + 1} / ${total}</span><span class="visually-hidden">Étape ${this.index + 1} sur ${total}</span></span>${this.index > 0 ? '<button class="button secondary" data-tour="prev">Précédent</button>' : '<button class="text-button" data-tour="skip">Passer</button>'}<button class="button primary" data-tour="${last ? 'end' : 'next'}">${last ? 'Commencer ma séance' : 'Suivant'}</button></div>`;
+      ? `${body}<div class="tour-actions"><button class="button secondary" data-tour="later">Plus tard</button><button class="button primary" data-tour="visit">C’est parti !</button></div>`
+      : `<div class="tour-progress"><div class="tour-dots" aria-hidden="true">${this.steps.map((_, i) => `<i class="${i < this.index ? 'on' : i === this.index ? 'on now' : ''}"></i>`).join('')}</div><span class="tour-count"><span aria-hidden="true">${this.index + 1} / ${total}</span><span class="visually-hidden">Étape ${this.index + 1} sur ${total}</span></span></div>${body}<div class="tour-actions">${this.index > 0 ? '<button class="button secondary" data-tour="prev">Précédent</button>' : '<button class="text-button" data-tour="skip">Passer</button>'}<button class="button primary" data-tour="${last ? 'end' : 'next'}">${last ? 'Lancer ma séance' : 'Suivant'}</button></div>`;
+    [...bubble.children].forEach((el, i) => el.style.setProperty('--i', i));
     bubble.setAttribute(
       'aria-label',
       invite ? 'Invitation à la visite' : `Visite, étape ${this.index + 1} sur ${total}`,
@@ -245,7 +266,7 @@ export class ProductTour {
       spot = this.layer.querySelector('.tour-spot'),
       vw = document.documentElement.clientWidth,
       vh = innerHeight,
-      bw = Math.min(380, vw - 24);
+      bw = Math.min(400, vw - 24);
     bubble.style.width = bw + 'px';
     if (this.index < 0) {
       spot.hidden = true;
@@ -262,7 +283,34 @@ export class ProductTour {
       return this.render();
     }
     const pad = 6;
-    spot.hidden = false;
+    if (spot.hidden) {
+      // Transformation plutôt que coupure : the projector grows out of the invitation bubble.
+      const b = bubble.getBoundingClientRect();
+      spot.classList.add('no-move');
+      Object.assign(spot.style, {
+        left: b.left + 'px',
+        top: b.top + 'px',
+        width: b.width + 'px',
+        height: b.height + 'px',
+      });
+      spot.hidden = false;
+      spot.getBoundingClientRect();
+      spot.classList.remove('no-move');
+    }
+    const key = `${this.index}:${Math.round(r.left)}:${Math.round(r.top)}`;
+    if (key !== this.landed) {
+      this.landed = key;
+      clearTimeout(this.pulseTimer);
+      spot.classList.remove('is-landing');
+      this.pulseTimer = setTimeout(
+        () => {
+          spot.classList.remove('is-landing');
+          spot.getBoundingClientRect();
+          spot.classList.add('is-landing');
+        },
+        calm() ? 0 : TOUR_MOTION.move,
+      );
+    }
     Object.assign(spot.style, {
       left: r.left - pad + 'px',
       top: r.top - pad + 'px',
@@ -296,14 +344,38 @@ export class ProductTour {
     bubble.style.left = p.left + 'px';
     bubble.style.top = p.top + 'px';
   }
-  close(fields, after) {
+  /** Leaves with a short fade; « Commencer ma séance » first sends the projector onto its button. */
+  async close(fields, after) {
+    if (this.closing) return;
+    this.closing = true;
     this.save(fields);
+    const layer = this.layer;
+    if (layer && !calm()) {
+      const target = after && this.root.querySelector('[data-pilot-action="study-next"]');
+      if (target) {
+        const r = target.getBoundingClientRect(),
+          spot = layer.querySelector('.tour-spot');
+        layer.classList.add('is-focusing');
+        Object.assign(spot.style, {
+          left: r.left - 6 + 'px',
+          top: r.top - 6 + 'px',
+          width: r.width + 12 + 'px',
+          height: r.height + 12 + 'px',
+        });
+        await wait(TOUR_MOTION.move);
+      }
+      layer.classList.add('is-leaving');
+      await wait(TOUR_MOTION.leave);
+    }
+    this.closing = false;
     if (this.layer) {
       document.removeEventListener('keydown', this.onKey, true);
       removeEventListener('resize', this.onMove);
       removeEventListener('scroll', this.onMove, true);
       cancelAnimationFrame(this.frame);
+      clearTimeout(this.pulseTimer);
       this.frame = 0;
+      this.landed = null;
       this.layer.remove();
       this.layer = null;
     }

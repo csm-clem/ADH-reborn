@@ -375,13 +375,13 @@ export function betaHome(c) {
     [
       'guided',
       'Progression guidée',
-      'Suivre le chemin conseillé, à votre rythme.',
+      'Apprenez pas à pas. Suivez le guide !',
       'Votre prochaine étape',
     ],
     [
       'targeted',
       'Pratique ciblée',
-      'Choisir une zone ou une corde à travailler.',
+      'Vous savez ce que vous voulez travailler ? Choisissez et foncez !',
       'Explorer les parcours',
     ],
   ];

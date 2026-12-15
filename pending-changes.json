@@ -28,19 +28,19 @@
       "text": "Le journal des modifications affiche ses filtres sans menu à ouvrir et un seul bouton Tout déplier ou Tout replier ; dans chaque version, les événements, nouveautés, améliorations puis corrections se suivent dans cet ordre."
     },
     {
+      "id": "level-pages-block-gap-20261215",
+      "type": "improvement",
+      "text": "Pages de niveau : le trait en double en haut de chaque liste de chapitres disparaît."
+    },
+    {
       "id": "product-tour-interface-20261214",
       "type": "feature",
-      "text": "Après le premier réglage, une visite de 30 secondes est proposée sur Parcours : les chemins, Arcade, Progrès et Succès, Réglages, puis votre prochaine séance. Elle se termine sur « Commencer ma séance ». « Plus tard » la repropose une seule fois. Dans Réglages, rubrique Aide, « Revoir les explications » la relance. En paysage sur téléphone, la colonne de navigation défile pour atteindre Succès et Réglages."
+      "text": "Après le premier réglage, « Bienvenue dans Daily Fretboard Trainer » propose une visite de 30 secondes : Parcours, les modes de jeu, Progrès et Succès, puis votre prochaine séance, avec « Lancer ma séance » pour finir. « Plus tard » la repropose une seule fois. Dans Réglages, rubrique Aide, « Revoir les explications » la relance. Les sous-titres de la Progression guidée et de la Pratique ciblée sont réécrits. En paysage sur téléphone, la colonne de navigation défile pour atteindre Succès et Réglages."
     },
     {
       "id": "contextual-tips-20261215",
       "type": "feature",
       "text": "Astuces contextuelles : une pastille signale le réglage des dièses et des bémols à la première note altérée, une courte bulle propose les boutons de réponse quand vous touchez deux fois à côté de la note en Retrouver. Au plus trois astuces par séance ; l’interrupteur « Astuces » de Réglages › Aide les coupe. Dans Succès, « exercice final » et « récapitulatif » se touchent pour lire leur définition. Progrès, Succès et Arcade vides expliquent ce qui s’y affichera."
-    },
-    {
-      "id": "level-pages-block-gap-20261215",
-      "type": "improvement",
-      "text": "Pages de niveau : le trait en double en haut de chaque liste de chapitres disparaît."
     }
   ]
 }
