@@ -1097,37 +1097,43 @@ ROOT.addEventListener('click', e => {
     return;
   }
   const controller = screen === 'arcade' ? arcade : pilot,
-    wasPaused = controller.paused;
+    wasPaused = controller.paused,
+    refresh = () => (controller === arcade ? arcade.show() : pilot.emit());
   controller.pause();
-  const s = appStore.getState();
-  const d = openCompactDialog(
-    'Réglages',
-    `<div class="compact-settings"><label>Son${switchControl({ attribute: 'data-pref', action: 'sound', checked: s.sound })}</label><button class="button quiet-button" data-pref="fullscreen">${icon('fullscreen')} Plein écran</button><label>Altérations<select data-pref="accidentals"><option value="sharp">Dièses ♯</option><option value="flat">Bémols ♭</option><option value="mixed">Mixte ♯♭</option></select></label><label>Notes<select data-pref="notation"><option value="international">C · D · E</option><option value="latin">Do · Ré · Mi</option></select></label><label>Thème<select data-pref="theme">${[
-      ['light', 'Clair'],
-      ['dark', 'Sombre'],
-      ['system', 'Système'],
-      ['accessible', 'Contraste'],
-      ['paper', 'Papier'],
-    ]
-      .map(([v, l]) => `<option value="${v}">${l}</option>`)
-      .join('')}</select></label></div>`,
-  );
-  for (const key of ['accidentals', 'notation', 'theme'])
-    d.querySelector(`[data-pref="${key}"]`).value = s[key];
+  const d = openGameSettings();
   d.addEventListener('change', e => {
-    const key = e.target.dataset.pref;
-    if (!['accidentals', 'notation', 'theme'].includes(key)) return;
-    appStore.update({ [key]: e.target.value });
-    if (key === 'theme') platformService.setTheme(e.target.value);
-    controller === arcade ? arcade.show() : pilot.emit();
+    if (e.target.name !== 'theme') return;
+    appStore.update({ theme: e.target.value });
+    platformService.setTheme(e.target.value);
+    refresh();
   });
-  d.addEventListener('click', e => {
+  d.addEventListener('click', async e => {
     const b = e.target.closest('[data-pref]');
-    if (b?.dataset.pref === 'fullscreen') toggleFullscreen();
-    if (b?.dataset.pref === 'sound') {
+    if (!b) return;
+    const pref = b.dataset.pref;
+    if (pref === 'theme-view' || pref === 'back') {
+      paintGameSettings(d, pref === 'theme-view' ? 'theme' : 'main');
+      return;
+    }
+    if (pref === 'fullscreen') {
+      await toggleFullscreen();
+      setSwitch(b, !!document.fullscreenElement);
+    }
+    if (pref === 'sound') {
       setSound(!appStore.getState().sound);
       setSwitch(b, appStore.getState().sound);
-      controller === arcade ? arcade.show() : pilot.emit();
+      refresh();
+    }
+    if ((pref === 'notation' || pref === 'accidentals') && b.dataset.value) {
+      if (appStore.getState()[pref] !== b.dataset.value) {
+        appStore.update({ [pref]: b.dataset.value });
+        refresh();
+      }
+      // No re-render of the window: only the chosen pill changes, focus stays on it.
+      for (const r of b.parentElement.querySelectorAll('[role="radio"]')) {
+        r.setAttribute('aria-checked', String(r === b));
+        r.tabIndex = r === b ? 0 : -1;
+      }
     }
   });
   d.addEventListener('close', () => {
@@ -1137,6 +1143,50 @@ ROOT.addEventListener('click', e => {
     focusGameControlAfterSettings();
   });
 });
+/* Réglages en jeu (variante B validée le 15 déc. 2026) : la fenêtre ⚙ reprend la liste de la page
+   Réglages (interrupteurs, choix en pastilles, ligne-lien Apparence ouvrant une sous-vue dans la
+   même fenêtre). ⏸ garde sa propre fenêtre (Continuer, Rejouer, Retour). */
+function gameSettingsMain(s) {
+  const pills = (pref, label, options) =>
+    `<div class="srow srow-choice"><span class="srow-label">${label}</span>${segmentedControl({ attribute: 'data-pref', action: pref, label, value: s[pref], options })}</div>`;
+  return `<div class="game-settings"><div class="slist"><div class="srow"><label class="srow-label" for="game-sound">Son</label>${switchControl({ id: 'game-sound', attribute: 'data-pref', action: 'sound', checked: s.sound })}</div><div class="srow"><label class="srow-label" for="game-fullscreen">Plein écran</label>${switchControl({ id: 'game-fullscreen', attribute: 'data-pref', action: 'fullscreen', checked: !!document.fullscreenElement })}</div><button type="button" class="srow srow-link" data-pref="theme-view"><span class="srow-label">Apparence</span><span class="srow-value">${themeName(s.theme)}</span><span class="srow-chev">${icon('chevron')}</span></button></div><div class="slist">${pills(
+    'notation',
+    'Noms des notes',
+    [
+      ['international', 'C D E'],
+      ['latin', 'Do Ré Mi'],
+    ],
+  )}${pills('accidentals', 'Notes altérées', [
+    ['sharp', '♯', 'Dièses'],
+    ['flat', '♭', 'Bémols'],
+    ['mixed', '♯♭', 'Mixte'],
+  ])}</div></div>`;
+}
+function paintGameSettings(d, view, focus = true) {
+  const s = appStore.getState(),
+    close = `<button class="icon-button" data-close aria-label="Fermer" title="Fermer">${icon('close')}</button>`;
+  d.innerHTML =
+    view === 'theme'
+      ? `<header><div class="game-settings-title"><button class="icon-button" data-pref="back" aria-label="Retour aux réglages" title="Retour">${icon('back')}</button><h2 id="compact-dialog-title">Apparence</h2></div>${close}</header><div class="game-settings">${themeChoices(s.theme)}</div>`
+      : `<header><h2 id="compact-dialog-title">Réglages</h2>${close}</header>${gameSettingsMain(s)}`;
+  d.dataset.view = view;
+  d.querySelector('[data-close]').onclick = () => d.close();
+  if (focus)
+    (view === 'theme'
+      ? d.querySelector('input[name="theme"]:checked')
+      : d.querySelector('[data-pref="theme-view"]')
+    )?.focus({ preventScroll: true });
+}
+function openGameSettings() {
+  const d = document.createElement('dialog');
+  d.className = 'guide-dialog compact-game-dialog game-sheet';
+  d.setAttribute('aria-labelledby', 'compact-dialog-title');
+  d.addEventListener('close', () => d.remove());
+  paintGameSettings(d, 'main', false);
+  document.body.append(d);
+  d.showModal();
+  return d;
+}
 function focusGameControlAfterSettings() {
   ROOT.querySelector(
     '[data-pilot-action="game-settings"],[data-arcade-action="game-settings"]',

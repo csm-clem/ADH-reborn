@@ -119,7 +119,7 @@
   color: var(--ink);
 }
 .compact-game-dialog::backdrop {
-  background: #18202b88;
+  background: var(--dialog-veil);
   backdrop-filter: blur(4px);
 }
 .compact-game-dialog header {
@@ -135,19 +135,86 @@
 .compact-game-dialog li {
   margin-block: 14px;
 }
-.compact-settings {
-  display: grid;
-  gap: 16px;
-  margin-top: 20px;
+/* Réglages en jeu (⚙, variante B du 15 déc. 2026) : la liste de la page Réglages, resserrée.
+   Portrait : une colonne ; paysage court : deux colonnes côte à côte. */
+.game-sheet {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 24px));
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
 }
-.compact-settings label {
+.game-sheet header {
+  min-height: 44px;
+}
+.game-sheet header h2 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+}
+.game-settings-title {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-1);
 }
-.compact-settings select {
-  max-width: 65%;
+.game-settings {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.game-settings .srow {
+  min-height: 52px;
+  padding-block: var(--space-1);
+}
+.game-settings .srow-choice {
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  padding-block: var(--space-2);
+}
+.game-settings .srow-choice .srow-label {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+.game-settings .srow-choice .seg {
+  margin-left: auto;
+}
+.game-settings .seg [role='radio'] {
+  padding-inline: 8px;
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .game-settings {
+    gap: var(--space-2);
+  }
+  .game-settings .srow {
+    min-height: 48px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-sheet {
+    width: min(760px, calc(100vw - 24px));
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .game-settings {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    margin-top: var(--space-2);
+  }
+  .game-settings .srow {
+    min-height: 48px;
+  }
+  .game-settings .theme-list {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .game-settings .theme-list > .srow {
+    border-top: 0;
+    min-height: 52px;
+  }
+  .game-settings .theme-list > .srow:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .game-settings .theme-list > .srow:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
 }
 .result-details-button {
   justify-content: center !important;

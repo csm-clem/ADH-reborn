@@ -481,6 +481,14 @@
   --anatomy-art-filter: grayscale(1);
 }
 
+/* Voile derrière les fenêtres en jeu (⚙, aides du résultat). */
+:root {
+  --dialog-veil: rgb(24 32 43 / 0.53);
+}
+:root[data-theme='accessible'] {
+  --dialog-veil: rgb(0 0 0 / 0.7);
+}
+
 /* Visite de l'interface : voile, anneau du projecteur et bulle, dans les quatre apparences. */
 :root {
   --tour-veil: rgb(12 18 32 / 0.6);

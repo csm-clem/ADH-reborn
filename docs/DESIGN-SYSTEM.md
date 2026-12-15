@@ -96,6 +96,8 @@ La page Réglages est une seule liste groupée (organisation A) : titres de grou
 
 Aucun nouveau jeton : tout vient de `tokens.css`, dans les quatre apparences.
 
+**Réglages en jeu** (fenêtre ⚙, variante B validée le 15 décembre 2026) : mêmes lignes, resserrées à 52 px (`.game-sheet`, `.game-settings` dans `hud-layout.css`). Son et Plein écran en interrupteurs, Apparence en ligne-lien qui ouvre une sous-vue dans la même fenêtre (‹ pour revenir), Noms des notes et Notes altérées en pastilles. En paysage court, deux colonnes. ⏸ garde sa propre fenêtre (Continuer, Rejouer, Retour). Voile : `--dialog-veil`.
+
 Une page peut positionner un bouton, définir sa largeur ou l’aligner dans une grille. Elle ne redéfinit pas sa couleur, son fond, son arrondi, sa police ou ses états. Pour un nouveau besoin visuel, ajouter une variante dans `components.css` puis la montrer dans la galerie ; ne pas ajouter un sélecteur du type `.nouvelle-page .button { border-radius:… }`.
 
 Les panneaux réutilisent `.panel` et les contrôles réutilisent les règles communes des champs. Les nouveaux composants de jeu doivent s’appuyer sur les tokens et être mutualisés lorsqu’ils sont utilisés dans plusieurs formats.
