@@ -61,7 +61,7 @@
 .state-board [role='rowheader'] small {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .state-board [role='cell'] {
   display: flex;

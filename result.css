@@ -31,7 +31,7 @@
   min-width: 0;
 }
 .redesigned-result .result-heading h1 {
-  font-size: 21px;
+  font-size: 1.3125rem;
   line-height: 1.2;
   letter-spacing: -0.5px;
   margin: 0;
@@ -41,7 +41,7 @@
   outline: none;
 }
 .redesigned-result .result-heading p {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.4;
   margin: 4px 0 0;
   color: var(--muted);
@@ -81,7 +81,7 @@
   align-items: center;
   padding: 5px 10px;
   border-radius: 7px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.2;
 }
@@ -94,7 +94,7 @@
   background: #faf0df;
 }
 .result-status h2 {
-  font-size: 24px;
+  font-size: 1.5rem;
   letter-spacing: -0.6px;
   line-height: 1.2;
   margin: 0;
@@ -110,14 +110,14 @@
   text-align: center;
 }
 .redesigned-result .score-display strong {
-  font-size: 84px;
+  font-size: 5.25rem;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -4px;
   color: var(--ink);
 }
 .redesigned-result .score-display strong > span {
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 500;
   letter-spacing: -1px;
   color: #788397;
@@ -125,7 +125,7 @@
 .redesigned-result .score-display > small {
   display: block;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   line-height: 1.3;
 }
@@ -134,7 +134,7 @@
   line-height: 1;
 }
 .redesigned-result .stars {
-  font-size: 16px;
+  font-size: 1rem;
   gap: 3px;
 }
 .result-stat-grid {
@@ -159,23 +159,23 @@
   min-width: 0;
 }
 .result-stat-label {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.2;
   color: var(--muted);
 }
 .result-stat-grid strong {
   font-family: Jost, sans-serif;
-  font-size: 25px;
+  font-size: 1.5625rem;
   font-weight: 650;
   line-height: 1.1;
   color: var(--ink);
 }
 .result-stat-grid strong small {
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: inherit;
 }
 .redesigned-result .result-record {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
   margin: 0;
   min-height: 17px;
@@ -236,11 +236,11 @@
   gap: 3px;
 }
 .result-details-button strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
 }
 .result-details-button small {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   line-height: 1.3;
 }
@@ -257,7 +257,7 @@
   border-radius: 8px;
   background: var(--action-secondary);
   color: white;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 @media (orientation: landscape) and (max-height: 650px) {
@@ -280,19 +280,19 @@
     gap: 5px;
   }
   .result-status h2 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .redesigned-result .score-display strong {
-    font-size: 64px;
+    font-size: 4rem;
   }
   .redesigned-result .score-display strong > span {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
   .result-stat-grid > div {
     padding: 7px;
   }
   .result-stat-grid strong {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 }
 @media (orientation: portrait) and (max-height: 650px) {
@@ -301,10 +301,10 @@
     gap: 10px;
   }
   .redesigned-result .result-heading h1 {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .redesigned-result .result-heading p {
-    font-size: 12px;
+    font-size: 0.75rem;
     margin-top: 2px;
   }
   .result-layout {
@@ -318,30 +318,30 @@
     gap: 5px;
   }
   .result-status h2 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .result-status-pill {
-    font-size: 11px;
+    font-size: 0.6875rem;
     padding: 4px 8px;
   }
   .redesigned-result .score-display strong {
-    font-size: 62px;
+    font-size: 3.875rem;
   }
   .redesigned-result .score-display strong > span {
-    font-size: 26px;
+    font-size: 1.625rem;
   }
   .redesigned-result .score-display > small {
     margin-top: 3px;
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .result-stat-grid > div {
     padding: 7px;
   }
   .result-stat-grid strong {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .redesigned-result .result-record {
-    font-size: 11px;
+    font-size: 0.6875rem;
     min-height: 14px;
   }
   .result-action-panel {
@@ -357,7 +357,7 @@
     min-height: 50px;
   }
   .result-details-button small {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 @media (max-height: 380px) {
@@ -366,10 +366,10 @@
     gap: 8px;
   }
   .redesigned-result .result-heading h1 {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
   .redesigned-result .result-heading p {
-    font-size: 11px;
+    font-size: 0.6875rem;
     margin-top: 1px;
   }
   .result-summary-panel {
@@ -377,40 +377,40 @@
     padding: 10px;
   }
   .result-status h2 {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .result-status-pill {
-    font-size: 10px;
+    font-size: 0.625rem;
     padding: 3px 7px;
   }
   .redesigned-result .score-display strong {
-    font-size: 50px;
+    font-size: 3.125rem;
   }
   .redesigned-result .score-display strong > span {
-    font-size: 23px;
+    font-size: 1.4375rem;
   }
   .redesigned-result .score-display > small {
-    font-size: 10px;
+    font-size: 0.625rem;
     margin-top: 2px;
   }
   .result-score-block {
     gap: 3px;
   }
   .redesigned-result .stars {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .result-stat-grid > div {
     gap: 2px;
     padding: 5px;
   }
   .result-stat-grid strong {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .result-stat-label {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .redesigned-result .result-record {
-    font-size: 10px;
+    font-size: 0.625rem;
     min-height: 12px;
   }
   .result-action-panel {
@@ -429,10 +429,10 @@
     min-height: 48px;
   }
   .result-details-button strong {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .result-details-button small {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
 }
 @media (orientation: portrait) and (max-height: 380px) {
@@ -441,7 +441,7 @@
     gap: 5px;
   }
   .redesigned-result .result-heading h1 {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
   .result-layout {
     gap: 7px;
@@ -470,17 +470,17 @@
     gap: 3px;
   }
   .result-stat-grid strong {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .result-stat-grid strong small {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .result-stat-label {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
   .redesigned-result .result-record {
     grid-column: 1/-1;
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
   .result-action-panel {
     gap: 5px;
@@ -513,10 +513,10 @@
     display: none;
   }
   .redesigned-result .score-display strong {
-    font-size: 54px;
+    font-size: 3.375rem;
   }
   .redesigned-result .score-display > small {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .result-score-block {
     gap: 3px;
@@ -525,10 +525,10 @@
     padding: 5px;
   }
   .result-stat-grid strong {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   .result-stat-label {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .result-details-button {
     min-height: 44px;
@@ -556,16 +556,16 @@
     gap: 3px 5px;
   }
   .redesigned-result .score-display strong {
-    font-size: 46px;
+    font-size: 2.875rem;
   }
   .redesigned-result .score-display > small {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
   .result-stat-grid strong {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
   .result-stat-label {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
   .result-stat-grid > div {
     padding: 3px;
@@ -633,7 +633,7 @@
   gap: 6px;
   justify-content: space-between;
   align-items: center;
-  font-size: 10px;
+  font-size: 0.625rem;
   line-height: 1.3;
   text-transform: uppercase;
   letter-spacing: 0.8px;
@@ -759,11 +759,11 @@
     height: 51px;
   }
   .unlock-copy h3 {
-    font-size: 16px;
+    font-size: 1rem;
     margin-bottom: 3px;
   }
   .unlock-event {
-    font-size: 9px;
+    font-size: 0.5625rem;
     margin-bottom: 3px;
   }
 }
@@ -777,10 +777,10 @@
     height: 46px;
   }
   .unlock-copy h3 {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
   .unlock-event {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -815,10 +815,10 @@
     grid-row: 2;
   }
   .redesigned-result:has(.achievement-unlock) .score-display strong {
-    font-size: 50px;
+    font-size: 3.125rem;
   }
   .redesigned-result:has(.achievement-unlock) .score-display strong > span {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
   .redesigned-result:has(.achievement-unlock) .result-stat-grid {
     grid-column: 2;
@@ -834,14 +834,14 @@
     gap: 4px;
   }
   .redesigned-result:has(.achievement-unlock) .result-stat-grid strong {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .redesigned-result:has(.achievement-unlock) .result-stat-label {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .redesigned-result:has(.achievement-unlock) .result-record {
     grid-column: 1/-1;
-    font-size: 10px;
+    font-size: 0.625rem;
   }
 }
 @media (max-height: 500px) and (orientation: portrait) {
@@ -892,7 +892,7 @@
   }
 }
 :root[data-theme='accessible'] .unlock-event {
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 
 /* Sunrise stays in the frame and light; reading surfaces retain theme contrast. */
@@ -946,10 +946,10 @@
   max-width: 560px;
 }
 .arcade-results .result-status h2 {
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 .arcade-results h1 {
-  font-size: 84px;
+  font-size: 5.25rem;
   line-height: 1.1;
   margin: 8px 0;
   text-align: center;
@@ -981,7 +981,7 @@
     align-content: start;
   }
   .arcade-results h1 {
-    font-size: 64px;
+    font-size: 4rem;
   }
   .arcade-results .result-summary-panel {
     padding: 18px;

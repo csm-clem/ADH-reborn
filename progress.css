@@ -19,7 +19,7 @@
   color: var(--ink);
 }
 .progress-count span {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .progress-track {
@@ -40,7 +40,7 @@
   background: var(--line);
 }
 .progress-instruction {
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin: 0 0 12px;
 }
 .progress-map {
@@ -57,7 +57,7 @@
 }
 .progress-map th {
   text-align: center;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 650;
   color: var(--muted);
   padding: 3px 0;
@@ -68,7 +68,7 @@
 .progress-string-label {
   display: inline-block;
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .progress-map td {
   padding: 0;
@@ -126,17 +126,17 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 8px 30px #26324720;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .progress-map td:nth-last-child(-n + 3) .progress-popover {
   left: auto;
   right: 0;
 }
 .progress-popover strong {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .progress-popover p {
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin: 8px 0;
 }
 .progress-key {
@@ -145,7 +145,7 @@
   gap: 16px;
   flex-wrap: wrap;
   margin: 18px 0 12px;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .progress-key b {
   display: inline-grid;
@@ -165,7 +165,7 @@
   color: var(--muted);
 }
 .progress-footnote {
-  font-size: 12px !important;
+  font-size: 0.75rem !important;
   margin: 0;
   color: var(--muted);
 }
@@ -175,17 +175,17 @@
   gap: 16px;
 }
 .progress-skills h2 {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .progress-skills article > strong {
   font: 700 36px/1.1 var(--font-heading);
 }
 .progress-skills p {
   margin: 10px 0 4px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .progress-skills small {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 @media (max-width: 500px) {
   .progress-skills {
@@ -195,10 +195,10 @@
     gap: 6px;
   }
   .progress-count strong {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   .progress-count span {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .progress-map table {
     border-spacing: 3px;
@@ -210,7 +210,7 @@
     padding: 6px 2px;
   }
   .progress-cell summary strong {
-    font-size: 16px;
+    font-size: 1rem;
   }
 }
 
@@ -262,11 +262,11 @@
   min-height: 58px;
 }
 .progress-map-frame .progress-map th {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 .progress-map-frame .progress-string-label {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 750;
 }
 .progress-edge-fade {
@@ -291,11 +291,11 @@
   min-height: 60px;
   background: var(--surface-soft);
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .progress-selection strong {
   flex-basis: 100%;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .progress-selection > span {
   color: var(--muted);
@@ -387,7 +387,7 @@
 }
 .progress-cell summary > span {
   white-space: nowrap;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .progress-cell.worked summary > span,
 .progress-cell.review summary > span,

@@ -45,7 +45,7 @@
   --pressed-press-fill: color-mix(in srgb, var(--brand) 22%, var(--purple-soft));
   --motion-enter: 180ms;
   --shadow: 0 14px 45px #24233408;
-  --font-body: 'Open Sans', Arial, Helvetica, sans-serif;
+  --font-body: Jost, Arial, Helvetica, sans-serif;
   --font-heading: Jost, Arial, Helvetica, sans-serif;
   color-scheme: light;
   font-family: var(--font-body);
@@ -72,7 +72,7 @@
 }
 @media (max-width: 700px) {
   :root {
-    font-size: 16px;
+    font-size: 17px;
   }
 }
 

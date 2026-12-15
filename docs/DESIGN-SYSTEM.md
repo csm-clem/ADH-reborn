@@ -11,6 +11,14 @@ Le point d’entrée unique est `ui.css`. Il déclare l’ordre des couches avan
 
 Les anciennes déclarations concurrentes d’apparence des boutons ont été retirées. Les couleurs principales des vues ont été reliées aux variables communes. Les fichiers historiques ne sont pas entièrement réécrits ; leur disposition reste en place pour limiter les régressions.
 
+## Typographie
+
+- Jost seule, pour les titres (`--font-heading`) et le texte (`--font-body`). Open Sans est abandonnée (charte de Le Compositeur).
+- Texte de base : 17 px sur téléphone (largeur ≤ 700 px), 18 px au-delà, 18 px partout en Inclusif-contrasté. Ces valeurs sont réglées une seule fois, sur `:root`, dans `tokens.css`.
+- Les tailles de texte s'écrivent en `rem` (taille en px ÷ 16), pour suivre cette base. Exceptions : les cartes à collectionner (`achievements.css`, `achievement-skins.css`), dont la mise en page est fixe, et la légende des animations (16 px, 14 px en paysage, validée dans `docs/ANIMATIONS.md`).
+- Une flèche finale (« Commencer la séance → ») est précédée d'une espace insécable, pour ne jamais passer seule à la ligne.
+- `tests/design-system.test.mjs` vérifie la police et l'absence de taille en px hors exceptions.
+
 ## Rythme vertical
 
 - Dans une page (`.content`), deux blocs frères gardent au moins `--block-gap` (16 px, `--space-4`). Les marges verticales fusionnent : un écart déjà plus grand reste tel quel.

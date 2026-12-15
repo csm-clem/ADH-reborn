@@ -31,7 +31,7 @@
   align-items: center;
 }
 .install-steps b {
-  font-size: 24px;
+  font-size: 1.5rem;
   color: var(--brand);
 }
 .guide-dialog .button {
@@ -59,7 +59,7 @@
   background: var(--surface);
 }
 .help-sequence-notes small {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--muted);
 }
 .help-sequence-notes i {

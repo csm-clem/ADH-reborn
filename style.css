@@ -88,12 +88,12 @@ h1 em {
   color: var(--purple);
 }
 h2 {
-  font-size: 23px;
+  font-size: 1.4375rem;
   letter-spacing: -0.6px;
   font-weight: 650;
 }
 h3 {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 650;
 }
 p {
@@ -111,7 +111,7 @@ a {
   touch-action: manipulation;
 }
 .eyebrow {
-  font-size: 13px;
+  font-size: 0.8125rem;
   letter-spacing: 1.7px;
   font-weight: 750;
   color: var(--muted);
@@ -125,7 +125,7 @@ a {
   gap: 11px;
   text-decoration: none;
   color: var(--ink);
-  font-size: 25px;
+  font-size: 1.5625rem;
   font-weight: 750;
   letter-spacing: -1px;
 }
@@ -135,7 +135,7 @@ a {
   border-radius: 11px;
 }
 .brand-sub {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 450;
   margin-left: 4px;
   letter-spacing: -0.3px;
@@ -158,7 +158,7 @@ a {
   flex-direction: column;
 }
 .nav-label {
-  font-size: 13px;
+  font-size: 0.8125rem;
   letter-spacing: 1.7px;
   margin: 56px 15px 18px;
 }
@@ -171,7 +171,7 @@ a {
   width: 100%;
   padding: 15px;
   border-radius: 10px;
-  font-size: 16px;
+  font-size: 1rem;
   margin: 5px 0;
   text-align: left;
   color: var(--muted);
@@ -188,7 +188,7 @@ a {
   margin-top: auto;
 }
 .sidebar-bottom > p {
-  font-size: 14px;
+  font-size: 0.875rem;
   margin: 24px 12px 0;
 }
 .instrument-badge {
@@ -198,12 +198,12 @@ a {
   border: 1px solid var(--line);
   padding: 15px 12px;
   border-radius: 12px;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .instrument-badge small {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
   margin-top: 6px;
   letter-spacing: 1px;
@@ -229,7 +229,7 @@ a {
   justify-content: space-between;
 }
 .crumb {
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--muted);
 }
 .crumb span {
@@ -237,7 +237,7 @@ a {
   color: #bebcc8;
 }
 .top-tag {
-  font-size: 14px;
+  font-size: 0.875rem;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -259,7 +259,7 @@ a {
   gap: 25px;
 }
 .page-heading p:not(.eyebrow) {
-  font-size: 16px;
+  font-size: 1rem;
   margin: 0;
 }
 .page-heading .eyebrow {
@@ -273,15 +273,15 @@ a {
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 16px 18px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .daily-pill > span {
   color: var(--purple);
-  font-size: 25px;
+  font-size: 1.5625rem;
 }
 .daily-pill small {
   display: block;
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-top: 5px;
 }
 .zone-hero {
@@ -298,7 +298,7 @@ a {
 .tag {
   display: inline-flex;
   gap: 10px;
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: 1.6px;
   font-weight: 650;
   border-radius: 6px;
@@ -313,20 +313,20 @@ a {
   opacity: 0.4;
 }
 .zone-hero h2 {
-  font-size: 27px;
+  font-size: 1.6875rem;
   margin-bottom: 12px;
   letter-spacing: -0.7px;
 }
 .zone-hero p {
   color: #b5b1c9;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.8;
 }
 .hero-progress {
   display: flex;
   justify-content: space-between;
   color: #b5b1c9;
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin-top: 24px;
 }
 .hero-progress strong {
@@ -364,7 +364,7 @@ a {
 }
 .art-caption {
   color: #918ba9;
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: 2px;
 }
 .button {
@@ -398,11 +398,11 @@ a {
   margin-bottom: 16px;
 }
 .section-heading h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
   margin-bottom: 7px;
 }
 .section-heading p {
-  font-size: 16px;
+  font-size: 1rem;
   margin: 0;
 }
 .lesson-list {
@@ -425,14 +425,14 @@ a {
   height: 35px;
   display: grid;
   place-items: center;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 650;
 }
 .chapter-heading h3 {
   margin: 0 0 3px;
 }
 .chapter-heading small {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .lesson-row {
   width: 100%;
@@ -480,12 +480,12 @@ a {
 }
 .lesson-copy strong {
   display: block;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
 }
 .lesson-copy small {
   display: block;
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin-top: 5px;
 }
 .lesson-row > svg {
@@ -501,7 +501,7 @@ a {
 .stars {
   display: inline-flex;
   gap: 3px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   color: #dcd9e6;
   white-space: nowrap;
 }
@@ -515,7 +515,7 @@ a {
   color: #d7bf6f;
 }
 .next-tag {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 750;
   letter-spacing: 1px;
   color: var(--purple);
@@ -539,11 +539,11 @@ a {
   margin-bottom: 8px;
 }
 .future-zones p {
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-bottom: 14px;
 }
 .future-zones span:last-child {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -555,7 +555,7 @@ a {
 }
 .zone-index {
   float: right;
-  font-size: 27px;
+  font-size: 1.6875rem;
   color: #cbc7d6;
   font-weight: 350;
 }
@@ -566,7 +566,7 @@ a {
   margin: auto;
   padding: 15px 46px 28px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .mobile-nav {
   display: none;
@@ -579,10 +579,10 @@ a {
   margin-bottom: 20px;
 }
 .panel h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .panel p {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .profile-card {
   display: flex;
@@ -601,7 +601,7 @@ a {
 }
 .profile-card small {
   margin-top: 7px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .setting-row {
   display: flex;
@@ -610,11 +610,11 @@ a {
   gap: 20px;
   padding: 20px 0;
   border-top: 1px solid var(--line);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .setting-row label small {
   display: block;
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-top: 6px;
 }
 .setting-row select {
@@ -654,7 +654,7 @@ input[type='checkbox'] {
   color: var(--purple);
   padding: 13px 16px;
   border-radius: 8px;
-  font-size: 16px;
+  font-size: 1rem;
   margin-bottom: 16px;
   line-height: 1.6;
 }
@@ -672,17 +672,17 @@ input[type='checkbox'] {
 }
 .stat-grid small {
   display: block;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .stat-grid strong {
   display: block;
-  font-size: 35px;
+  font-size: 2.1875rem;
   font-weight: 500;
   margin-top: 15px;
   letter-spacing: -1px;
 }
 .stat-grid strong span {
-  font-size: 18px;
+  font-size: 1.125rem;
   color: var(--muted);
 }
 .heatmap {
@@ -699,10 +699,10 @@ input[type='checkbox'] {
   display: flex;
   justify-content: center;
   flex-direction: column;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .heat-row > strong small {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 400;
   margin-top: 5px;
 }
@@ -716,13 +716,13 @@ input[type='checkbox'] {
   gap: 5px;
 }
 .heat-cell small {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .heat-cell span {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .heat-cell b {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 550;
 }
 .heat-cell.good {
@@ -748,11 +748,11 @@ input[type='checkbox'] {
   border-top: 1px solid var(--line);
 }
 .history-row strong {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .history-row small {
   display: block;
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin-top: 5px;
 }
 .welcome {
@@ -773,7 +773,7 @@ input[type='checkbox'] {
 }
 .lead {
   max-width: 400px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .welcome-art {
   margin: 40px 0;
@@ -782,7 +782,7 @@ input[type='checkbox'] {
 .feature-row {
   display: flex;
   gap: 18px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   flex-wrap: wrap;
 }
@@ -794,39 +794,39 @@ input[type='checkbox'] {
   box-shadow: var(--shadow);
 }
 .setup-card p {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .setup-card label {
   display: block;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
   margin: 20px 0 8px;
 }
 .setup-card select {
   width: 100%;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .setup-card input {
   width: 100%;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .setup-card small {
   display: block;
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin-top: 9px;
 }
 .tuning-preview {
   background: var(--purple-soft);
   padding: 12px;
   margin-top: 12px;
-  font-size: 16px;
+  font-size: 1rem;
   letter-spacing: 2px;
   border-radius: 8px;
   color: var(--purple);
   overflow-wrap: anywhere;
 }
 .setup-card .setup-disclosure {
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin: 19px 0 0;
 }
 .form-error {
@@ -844,7 +844,7 @@ input[type='checkbox'] {
   padding: 15px 22px;
   border-radius: 12px;
   box-shadow: var(--shadow);
-  font-size: 16px;
+  font-size: 1rem;
   max-width: 90vw;
 }
 .rules-dialog {
@@ -860,12 +860,12 @@ dialog::backdrop {
   backdrop-filter: blur(3px);
 }
 .rules-dialog p {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.7;
   color: var(--muted);
 }
 .rules-dialog li {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.7;
   color: var(--muted);
 }
@@ -900,20 +900,20 @@ dialog::backdrop {
   flex: 1;
 }
 .game-header strong {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .game-header small {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: 1px;
   margin-top: 5px;
 }
 .game-counter {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .game-counter span {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .game-progress {
   height: 3px;
@@ -932,16 +932,16 @@ dialog::backdrop {
   padding: 23px 0 16px;
 }
 .question-copy .eyebrow {
-  font-size: 12px;
+  font-size: 0.75rem;
   margin-bottom: 10px;
 }
 .question-copy h1 {
-  font-size: 30px;
+  font-size: 1.875rem;
   letter-spacing: -0.9px;
   margin: 0 0 8px;
 }
 .question-copy p {
-  font-size: 16px;
+  font-size: 1rem;
   margin: 0;
 }
 .neck-viewport {
@@ -978,7 +978,7 @@ dialog::backdrop {
   bottom: 8px;
   transform: translateX(-50%);
   color: #b4abb9;
-  font-size: 12px;
+  font-size: 0.75rem;
   pointer-events: none;
   white-space: nowrap;
   background: #25202eaa;
@@ -1000,7 +1000,7 @@ dialog::backdrop {
   border: 1px solid var(--line);
   border-radius: 10px;
   min-height: 53px;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 550;
 }
 .note-buttons button:hover:not(:disabled) {
@@ -1019,7 +1019,7 @@ dialog::backdrop {
 }
 .touch-instruction {
   text-align: center;
-  font-size: 16px;
+  font-size: 1rem;
   margin: 0;
   min-height: 53px;
   padding-top: 13px;
@@ -1033,7 +1033,7 @@ dialog::backdrop {
   align-items: center;
   padding: 14px 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .feedback > span {
   margin: auto;
@@ -1043,12 +1043,12 @@ dialog::backdrop {
 }
 .feedback strong {
   display: block;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ink);
 }
 .feedback small {
   display: block;
-  font-size: 14px;
+  font-size: 0.875rem;
   margin-top: 6px;
 }
 .feedback.correct > svg {
@@ -1077,7 +1077,7 @@ dialog::backdrop {
   box-shadow: var(--shadow);
 }
 .pause-card p {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .pause-card .text-button {
   display: block;
@@ -1093,16 +1093,16 @@ dialog::backdrop {
   margin: auto;
 }
 .result-card h1 {
-  font-size: 34px;
+  font-size: 2.125rem;
   margin-top: 20px;
 }
 .result-card > p {
-  font-size: 16px;
+  font-size: 1rem;
   max-width: 450px;
   margin: 0 auto 25px;
 }
 .result-stars .stars {
-  font-size: 39px;
+  font-size: 2.4375rem;
   gap: 8px;
 }
 .result-metrics {
@@ -1112,12 +1112,12 @@ dialog::backdrop {
   margin: 28px 0;
 }
 .result-metrics strong {
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 500;
   display: block;
 }
 .result-metrics small {
-  font-size: 13px;
+  font-size: 0.8125rem;
   display: block;
   margin-top: 8px;
 }
@@ -1131,10 +1131,10 @@ dialog::backdrop {
   border-radius: 12px;
 }
 .review-notes h3 {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .review-notes span {
-  font-size: 13px;
+  font-size: 0.8125rem;
   display: inline-block;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -1143,7 +1143,7 @@ dialog::backdrop {
 }
 .result-footnote {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   margin-top: 20px;
 }
 .perfect-note {
@@ -1206,7 +1206,7 @@ dialog::backdrop {
     padding: 0 20px;
   }
   .top-tag {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .content {
     padding: 27px 18px 95px;
@@ -1215,11 +1215,11 @@ dialog::backdrop {
     margin-bottom: 22px;
   }
   .page-heading h1 {
-    font-size: 33px;
+    font-size: 2.0625rem;
     letter-spacing: -1px;
   }
   .page-heading p:not(.eyebrow) {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .zone-hero {
     padding: 25px;
@@ -1228,7 +1228,7 @@ dialog::backdrop {
     border-radius: 16px;
   }
   .zone-hero h2 {
-    font-size: 26px;
+    font-size: 1.625rem;
   }
   .hero-art {
     display: none;
@@ -1247,10 +1247,10 @@ dialog::backdrop {
     padding-top: 4px;
   }
   .section-heading h2 {
-    font-size: 19px;
+    font-size: 1.1875rem;
   }
   .section-heading p {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .lesson-list {
     padding: 8px 13px;
@@ -1260,23 +1260,23 @@ dialog::backdrop {
     padding-top: 19px;
   }
   .chapter-heading h3 {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .chapter-heading small {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .lesson-row {
     gap: 10px;
     padding: 15px 2px;
   }
   .lesson-copy strong {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .lesson-copy small {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .lesson-row .stars {
-    font-size: 16px;
+    font-size: 1rem;
     gap: 1px;
   }
   .lesson-row > svg {
@@ -1289,13 +1289,13 @@ dialog::backdrop {
     padding: 18px 13px;
   }
   .future-zones h3 {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .future-zones span:last-child {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .zone-index {
-    font-size: 23px;
+    font-size: 1.4375rem;
   }
   .footer {
     display: none;
@@ -1320,7 +1320,7 @@ dialog::backdrop {
     flex-direction: column;
     align-items: center;
     gap: 5px;
-    font-size: 12px;
+    font-size: 0.75rem;
     min-width: 80px;
     padding: 4px;
   }
@@ -1340,10 +1340,10 @@ dialog::backdrop {
     margin-top: 35px;
   }
   .welcome h1 {
-    font-size: 43px;
+    font-size: 2.6875rem;
   }
   .welcome .lead {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .welcome-art {
     margin: 25px 0;
@@ -1359,38 +1359,38 @@ dialog::backdrop {
     padding: 15px 10px;
   }
   .stat-grid strong {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .stat-grid small {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .stat-grid strong span {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .panel {
     padding: 22px 17px;
   }
   .setting-row {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .setting-row select {
     max-width: 135px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .result-card {
     padding: 35px 20px;
   }
   .result-card h1 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   .result-stars .stars {
-    font-size: 33px;
+    font-size: 2.0625rem;
   }
   .result-metrics {
     gap: 25px;
   }
   .result-metrics strong {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
   .game {
     padding: 12px 14px max(12px, env(safe-area-inset-bottom));
@@ -1399,16 +1399,16 @@ dialog::backdrop {
     gap: 10px;
   }
   .game-header strong {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .game-header small {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .question-copy {
     padding: 18px 0 12px;
   }
   .question-copy h1 {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
   .note-buttons {
     grid-template-columns: repeat(6, 1fr);
@@ -1416,14 +1416,14 @@ dialog::backdrop {
   }
   .note-buttons button {
     min-height: 44px;
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
   .feedback {
     min-height: 85px;
     gap: 8px;
   }
   .feedback small {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .feedback .button svg {
     display: none;
@@ -1480,11 +1480,11 @@ dialog::backdrop {
     display: none;
   }
   .question-copy h1 {
-    font-size: 22px;
+    font-size: 1.375rem;
     margin-bottom: 3px;
   }
   .question-copy p {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .neck-viewport {
     height: calc(100dvh - 210px);
@@ -1495,7 +1495,7 @@ dialog::backdrop {
   }
   .note-buttons button {
     min-height: 36px;
-    font-size: 16px;
+    font-size: 1rem;
   }
   .feedback {
     min-height: 40px;
@@ -1550,12 +1550,12 @@ dialog::backdrop {
   gap: 13px;
 }
 .discovery-notes strong {
-  font-size: 26px;
+  font-size: 1.625rem;
   font-weight: 550;
   color: var(--purple);
 }
 .discovery-notes small {
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .discovery-notes svg {
   width: 14px;
@@ -1563,7 +1563,7 @@ dialog::backdrop {
   color: var(--purple);
 }
 .briefing .brief-hint {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .briefing {
   margin-top: 15px;

@@ -160,7 +160,7 @@
 }
 .help-arrow {
   color: var(--muted);
-  font-size: 26px;
+  font-size: 1.625rem;
 }
 .help-note-options {
   display: flex;
@@ -178,7 +178,7 @@
   background: var(--surface);
   font-weight: 650;
   color: var(--ink);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .help-note.example-correct {
   background: var(--success-soft);
@@ -186,7 +186,7 @@
   color: var(--success);
 }
 .instruction-content .lesson-target {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .instruction-content .melody-attribution {
   max-width: 46ch;
@@ -223,7 +223,7 @@
     gap: 8px;
   }
   .instruction-content h1 {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
   .instruction-content .shared-neck {
     max-height: 115px;
@@ -232,10 +232,10 @@
     padding: 0;
   }
   .instruction-content .melody-attribution {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .new-exercise-label {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 
@@ -251,7 +251,7 @@
 }
 .instruction-summary p {
   margin: 0;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
 }
 .instruction-summary .lesson-target {
@@ -299,7 +299,7 @@
     align-self: start;
   }
   .instruction-summary p {
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.45;
   }
   .instruction-heading p {
@@ -314,10 +314,10 @@
     max-height: 160px;
   }
   .instruction-visual .discovery-direction {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .instruction-heading h1 {
-    font-size: 25px;
+    font-size: 1.5625rem;
     line-height: 1.15;
   }
 }
@@ -337,10 +337,10 @@
     max-height: 120px;
   }
   .instruction-heading h1 {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
   .instruction-summary p {
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.4;
   }
   .instruction-visual .discovery-direction {
@@ -366,7 +366,7 @@
   color: var(--ink);
   border: 1px solid currentColor;
   border-radius: 4px;
-  font-size: 14px;
+  font-size: 0.875rem;
   padding: 1px 3px;
 }
 :root[data-theme='paper'] .wheel-echo.wrong::after {
@@ -375,7 +375,7 @@
 
 .melody-passage {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
   color: var(--muted);
   margin-top: 5px;

@@ -40,7 +40,7 @@
     padding-top: 12px;
   }
   .explorer-lead {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 }
 .explorer-head h1 {
@@ -106,7 +106,7 @@
 }
 .explorer-neck .neck-cell-name text {
   fill: var(--neck-ink);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 .explorer-out {
@@ -118,7 +118,7 @@
 }
 .explorer-note {
   font-family: var(--display-font, inherit);
-  font-size: 32px;
+  font-size: 2rem;
   line-height: 1;
   color: var(--ink);
 }
@@ -136,7 +136,7 @@
     grid-template-areas: 'title tools' 'chips chips' 'lead lead' 'neck neck' 'out out';
   }
   .explorer-lead {
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.3;
   }
   .explorer-chips .explorer-chip {
@@ -146,10 +146,10 @@
     min-height: 26px;
   }
   .explorer-head h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .explorer-note {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
 }
 @media (max-height: 500px) and (max-width: 700px) {
@@ -160,7 +160,7 @@
 /* Six onglets : sous 340 px, « Parcours » en gras dépasse 50 px à 12 px. */
 @media (max-width: 340px) {
   .shell .mobile-nav button {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 /* La hauteur du manche est calculée par explorer.js : pas de plafond des leçons. */

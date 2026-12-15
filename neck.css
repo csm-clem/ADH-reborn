@@ -94,7 +94,7 @@
 }
 .requested-string text {
   fill: var(--brand);
-  font-size: 6px;
+  font-size: 0.375rem;
   font-weight: 800;
   paint-order: stroke;
   stroke: var(--neck-bg, var(--surface));
@@ -115,7 +115,7 @@
   text-align: center;
 }
 .lesson-tuning-reminder small {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .lesson-tuning-reminder strong {

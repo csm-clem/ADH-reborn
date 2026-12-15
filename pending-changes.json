@@ -61,6 +61,11 @@
       "id": "night-neck-green-inlays-20261215",
       "type": "bug",
       "text": "Mode nuit : les notes justes du manche et la première octave d’Explorer prennent le vert de la bonne réponse, et les repères de touche, devenus couleur nacre, se voient sur le bois sombre."
+    },
+    {
+      "id": "jost-texte-17-18-20261215",
+      "type": "improvement",
+      "text": "Nouvelle police : Jost pour tout le texte, à la place d’Open Sans. Texte à 17 px sur téléphone et 18 px sur ordinateur, qui suit une taille unique ; les flèches des boutons ne passent plus seules à la ligne."
     }
   ]
 }

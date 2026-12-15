@@ -32,7 +32,7 @@ with sync_playwright()as p:
  assert q.evaluate('localStorage.getItem("fretboard-trainer:sandbox:pilot:stable")')==before
  assert q.evaluate('localStorage.getItem("fretboard-trainer:settings")')=='LIVE-SETTINGS';assert q.evaluate('localStorage.getItem("fretboard-trainer:pilot:stable")')=='LIVE-PROGRESS'
  assert q.evaluate('import("./release.js").then(m=>m.RELEASE)')==pending['target_release'];assert not any('/latest.json' in path for path in requests)
- reused_fonts=not any(path.split('?')[0].endswith(('/fonts/jost.ttf','/fonts/open-sans.ttf')) for path in requests[update_start:]);assert reused_fonts
+ reused_fonts=not any(path.split('?')[0].endswith(('/fonts/jost.ttf',)) for path in requests[update_start:]);assert reused_fonts
  assert not any('sw.js?' in path and 'repair=' in path for path in requests[update_start:])
  # Reproduce an already-installed worker containing an old release.js. Repair must
  # replace this stale offline copy without deleting any browser storage.

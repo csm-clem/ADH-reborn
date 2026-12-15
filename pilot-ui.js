@@ -410,7 +410,7 @@ export class PilotController {
           icon: this.host.icon('chart'),
           title: 'Votre carte du manche est encore vide',
           text: 'Chaque réponse colore sa case. Vous verrez ici les notes acquises et celles à revoir.',
-          button: `<button class="button primary" data-pilot-action="study-next">Commencer la séance →</button>`,
+          button: `<button class="button primary" data-pilot-action="study-next">Commencer la séance →</button>`,
         }) +
         ((this.data.arcade?.history || []).length
           ? trajectoryView(this.data.arcade)

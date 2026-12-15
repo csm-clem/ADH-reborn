@@ -31,7 +31,7 @@
 }
 .setup-header .brand {
   flex: 1;
-  font-size: 23px;
+  font-size: 1.4375rem;
   min-width: 0;
 }
 .setup-header .brand img {
@@ -39,12 +39,12 @@
   height: 32px;
 }
 .setup-header .brand-sub {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .setup-step {
   font-family: Jost, sans-serif;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .setup-header .icon-button {
   width: 44px;
@@ -69,7 +69,7 @@
   letter-spacing: -0.9px;
 }
 .setup-heading p {
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.35;
   margin: 0;
   max-width: none;
@@ -82,7 +82,7 @@
 }
 .setup-wizard label {
   display: block;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.3;
   margin: 0 0 4px;
@@ -95,7 +95,7 @@
   height: 44px;
   min-height: 44px;
   padding: 6px 32px 6px 12px;
-  font-size: 16px;
+  font-size: 1rem;
   color: var(--ink);
   background-color: var(--surface);
   border: 1px solid #b4bbc6;
@@ -144,7 +144,7 @@
   flex: 0 1 auto;
 }
 .setup-preview figcaption {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.3;
   text-align: center;
   max-width: 100%;
@@ -163,13 +163,13 @@
   padding: 4px 8px;
   border-radius: 8px;
   font-weight: 600;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.3;
   white-space: nowrap;
 }
 .setup-note-strip small {
   margin-right: 5px;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 400;
 }
 .setup-preview .text-button {
@@ -190,7 +190,7 @@
 }
 .setup-status {
   min-height: 28px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.25;
   display: flex;
   align-items: center;
@@ -214,7 +214,7 @@
 }
 .setup-promise {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   max-width: 46%;
   line-height: 1.3;
 }
@@ -247,7 +247,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.3;
   color: var(--muted);
   gap: 8px;
@@ -258,7 +258,7 @@
   color: var(--ink);
 }
 .tuner-label span {
-  font-size: 11px;
+  font-size: 0.6875rem;
   white-space: nowrap;
 }
 .tuning-rows {
@@ -278,7 +278,7 @@
 }
 .tuning-string-number {
   font-family: Jost, sans-serif;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: center;
   color: var(--muted);
 }
@@ -291,7 +291,7 @@
   background: var(--surface);
   color: var(--ink);
   border-radius: 9px;
-  font-size: 23px;
+  font-size: 1.4375rem;
   display: grid;
   place-items: center;
   line-height: 1;
@@ -306,7 +306,7 @@
   background: var(--surface);
   color: var(--ink);
   border-radius: 9px;
-  font-size: 23px;
+  font-size: 1.4375rem;
   display: grid;
   place-items: center;
   line-height: 1;
@@ -314,7 +314,7 @@
 }
 .tuning-note {
   font-family: Jost, sans-serif;
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 600;
   color: var(--ink);
   border-color: #b0bacb;
@@ -378,7 +378,7 @@
 }
 .tuner-instruction {
   margin: 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
   max-width: 100%;
   color: var(--muted);
@@ -392,7 +392,7 @@
 }
 .tuning-all > span {
   grid-column: 1/-1;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--ink);
   line-height: 1.2;
   text-align: center;
@@ -430,7 +430,7 @@
   flex: none;
 }
 .tuning-page-label {
-  font-size: 11px;
+  font-size: 0.6875rem;
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
@@ -438,7 +438,7 @@
 }
 .tuning-page-label small {
   display: block;
-  font-size: 10px;
+  font-size: 0.625rem;
   color: var(--muted);
 }
 @media (min-width: 760px), (orientation: landscape) {
@@ -493,10 +493,10 @@
     text-align: left;
   }
   .setup-custom .setup-heading h1 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   .setup-custom .setup-heading p {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .setup-custom .setup-tuner {
     display: contents;
@@ -522,7 +522,7 @@
     justify-content: start;
   }
   .setup-custom .tuner-instruction {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .setup-custom .tuning-pagination {
     justify-content: flex-start;
@@ -537,20 +537,20 @@
     gap: 6px;
   }
   .setup-heading h1 {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
   .setup-heading p {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .setup-wizard label {
-    font-size: 12px;
+    font-size: 0.75rem;
     margin-bottom: 3px;
   }
   .setup-tuner {
     padding: 5px;
   }
   .tuner-instruction {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .tuner-tools {
     gap: 4px;
@@ -560,19 +560,19 @@
     gap: 3px;
   }
   .tuner-label {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .tuner-label span {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .setup-promise {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .setup-note-strip {
     gap: 3px;
   }
   .setup-note-strip > span {
-    font-size: 13px;
+    font-size: 0.8125rem;
     padding: 3px 5px;
   }
 }
@@ -585,10 +585,10 @@
     gap: 4px;
   }
   .setup-heading h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .setup-heading p {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .setup-bottom {
     grid-template-rows: auto 44px;
@@ -597,26 +597,26 @@
   }
   .setup-status {
     min-height: 24px;
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .setup-custom .setup-heading h1 {
-    font-size: 23px;
+    font-size: 1.4375rem;
   }
   .setup-custom .setup-heading p {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .setup-identity-fields {
     gap: 6px;
   }
   .setup-wizard label {
-    font-size: 12px;
+    font-size: 0.75rem;
     margin-bottom: 2px;
   }
   .setup-custom .tuner-tools {
     gap: 2px;
   }
   .setup-custom .tuner-instruction {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .setup-custom .tuning-all {
     grid-template-rows: 14px 44px;
@@ -700,17 +700,17 @@
     gap: 2px;
   }
   .setup-note-strip > span {
-    font-size: 12px;
+    font-size: 0.75rem;
     padding: 2px 4px;
   }
   .setup-note-strip small {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
   .setup-custom.is-compact .setup-heading p {
     display: none;
   }
   .setup-custom.is-compact .setup-heading h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .setup-custom.is-compact .tuner-tools {
     grid-template-columns: minmax(0, 1fr);
@@ -718,21 +718,21 @@
     gap: 2px;
   }
   .setup-custom.is-compact .tuner-instruction {
-    font-size: 10px;
+    font-size: 0.625rem;
     line-height: 1.2;
   }
   .setup-custom.is-compact .tuning-pagination {
     justify-content: center;
   }
   .setup-custom.is-compact .tuner-label {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .setup-custom.is-compact .tuner-label span {
-    font-size: 9px;
+    font-size: 0.5625rem;
   }
   .setup-custom.is-compact .setup-status {
     min-height: 24px;
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .setup-custom.is-compact .tuning-rows {
     align-content: center;
@@ -743,7 +743,7 @@
     grid-template-rows: 14px minmax(0, 1fr);
   }
   .setup-custom.is-compact .tuner-label {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .setup-custom.is-compact .tuner-label span {
     display: none;
@@ -761,7 +761,7 @@
     gap: 5px;
   }
   .setup-promise {
-    font-size: 10px;
+    font-size: 0.625rem;
   }
   .setup-tuner {
     padding: 5px;
@@ -814,7 +814,7 @@ img.setup-instrument-picture {
   display: none;
 }
 .setup-landing-copy .landing-description {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
   margin-top: 14px;
 }
@@ -824,7 +824,7 @@ img.setup-instrument-picture {
   flex-wrap: wrap;
   justify-content: center;
   margin-top: 16px;
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .landing-features span {
@@ -902,7 +902,7 @@ img.setup-instrument-picture {
     gap: 12px;
   }
   .setup-landing-copy h1 {
-    font-size: 32px;
+    font-size: 2rem;
   }
   .setup-identity .setup-preview {
     height: 120px;
@@ -919,14 +919,14 @@ img.setup-instrument-picture {
     display: none;
   }
   .setup-landing-copy .landing-description {
-    font-size: 13px;
+    font-size: 0.8125rem;
     margin-top: 6px;
   }
   .setup-identity {
     height: min(100%, 390px);
   }
   .setup-landing-copy h1 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
 }
 @media (orientation: portrait) and (max-height: 650px) {
@@ -959,7 +959,7 @@ img.setup-instrument-picture {
     max-height: 85px;
   }
   .setup-identity .setup-landing-copy h1 {
-    font-size: 26px;
+    font-size: 1.625rem;
   }
   .setup-custom {
     height: 100%;
@@ -973,7 +973,7 @@ img.setup-instrument-picture {
     gap: 6px;
   }
   .setup-identity .setup-landing-copy h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .setup-identity .setup-identity-fields {
     gap: 4px;
@@ -1009,7 +1009,7 @@ img.setup-instrument-picture {
   border-radius: 0;
 }
 .landing-features {
-  font-size: 13px;
+  font-size: 0.8125rem;
   gap: 12px;
   margin-top: 16px;
 }
@@ -1044,7 +1044,7 @@ img.setup-instrument-picture {
     font-size: clamp(38px, 4.8vw, 65px);
   }
   .setup-landing-copy .landing-description {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
   .landing-features {
     justify-content: flex-start;
@@ -1075,10 +1075,10 @@ img.setup-instrument-picture {
     display: none;
   }
   .setup-landing-copy h1 {
-    font-size: 36px;
+    font-size: 2.25rem;
   }
   .setup-landing-copy .landing-description {
-    font-size: 14px;
+    font-size: 0.875rem;
     margin-bottom: 0;
   }
   .landing-neck {
@@ -1088,7 +1088,7 @@ img.setup-instrument-picture {
   .landing-features {
     justify-content: center;
     margin: 14px 0 0;
-    font-size: 11px;
+    font-size: 0.6875rem;
     gap: 10px;
   }
 }
@@ -1100,12 +1100,12 @@ img.setup-instrument-picture {
     margin: 10px 0;
   }
   .setup-landing-copy .landing-description {
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.4;
     margin: 6px 0;
   }
   .setup-landing-copy h1 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
 }
 @media (orientation: portrait) and (max-height: 650px) {
@@ -1123,10 +1123,10 @@ img.setup-instrument-picture {
     display: none;
   }
   .setup-landing-copy h1 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   .setup-landing-copy .eyebrow {
-    font-size: 10px;
+    font-size: 0.625rem;
     margin-bottom: 8px;
   }
 }
@@ -1157,7 +1157,7 @@ img.setup-instrument-picture {
     max-width: 300px;
   }
   .setup-landing-copy h1 {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
 }
 @media (max-height: 380px) {
@@ -1165,10 +1165,10 @@ img.setup-instrument-picture {
     display: none;
   }
   .setup-landing-copy .landing-description {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .setup-landing-copy h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
 }
 
@@ -1427,13 +1427,13 @@ img.setup-instrument-picture {
 }
 .setup-identity .setup-landing-copy .eyebrow {
   margin: 0 0 16px;
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: 1.6px;
 }
 .setup-identity .setup-landing-copy .landing-description {
   margin: 20px 0 0;
   max-width: 440px;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.6;
 }
 .setup-identity .setup-configuration {
@@ -1493,7 +1493,7 @@ img.setup-instrument-picture {
   gap: 8px 14px;
   margin: 0;
   padding: 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 @media (orientation: portrait) and (max-width: 759px) {
@@ -1505,14 +1505,14 @@ img.setup-instrument-picture {
     width: 100%;
   }
   .setup-identity .setup-landing-copy h1 {
-    font-size: 38px;
+    font-size: 2.375rem;
   }
   .setup-identity .setup-landing-copy .eyebrow {
-    font-size: 10px;
+    font-size: 0.625rem;
     margin-bottom: 12px;
   }
   .setup-identity .setup-landing-copy .landing-description {
-    font-size: 14px;
+    font-size: 0.875rem;
     margin-top: 14px;
     line-height: 1.5;
   }
@@ -1533,21 +1533,21 @@ img.setup-instrument-picture {
     display: none;
   }
   .setup-identity .setup-landing-copy .landing-features {
-    font-size: 10px;
+    font-size: 0.625rem;
     gap: 8px;
   }
 }
 @media (max-height: 700px) {
   .setup-identity .setup-landing-copy h1 {
-    font-size: 32px;
+    font-size: 2rem;
   }
   .setup-identity .setup-landing-copy .landing-description {
-    font-size: 13px;
+    font-size: 0.8125rem;
     margin-top: 12px;
     line-height: 1.45;
   }
   .setup-identity .setup-landing-copy .eyebrow {
-    font-size: 10px;
+    font-size: 0.625rem;
     margin-bottom: 10px;
   }
   .setup-identity .landing-neck {
@@ -1575,7 +1575,7 @@ img.setup-instrument-picture {
     display: none;
   }
   .setup-identity .setup-landing-copy h1 {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
   .setup-identity .setup-configuration {
     gap: 12px;
@@ -1590,10 +1590,10 @@ img.setup-instrument-picture {
     display: none;
   }
   .setup-identity .setup-landing-copy h1 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   .setup-identity .setup-landing-copy .landing-description {
-    font-size: 12px;
+    font-size: 0.75rem;
     line-height: 1.4;
     margin-top: 10px;
   }
@@ -1616,7 +1616,7 @@ img.setup-instrument-picture {
     display: none;
   }
   .setup-identity .setup-landing-copy h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .setup-identity .setup-configuration {
     padding: 8px;
@@ -1630,7 +1630,7 @@ img.setup-instrument-picture {
     display: none;
   }
   .setup-identity .setup-landing-copy .landing-description {
-    font-size: 11px;
+    font-size: 0.6875rem;
     margin-top: 8px;
   }
 }
@@ -1706,14 +1706,14 @@ img.setup-instrument-picture {
   background: var(--bg);
 }
 .notation-example i {
-  font-size: 22px;
+  font-size: 1.375rem;
   color: var(--brand);
   font-style: normal;
 }
 .guided-help {
   text-align: center;
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .guided-choice .setup-note-strip {
@@ -1745,7 +1745,7 @@ img.setup-instrument-picture {
     height: 85px;
   }
   .notation-example {
-    font-size: 24px;
+    font-size: 1.5rem;
     padding: 6px;
   }
   .guided-choice {
@@ -1761,13 +1761,13 @@ img.setup-instrument-picture {
     height: 85px;
   }
   .guided-setup-card .setup-heading p {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .guided-choice {
     gap: 8px;
   }
   .notation-example {
     padding: 8px;
-    font-size: 26px;
+    font-size: 1.625rem;
   }
 }
