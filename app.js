@@ -17,6 +17,7 @@ import { installGuide } from './beginner-guide.js';
 import { UpdateController } from './services/update-service.js';
 import { GuidanceQueue, markSeen, forget } from './guidance.js';
 import { ProductTour, TOUR_ID, TOUR_VERSION } from './product-tour.js';
+import { TipLayer, TIPS } from './tips.js';
 // debug:start (retiré par tools/package.mjs --production)
 import { debugAvailable } from './debug-mode.js';
 // debug:end
@@ -192,6 +193,10 @@ function reviewGuidancePanel() {
       '',
     )}</fieldset><button class="button secondary" data-action="review-guidance">Revoir les explications</button><p id="review-guidance-status" role="status"></p></div>`;
 }
+function tipsSetting(state) {
+  // Durable preference: the shared switch (docs/DESIGN-SYSTEM.md, « Interrupteur »).
+  return `<div class="setting-row settings-item tips-setting"><label for="setting-tips">Astuces<small>Une courte bulle au bon moment, au plus trois par séance. Les termes soulignés restent toujours touchables.</small></label>${switchControl({ id: 'setting-tips', action: 'toggle-tips', checked: state.tips !== false })}</div>`;
+}
 function settings() {
   const state = appStore.getState();
   return shell(
@@ -208,7 +213,7 @@ function settings() {
       )
       .join(
         '',
-      )}</select><button class="icon-button" data-action="preview-voice" aria-label="Écouter le son sélectionné" title="Écouter le son sélectionné" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button></div></div></section><section class="panel appearance-panel" aria-label="Apparence">${themeChoices(state.theme)}</section><section class="panel settings-separated"><h2>Sauvegardes et mises à jour</h2><div class="settings-item"><h3>Mises à jour</h3><p class="version-label">${CHANNEL === 'sandbox' ? 'Bac à sable · ' + esc(DISPLAY_VERSION) : 'Version ' + releaseLabel(RELEASE)}</p>${CHANNEL === 'sandbox' ? `<p>Copie expérimentale : ses réglages et sa progression sont séparés du live.</p><details><summary>Informations techniques</summary><p>${esc(BUILD_ID)} : numéro d’archive puis empreinte du code. La version de cet essai est ${esc(DISPLAY_VERSION)}.</p></details><p><a class="button secondary" href="${esc(sandboxHistoryURL())}">Historique des essais</a></p>` : ''}</div><div class="settings-item"><h3>Journal</h3><button class="text-button" data-action="changelog">Journal des modifications →</button></div><div class="settings-item"><h3>Exporter et importer</h3><p>Vos progrès restent enregistrés sur cet appareil entre les mises à jour, même sans compte. Exportez une sauvegarde pour les garder aussi ailleurs.</p><div class="button-row"><button class="button secondary" data-action="export">${icon('download')} Exporter mes progrès</button><button class="button secondary" data-action="choose-import">${icon('upload')} Importer une sauvegarde</button><input type="file" id="import-file" accept="application/json,.json" hidden></div></div><div class="settings-item"><h3>Réinitialiser une progression</h3><label class="visually-hidden" for="reset-instrument">Instrument</label><select id="reset-instrument">${INSTRUMENTS.map(i => `<option value="${i.id}" ${i.id === state.profile.instrumentId ? 'selected' : ''}>${esc(i.name)} ${i.strings} cordes</option>`).join('')}</select><label class="visually-hidden" for="reset-tuning">Accordage</label><select id="reset-tuning">${resetTuningOptions(state.profile.instrumentId)}</select><p><button class="button secondary" data-action="reset-instrument">Réinitialiser cet accordage</button></p><p id="reset-scope-hint" role="status">Seul l’accordage sélectionné sera effacé.</p></div></section><section class="panel help-panel settings-separated"><h2>Aide</h2><details class="keyboard-help settings-item"><summary>Utiliser le clavier</summary><p>Tab et Maj + Tab : passer d’un bouton à l’autre. Entrée ou Espace : choisir.</p><p>Sur le manche : flèches pour changer de corde ou de case ; Début et Fin pour les extrémités. Entrée ou Espace pour jouer.</p><p>Échap : mettre en pause ou reprendre. Dans une fenêtre : Échap pour fermer.</p></details>${reviewGuidancePanel()}${bugReportPanel().replace('<section class="panel bug-report-entry">', '<div class="bug-report-entry settings-item">').replace('<h2>Un problème ?</h2>', '<h3>Un problème ?</h3>').replace('</section>', '</div>')}<div class="settings-item"><h3>Installer ${esc(APP_NAME)}</h3><p>Lancez le jeu depuis votre écran d’accueil. Après le chargement complet, vous pouvez jouer sans connexion.</p><div id="pwa-state" class="notice">${navigator.serviceWorker?.controller ? 'Les fichiers du jeu sont disponibles hors ligne.' : 'Préparation du mode hors ligne… Une connexion est nécessaire au premier chargement.'}</div>${installPrompt ? '<button class="button primary" data-action="install">Installer l’application</button>' : '<button class="button secondary" data-action="install-help">Installer sur iPhone · Comment faire ?</button>'}</div></section>`,
+      )}</select><button class="icon-button" data-action="preview-voice" aria-label="Écouter le son sélectionné" title="Écouter le son sélectionné" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button></div></div></section><section class="panel appearance-panel" aria-label="Apparence">${themeChoices(state.theme)}</section><section class="panel settings-separated"><h2>Sauvegardes et mises à jour</h2><div class="settings-item"><h3>Mises à jour</h3><p class="version-label">${CHANNEL === 'sandbox' ? 'Bac à sable · ' + esc(DISPLAY_VERSION) : 'Version ' + releaseLabel(RELEASE)}</p>${CHANNEL === 'sandbox' ? `<p>Copie expérimentale : ses réglages et sa progression sont séparés du live.</p><details><summary>Informations techniques</summary><p>${esc(BUILD_ID)} : numéro d’archive puis empreinte du code. La version de cet essai est ${esc(DISPLAY_VERSION)}.</p></details><p><a class="button secondary" href="${esc(sandboxHistoryURL())}">Historique des essais</a></p>` : ''}</div><div class="settings-item"><h3>Journal</h3><button class="text-button" data-action="changelog">Journal des modifications →</button></div><div class="settings-item"><h3>Exporter et importer</h3><p>Vos progrès restent enregistrés sur cet appareil entre les mises à jour, même sans compte. Exportez une sauvegarde pour les garder aussi ailleurs.</p><div class="button-row"><button class="button secondary" data-action="export">${icon('download')} Exporter mes progrès</button><button class="button secondary" data-action="choose-import">${icon('upload')} Importer une sauvegarde</button><input type="file" id="import-file" accept="application/json,.json" hidden></div></div><div class="settings-item"><h3>Réinitialiser une progression</h3><label class="visually-hidden" for="reset-instrument">Instrument</label><select id="reset-instrument">${INSTRUMENTS.map(i => `<option value="${i.id}" ${i.id === state.profile.instrumentId ? 'selected' : ''}>${esc(i.name)} ${i.strings} cordes</option>`).join('')}</select><label class="visually-hidden" for="reset-tuning">Accordage</label><select id="reset-tuning">${resetTuningOptions(state.profile.instrumentId)}</select><p><button class="button secondary" data-action="reset-instrument">Réinitialiser cet accordage</button></p><p id="reset-scope-hint" role="status">Seul l’accordage sélectionné sera effacé.</p></div></section><section class="panel help-panel settings-separated"><h2>Aide</h2><details class="keyboard-help settings-item"><summary>Utiliser le clavier</summary><p>Tab et Maj + Tab : passer d’un bouton à l’autre. Entrée ou Espace : choisir.</p><p>Sur le manche : flèches pour changer de corde ou de case ; Début et Fin pour les extrémités. Entrée ou Espace pour jouer.</p><p>Échap : mettre en pause ou reprendre. Dans une fenêtre : Échap pour fermer.</p></details>${tipsSetting(state)}${reviewGuidancePanel()}${bugReportPanel().replace('<section class="panel bug-report-entry">', '<div class="bug-report-entry settings-item">').replace('<h2>Un problème ?</h2>', '<h3>Un problème ?</h3>').replace('</section>', '</div>')}<div class="settings-item"><h3>Installer ${esc(APP_NAME)}</h3><p>Lancez le jeu depuis votre écran d’accueil. Après le chargement complet, vous pouvez jouer sans connexion.</p><div id="pwa-state" class="notice">${navigator.serviceWorker?.controller ? 'Les fichiers du jeu sont disponibles hors ligne.' : 'Préparation du mode hors ligne… Une connexion est nécessaire au premier chargement.'}</div>${installPrompt ? '<button class="button primary" data-action="install">Installer l’application</button>' : '<button class="button secondary" data-action="install-help">Installer sur iPhone · Comment faire ?</button>'}</div></section>`,
   );
 }
 function setSound(sound) {
@@ -223,6 +228,7 @@ function render() {
   } finally {
     navigation?.afterRender();
   }
+  if (appStore.getState().profile) requestAnimationFrame(scanTips);
 }
 function renderPage() {
   ROOT.dataset.view = screen;
@@ -363,6 +369,13 @@ ROOT.addEventListener('click', e => {
     case 'review-guidance':
       reviewGuidance();
       break;
+    case 'toggle-tips': {
+      const on = appStore.getState().tips === false;
+      appStore.update({ tips: on });
+      // No re-render: the thumb slides and the focus stays on the switch.
+      setSwitch(document.querySelector('#setting-tips'), on);
+      break;
+    }
     case 'install-help':
       installGuide();
       break;
@@ -505,6 +518,7 @@ const pilot = new PilotController({
   setAccidentals: accidentals => appStore.update({ accidentals }),
   setPositionButtons: value => appStore.update({ positionButtons: value }),
   getState: appStore.getState,
+  signal: fact => tipSignal(fact),
   showPilot: () => {
     screen = 'pilot';
     render();
@@ -778,6 +792,66 @@ const tour = new ProductTour({
     }),
   finish: () => ROOT.querySelector('[data-pilot-action="study-next"]')?.click(),
 });
+// Astuces contextuelles : les écrans signalent des faits, scanTips() choisit l'aide.
+const tips = new TipLayer({
+  root: ROOT,
+  guidance: () => appStore.getState().guidance,
+  save: (id, fields) =>
+    appStore.update({ guidance: markSeen(appStore.getState().guidance, id, fields) }),
+  enabled: () => appStore.getState().tips !== false,
+  optOut: () => appStore.update({ tips: false }),
+});
+const tipScreen = () => (screen === 'arcade' && arcade.playing ? 'arcade-play' : screen);
+function requestTip(id, when) {
+  if (!tips.due(id) || guidance.active?.id === id) return;
+  const at = tipScreen();
+  // A waiting tip holds back update offers: only queue it when it can really appear.
+  if (!tips.anchorEl(TIPS[id].anchor) || !tips.allows(at)) return;
+  guidance.request({
+    id,
+    kind: 'tip',
+    when: () => tipScreen() === at && !document.querySelector('dialog[open]') && when(),
+    show: done => tips.show(id, at, done),
+  });
+}
+let nearMisses = { session: null, count: 0 };
+function tipSignal(fact) {
+  if (fact !== 'near-miss') return;
+  const s = pilot.session;
+  if (nearMisses.session !== s) nearMisses = { session: s, count: 0 };
+  // Two taps next to the target in the same exercise (mode Retrouver only).
+  if (++nearMisses.count >= 2 && !pilot.positionsVisible)
+    requestTip('tip:position-buttons', () => screen === 'pilot' && pilot.session === s);
+}
+function scanTips() {
+  tips.afterRender(tipScreen());
+  for (const id of Object.keys(TIPS))
+    if (TIPS[id].screen !== tipScreen() && guidance.waiting.has(id)) guidance.cancel(id);
+  if (screen === 'home' && (pilot.data.attempts || []).some(a => a.passed && a.finished))
+    requestTip('tip:explorer', () => true);
+  const q = pilot.question;
+  // Decision A (15 Dec. 2026): the hotspot waits for the first question on an altered note.
+  let altered =
+    pilot.session?.stage === 'practice' &&
+    [1, 3, 6, 8, 10].includes((((q?.target?.midi ?? q?.midi ?? 0) % 12) + 12) % 12);
+  // debug:start Aperçu et recette : dès la première question.
+  if (new URLSearchParams(location.search).has('tips-preview')) altered = true;
+  // debug:end
+  if (screen === 'pilot' && q && !pilot.paused && altered)
+    requestTip('tip:accidentals', () => screen === 'pilot' && !pilot.paused);
+  guidance.pump();
+}
+ROOT.addEventListener(
+  'click',
+  e => {
+    const term = e.target.closest('.term[data-term]');
+    if (!term) return;
+    e.preventDefault();
+    e.stopPropagation();
+    tips.term(term.dataset.term, term);
+  },
+  true,
+);
 const guidance = new GuidanceQueue({
   // Only on the Parcours page itself, never over a dialog, a question or another page.
   canShow: () =>
@@ -786,10 +860,19 @@ const guidance = new GuidanceQueue({
     !document.querySelector('dialog[open]') &&
     !!ROOT.querySelector('[data-guide="paths"]'),
   onIdle: () => updates.offer(),
+  budget: { tip: () => tips.allows(tipScreen()) },
 });
 function offerTour({ direct = false } = {}) {
   if (!direct && (!tour.due || !guidance.canShow())) return;
-  guidance.request({ id: TOUR_ID, kind: 'tour', show: done => tour.show(done, { direct }) });
+  guidance.request({
+    id: TOUR_ID,
+    kind: 'tour',
+    show: done => {
+      // No tip in the launch where the tour ran.
+      tips.tourRan = true;
+      tour.show(done, { direct });
+    },
+  });
 }
 function reviewGuidance() {
   const chosen = new Set(

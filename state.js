@@ -14,6 +14,7 @@ export function initialState() {
     voice: 'auto',
     theme: 'light',
     positionButtons: false,
+    tips: true,
     guidance: emptyGuidance(),
     collection: { category: 'all', filter: 'all', layout: 'list', sort: 'path' },
   };
@@ -25,6 +26,7 @@ export function preferences(value) {
   if (['light', 'dark', 'system', 'accessible', 'paper'].includes(value.theme))
     state.theme = value.theme;
   if (['sharp', 'flat', 'mixed'].includes(value.accidentals)) state.accidentals = value.accidentals;
+  if (typeof value.tips === 'boolean') state.tips = value.tips;
   // Absent from older saves: no aid is due to an existing player (the tour is only offered after
   // a first setup, see app.js).
   state.guidance = guidanceState(value.guidance);

@@ -82,6 +82,26 @@ Une page peut positionner un bouton, définir sa largeur ou l’aligner dans une
 
 Les panneaux réutilisent `.panel` et les contrôles réutilisent les règles communes des champs. Les nouveaux composants de jeu doivent s’appuyer sur les tokens et être mutualisés lorsqu’ils sont utilisés dans plusieurs formats.
 
+## Astuces contextuelles (validées le 15 décembre 2026)
+
+Module `tips.js` / `tips.css`, branché sur la file commune `guidance.js` (une aide à la fois :
+tutoriel > visite > astuce). Trois formes, une seule source de couleurs (`--guide-*` de
+`tokens.css`, définies dans les quatre apparences, vérifiées par `tests/tips.test.mjs`) :
+
+- **Balise** (hotspot) : pastille posée sur le coin haut droit de l'élément (sur le bord d'un bouton
+  rond). Touchée, elle ouvre sa bulle. Elle disparaît dès que le geste est fait.
+- **Bulle** (contextual hint) : s'ouvre seule après un signal de l'écran (ex. deux touches à côté
+  de la cible en Retrouver), annoncée par `aria-live`. « Compris » ferme ; une action peut faire le
+  geste à la place du joueur.
+- **Terme touchable** : mot du glossaire souligné en pointillé tant qu'il n'a pas été lu ; ouvre sa
+  définition en bulle, hors budget.
+- **État vide** (`firstUse()`) : un écran vide (Progrès, Succès, Arcade) dit ce qui s'y affichera et
+  propose une seule action.
+
+Budget des astuces automatiques (table `TIP_BUDGET`) : 1 par écran, 3 par séance, 90 s entre
+deux, rien dans la séance de la visite ; trois fermetures rapides = silence de 7 jours. Réglages ›
+Aide : interrupteur « Astuces » (voir « Interrupteur »), activé par défaut.
+
 ## Modes d’apparence des animations
 
 Les visites animées prennent leurs couleurs dans `tokens.css` (`--anatomy-*`), mode par mode : surbrillance, liseré, titre, fond de scène, filtre de l’instrument (gris en Papier). Règle et seuils : `docs/ANIMATIONS.md`, section « Modes d’apparence ».
