@@ -1,0 +1,237 @@
+/* Visite de l'interface (product-tour.js) : projecteur + bulle ancrée. Couleurs : tokens.css.
+   Mouvement : grammaire de la charte (section 9) — objet 0,3 s flou → net et 0,96 → 1 ; mot 0,35 s
+   flou 12 px → net et montée de 16 px, décalés de 0,15 s ; transformation 0,55 s ease-in-out. */
+.tour-layer {
+  --tour-move: 0.55s;
+  --tour-ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --tour-ease-in: cubic-bezier(0.33, 1, 0.68, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.tour-veil {
+  position: absolute;
+  inset: 0;
+  background: var(--tour-veil);
+}
+.tour-layer[data-mode='step'] .tour-veil {
+  background: transparent;
+}
+.tour-spot {
+  position: fixed;
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 0 0 var(--tour-ring-width) var(--tour-ring-inner),
+    0 0 0 calc(var(--tour-ring-width) * 2) var(--tour-ring-outer),
+    0 0 0 200vmax var(--tour-veil);
+  pointer-events: none;
+  transition:
+    left var(--tour-move) var(--tour-ease-move),
+    top var(--tour-move) var(--tour-ease-move),
+    width var(--tour-move) var(--tour-ease-move),
+    height var(--tour-move) var(--tour-ease-move);
+}
+.tour-bubble {
+  position: fixed;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 28px 26px 22px;
+  border-radius: 22px;
+  background: var(--tour-bubble);
+  color: var(--tour-bubble-ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
+  transition:
+    left var(--tour-move) var(--tour-ease-move),
+    top var(--tour-move) var(--tour-ease-move);
+  animation: tour-object 0.3s var(--tour-ease-in) backwards;
+}
+/* Carte aérée (Clément, 15 déc.) : marges larges, respiration entre titre, texte et boutons. */
+.tour-bubble h2 {
+  margin: 0 0 12px;
+  font: 600 1.3rem/1.25 var(--font-heading);
+}
+.tour-bubble p {
+  margin: 0;
+  line-height: 1.6;
+}
+#tour-text {
+  margin-bottom: 28px;
+}
+.tour-bubble h3 {
+  margin: 0 0 8px;
+  font: 600 1.2rem/1.25 var(--font-heading);
+}
+.tour-section + .tour-section {
+  margin-top: 22px;
+}
+.tour-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+/* Deux boutons côte à côte, principal à droite ; ils se partagent la largeur sur petit écran. */
+.tour-actions .button {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .tour-actions .button {
+    flex: 1 1 auto;
+    padding-inline: 12px;
+  }
+  .tour-bubble {
+    padding: 24px 20px 20px;
+  }
+}
+.tour-layer[data-mode='invite'] .tour-actions .button {
+  flex: 1 1 0;
+}
+.tour-progress {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.tour-progress .tour-dots {
+  flex: 1;
+  margin: 0;
+}
+.tour-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.tour-dots {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.tour-dots i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tour-dot);
+}
+.tour-dots i.on {
+  background: var(--tour-dot-on);
+}
+.review-guidance fieldset {
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 8px;
+}
+.review-guidance legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.review-guidance label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch-size);
+}
+/* Entrée : voile en fondu, bulle en objet, textes en mots décalés. */
+.tour-layer.is-entering .tour-veil,
+.tour-layer.is-entering .tour-spot {
+  animation: tour-fade 0.3s ease-out both;
+}
+.tour-bubble > * {
+  animation: tour-word 0.35s var(--tour-ease-in) backwards;
+  animation-delay: calc(min(var(--i, 0), 4) * 0.15s);
+}
+.tour-layer[data-mode='step'] .tour-bubble > .tour-progress {
+  animation: none;
+}
+/* Le segment atteint se remplit pendant que le projecteur se déplace. */
+.tour-dots i.now {
+  transform-origin: left center;
+  animation: tour-fill var(--tour-move) var(--tour-ease-move) backwards;
+}
+/* Arrivée sur la cible : une onde unique autour de l'anneau. */
+.tour-spot::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--tour-ring-width) * -2);
+  border-radius: inherit;
+  border: var(--tour-ring-width) solid var(--tour-ring-outer);
+  opacity: 0;
+}
+.tour-spot.is-landing::after {
+  animation: tour-pulse 0.65s ease-out;
+}
+.tour-spot.no-move {
+  transition: none;
+}
+/* Sortie : tout se fond ; vers la séance, le projecteur se pose d'abord sur son bouton. */
+.tour-layer.is-focusing .tour-bubble {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 0.26s ease-in,
+    transform 0.26s ease-in;
+}
+.tour-layer.is-leaving {
+  opacity: 0;
+  transition: opacity 0.26s ease-in;
+}
+.tour-layer.is-leaving .tour-bubble {
+  transform: scale(0.96);
+  transition: transform 0.26s ease-in;
+}
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tour-object {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: scale(0.96);
+  }
+}
+@keyframes tour-word {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+    transform: translateY(16px);
+  }
+}
+@keyframes tour-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes tour-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08, 1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-spot,
+  .tour-bubble {
+    transition: none;
+  }
+  .tour-layer *,
+  .tour-layer *::after {
+    animation: none !important;
+  }
+  .tour-layer.is-leaving,
+  .tour-layer.is-focusing .tour-bubble {
+    transition: none;
+  }
+}
+[data-guide] {
+  scroll-margin: 72px 0 16px;
+}

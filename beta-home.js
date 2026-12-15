@@ -375,13 +375,13 @@ export function betaHome(c) {
     [
       'guided',
       'Progression guidée',
-      'Suivre le chemin conseillé, à votre rythme.',
+      'Apprenez pas à pas. Suivez le guide !',
       'Votre prochaine étape',
     ],
     [
       'targeted',
       'Pratique ciblée',
-      'Choisir une zone ou une corde à travailler.',
+      'Vous savez ce que vous voulez travailler ? Choisissez et foncez !',
       'Explorer les parcours',
     ],
   ];
@@ -389,7 +389,7 @@ export function betaHome(c) {
     warning +
     heading('Parcours') +
     studyCard(c, { next: recommended }) +
-    `<div class="branch-stack">${entries
+    `<div class="branch-stack" data-guide="paths">${entries
       .map(([id, title, text, cta]) => {
         const here =
           saved && branchForRoute(saved.originRoute || c.resolve(saved.activity)?.scopeId) === id;
@@ -521,7 +521,7 @@ export function resumeStudy(c) {
 }
 export function studyCard(c, { next = nextStudy(c) } = {}) {
   if (!next) return '';
-  return `<section class="panel study-card" aria-label="Votre prochaine séance"><div><p class="eyebrow">${next.review ? 'Revoir vos notes' : next.resume ? 'Votre séance vous attend' : next.chapter.optional ? 'Niveau 0 · facultatif' : 'Votre prochaine séance'}</p><h2>${esc(next.chapter.title)}</h2>${(() => {
+  return `<section class="panel study-card" aria-label="Votre prochaine séance" data-guide="study"><div><p class="eyebrow">${next.review ? 'Revoir vos notes' : next.resume ? 'Votre séance vous attend' : next.chapter.optional ? 'Niveau 0 · facultatif' : 'Votre prochaine séance'}</p><h2>${esc(next.chapter.title)}</h2>${(() => {
     const parts = [
       next.activity?.subtitle || next.chapter.subtitle,
       next.chapter.optional ? '' : routeLabel(c, next.route),

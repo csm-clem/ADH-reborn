@@ -54,6 +54,7 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
 - `card-skins*.py` : cartes à collectionner (thèmes, dispositions, toucher, hors ligne).
 - `refinement-v028.py` : géométrie du manche sur neuf configurations, roues, réponses rapides,
   progrès.
+- `product-tour.py` : visite de l’interface après le premier réglage (4 formats, clavier, 4 apparences, « Plus tard », relance, joueur existant).
 - `onboarding-v029.py` : six instruments, réglage personnalisé, formats portrait et paysage.
 - `explorer.py` : onglet Explorer, page tenue sur une hauteur d'écran (6 formats, 4 apparences),
   « Où est… ? », mode Noms, défilement à la souris sans note jouée, retour du navigateur.
