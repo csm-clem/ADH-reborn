@@ -26,10 +26,16 @@ with sync_playwright() as p:
  q.locator('.spelling-article [data-action=settings]').first.click();q.screenshot(path=str(out/'settings.png'),full_page=True)
  h['seed'](q,'guitar6','z2-mix-9');q.locator('.sidebar [data-action=settings]').click();q.locator('[data-action=set-accidentals][data-value=mixed]').click();q.locator('.sidebar .nav-item[data-action=home]').click();q.locator('.chapter-options summary').click();q.locator('[data-pilot-action=start][data-module=z2-mix-9]').click();q.wait_for_selector('.pilot-count',state='detached')
  q.locator('[data-pilot-action=game-settings]').click()
- spelling=q.locator('dialog[open] [data-pref=accidentals]');assert spelling.input_value()=='mixed'
+ assert q.locator('dialog[open] [data-pref=accidentals][aria-checked=true]').get_attribute('data-value')=='mixed'
  for expected in ['sharp','flat','mixed']:
-  spelling.select_option(expected);assert spelling.input_value()==expected
+  pill=q.locator(f'dialog[open] [data-pref=accidentals][data-value={expected}]');pill.click();assert pill.get_attribute('aria-checked')=='true'
   assert q.evaluate("async()=>JSON.parse(localStorage.getItem((await import('./release.js')).STATE_KEY)).accidentals")==expected
+ g=q.locator('dialog[open]');g.locator('[data-pref=theme-view]').click();assert g.get_attribute('data-view')=='theme'
+ g.locator('input[name=theme][value=dark]').check();assert q.evaluate('document.documentElement.dataset.theme')=='dark'
+ g.locator('[data-pref=back]').click();assert g.locator('[data-pref=theme-view] .srow-value').inner_text()=='Studio nuit'
+ assert q.evaluate('document.activeElement.dataset.pref')=='theme-view'
+ assert g.evaluate('d=>d.scrollHeight<=d.clientHeight+1'),'Réglages en jeu : la fenêtre défile'
+ g.locator('[data-pref=theme-view]').click();g.locator('input[name=theme][value=light]').check();g.locator('[data-pref=back]').click()
  q.locator('dialog[open]').get_by_role('button',name='Fermer').click()
  assert q.locator('.hud-tools button:not(.tutorial-help)').count()==3
  q.locator('[data-pilot-action=exit]').click()
