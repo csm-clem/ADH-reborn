@@ -13,7 +13,7 @@ import { renderChangelog, bindChangelog } from './changelog.js';
 import { layoutMiniature, bindNeckKeyboard } from './neck-view.js';
 import { bindProgress } from './progress.js';
 import { CourseController } from './course-ui.js';
-import { BeginnerGuide, installGuide } from './beginner-guide.js';
+import { installGuide } from './beginner-guide.js';
 import { UpdateController } from './services/update-service.js';
 // debug:start (retiré par tools/package.mjs --production)
 import { debugAvailable } from './debug-mode.js';
@@ -190,7 +190,7 @@ function settings() {
       )
       .join(
         '',
-      )}</select><button class="icon-button" data-action="preview-voice" aria-label="Écouter le son sélectionné" title="Écouter le son sélectionné" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button></div></div></section><section class="panel appearance-panel" aria-label="Apparence">${themeChoices(state.theme)}</section><section class="panel settings-separated"><h2>Sauvegardes et mises à jour</h2><div class="settings-item"><h3>Mises à jour</h3><p class="version-label">${CHANNEL === 'sandbox' ? 'Bac à sable · ' + esc(DISPLAY_VERSION) : 'Version ' + releaseLabel(RELEASE)}</p>${CHANNEL === 'sandbox' ? `<p>Copie expérimentale : ses réglages et sa progression sont séparés du live.</p><details><summary>Informations techniques</summary><p>${esc(BUILD_ID)} : numéro d’archive puis empreinte du code. La version de cet essai est ${esc(DISPLAY_VERSION)}.</p></details><p><a class="button secondary" href="${esc(sandboxHistoryURL())}">Historique des essais</a></p>` : ''}</div><div class="settings-item"><h3>Journal</h3><button class="text-button" data-action="changelog">Journal des modifications →</button></div><div class="settings-item"><h3>Exporter et importer</h3><p>Vos progrès restent enregistrés sur cet appareil entre les mises à jour, même sans compte. Exportez une sauvegarde pour les garder aussi ailleurs.</p><div class="button-row"><button class="button secondary" data-action="export">${icon('download')} Exporter mes progrès</button><button class="button secondary" data-action="choose-import">${icon('upload')} Importer une sauvegarde</button><input type="file" id="import-file" accept="application/json,.json" hidden></div></div><div class="settings-item"><h3>Réinitialiser une progression</h3><label class="visually-hidden" for="reset-instrument">Instrument</label><select id="reset-instrument">${INSTRUMENTS.map(i => `<option value="${i.id}" ${i.id === state.profile.instrumentId ? 'selected' : ''}>${esc(i.name)} ${i.strings} cordes</option>`).join('')}</select><label class="visually-hidden" for="reset-tuning">Accordage</label><select id="reset-tuning">${resetTuningOptions(state.profile.instrumentId)}</select><p><button class="button secondary" data-action="reset-instrument">Réinitialiser cet accordage</button></p><p id="reset-scope-hint" role="status">Seul l’accordage sélectionné sera effacé.</p></div></section><section class="panel help-panel settings-separated"><h2>Aide</h2><details class="keyboard-help settings-item"><summary>Utiliser le clavier</summary><p>Tab et Maj + Tab : passer d’un bouton à l’autre. Entrée ou Espace : choisir.</p><p>Sur le manche : flèches pour changer de corde ou de case ; Début et Fin pour les extrémités. Entrée ou Espace pour jouer.</p><p>Échap : mettre en pause ou reprendre. Dans une fenêtre : Échap pour fermer.</p></details><div class="settings-item"><button class="button secondary" data-action="beginner-guide">Comprendre le manche et le jeu</button></div>${bugReportPanel().replace('<section class="panel bug-report-entry">', '<div class="bug-report-entry settings-item">').replace('<h2>Un problème ?</h2>', '<h3>Un problème ?</h3>').replace('</section>', '</div>')}<div class="settings-item"><h3>Installer ${esc(APP_NAME)}</h3><p>Lancez le jeu depuis votre écran d’accueil. Après le chargement complet, vous pouvez jouer sans connexion.</p><div id="pwa-state" class="notice">${navigator.serviceWorker?.controller ? 'Les fichiers du jeu sont disponibles hors ligne.' : 'Préparation du mode hors ligne… Une connexion est nécessaire au premier chargement.'}</div>${installPrompt ? '<button class="button primary" data-action="install">Installer l’application</button>' : '<button class="button secondary" data-action="install-help">Installer sur iPhone · Comment faire ?</button>'}</div></section>`,
+      )}</select><button class="icon-button" data-action="preview-voice" aria-label="Écouter le son sélectionné" title="Écouter le son sélectionné" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button></div></div></section><section class="panel appearance-panel" aria-label="Apparence">${themeChoices(state.theme)}</section><section class="panel settings-separated"><h2>Sauvegardes et mises à jour</h2><div class="settings-item"><h3>Mises à jour</h3><p class="version-label">${CHANNEL === 'sandbox' ? 'Bac à sable · ' + esc(DISPLAY_VERSION) : 'Version ' + releaseLabel(RELEASE)}</p>${CHANNEL === 'sandbox' ? `<p>Copie expérimentale : ses réglages et sa progression sont séparés du live.</p><details><summary>Informations techniques</summary><p>${esc(BUILD_ID)} : numéro d’archive puis empreinte du code. La version de cet essai est ${esc(DISPLAY_VERSION)}.</p></details><p><a class="button secondary" href="${esc(sandboxHistoryURL())}">Historique des essais</a></p>` : ''}</div><div class="settings-item"><h3>Journal</h3><button class="text-button" data-action="changelog">Journal des modifications →</button></div><div class="settings-item"><h3>Exporter et importer</h3><p>Vos progrès restent enregistrés sur cet appareil entre les mises à jour, même sans compte. Exportez une sauvegarde pour les garder aussi ailleurs.</p><div class="button-row"><button class="button secondary" data-action="export">${icon('download')} Exporter mes progrès</button><button class="button secondary" data-action="choose-import">${icon('upload')} Importer une sauvegarde</button><input type="file" id="import-file" accept="application/json,.json" hidden></div></div><div class="settings-item"><h3>Réinitialiser une progression</h3><label class="visually-hidden" for="reset-instrument">Instrument</label><select id="reset-instrument">${INSTRUMENTS.map(i => `<option value="${i.id}" ${i.id === state.profile.instrumentId ? 'selected' : ''}>${esc(i.name)} ${i.strings} cordes</option>`).join('')}</select><label class="visually-hidden" for="reset-tuning">Accordage</label><select id="reset-tuning">${resetTuningOptions(state.profile.instrumentId)}</select><p><button class="button secondary" data-action="reset-instrument">Réinitialiser cet accordage</button></p><p id="reset-scope-hint" role="status">Seul l’accordage sélectionné sera effacé.</p></div></section><section class="panel help-panel settings-separated"><h2>Aide</h2><details class="keyboard-help settings-item"><summary>Utiliser le clavier</summary><p>Tab et Maj + Tab : passer d’un bouton à l’autre. Entrée ou Espace : choisir.</p><p>Sur le manche : flèches pour changer de corde ou de case ; Début et Fin pour les extrémités. Entrée ou Espace pour jouer.</p><p>Échap : mettre en pause ou reprendre. Dans une fenêtre : Échap pour fermer.</p></details>${bugReportPanel().replace('<section class="panel bug-report-entry">', '<div class="bug-report-entry settings-item">').replace('<h2>Un problème ?</h2>', '<h3>Un problème ?</h3>').replace('</section>', '</div>')}<div class="settings-item"><h3>Installer ${esc(APP_NAME)}</h3><p>Lancez le jeu depuis votre écran d’accueil. Après le chargement complet, vous pouvez jouer sans connexion.</p><div id="pwa-state" class="notice">${navigator.serviceWorker?.controller ? 'Les fichiers du jeu sont disponibles hors ligne.' : 'Préparation du mode hors ligne… Une connexion est nécessaire au premier chargement.'}</div>${installPrompt ? '<button class="button primary" data-action="install">Installer l’application</button>' : '<button class="button secondary" data-action="install-help">Installer sur iPhone · Comment faire ?</button>'}</div></section>`,
   );
 }
 function setSound(sound) {
@@ -329,9 +329,6 @@ ROOT.addEventListener('click', e => {
       break;
     case 'fullscreen':
       toggleFullscreen();
-      break;
-    case 'beginner-guide':
-      beginner.open();
       break;
     case 'install-help':
       installGuide();
@@ -583,7 +580,7 @@ const onboarding = new OnboardingController({
   complete: (profile, notation) => {
     appStore.update({ profile, notation });
     setScreen('home');
-    if (!appStore.getState().beginnerGuide) beginner.open();
+    updates.offer();
   },
 });
 document.fonts?.ready.then(() => {
@@ -723,13 +720,6 @@ courses.bind(ROOT);
 achievements.bind(ROOT);
 render();
 
-const beginner = new BeginnerGuide({
-  getState: appStore.getState,
-  onDone: () => {
-    appStore.update({ beginnerGuide: true });
-    updates.offer();
-  },
-});
 updates = new UpdateController({
   beforeUpdate: () => {
     if (pilot.session) pilot.save();

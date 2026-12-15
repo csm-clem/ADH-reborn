@@ -1136,6 +1136,11 @@ export class PilotController {
           this.host.home();
         }
         return;
+      case 'skip-basics':
+        this.data.basicsSkipped = true;
+        this.save();
+        this.host.home();
+        return;
       case 'beta-catalog':
         navigateBeta(this, 'catalog');
         return;

@@ -13,7 +13,7 @@ with sync_playwright() as p:
  deep.go_back();deep.wait_for_selector('.catalogue-section');assert h['snap'](deep)['navigation']['route'] is None
  deep.go_back();deep.wait_for_selector('.branch-jumbo');assert h['snap'](deep)['navigation']=={'branch':None,'route':None,'chapter':None}
  fresh.close();checks.append('cold reopened chapter returns through its real parents')
- h['seed'](q);assert q.locator('.branch-jumbo').count()==3;assert q.locator('[data-pilot-action=study-next]').count()==1
+ h['seed'](q);assert q.locator('.branch-jumbo').count()==2;assert q.locator('[data-pilot-action=study-next]').count()==1
  q.locator('[data-pilot-action=beta-branch][data-id=targeted]').click();assert q.locator('.route-card').count()==25
  q.locator('.route-card[data-id=c24s6]').click();q.locator('.lesson-row').last.scroll_into_view_if_needed();q.locator('.lesson-row').last.focus();q.wait_for_timeout(180);scroll=q.evaluate('scrollY');q.locator('.lesson-row').last.click();title=q.locator('h1').inner_text();q.go_back();q.wait_for_selector('.lesson-row');q.wait_for_timeout(200);assert abs(q.evaluate('scrollY')-min(scroll,q.evaluate('document.documentElement.scrollHeight-innerHeight')))<5,(scroll,q.evaluate('scrollY'));checks.append('browser back restores route scroll')
  q.go_forward();q.wait_for_selector('.chapter-overview');assert q.locator('h1').inner_text()==title;checks.append('browser forward restores chapter')

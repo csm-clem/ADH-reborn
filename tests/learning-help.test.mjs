@@ -66,7 +66,7 @@ test('Every lesson is available from the home page even without any passed activ
   const c = controller(),
     html = c.home();
   assert.doesNotMatch(html, /data-module="degree-5" disabled/);
-  assert.equal((html.match(/class="branch-jumbo"/g) || []).length, 3);
+  assert.equal((html.match(/class="branch-jumbo"/g) || []).length, 2);
   assert.doesNotMatch(html, /class="route-card"[^]*disabled/);
   assert.doesNotMatch(html, /90 % de premières réponses correctes pour la suite/);
 });

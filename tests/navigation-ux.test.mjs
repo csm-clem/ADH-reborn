@@ -11,13 +11,13 @@ function controller() {
   c.save = () => {};
   return c;
 }
-test('Home shortcut retains all three branches and enters the actual recommended chapter', () => {
+test('Home shortcut retains both branches and enters the actual recommended chapter', () => {
   const c = controller(),
     html = betaHome(c),
     next = nextStudy(c);
   assert.ok(next.chapter.id);
   assert.match(html, /data-pilot-action="study-next"/);
-  assert.equal((html.match(/class="branch-jumbo"/g) || []).length, 3);
+  assert.equal((html.match(/class="branch-jumbo"/g) || []).length, 2);
   let started;
   c.start = id => {
     started = id;

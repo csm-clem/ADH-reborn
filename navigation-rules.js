@@ -4,7 +4,7 @@ export const NAVIGATION_RULES = Object.freeze({
   branches: Object.freeze(['beginner', 'guided', 'targeted']),
 });
 export const branchForRoute = route =>
-  route === 'beginner' ? 'beginner' : route === 'guided' ? 'guided' : 'targeted';
+  route === 'beginner' || route === 'guided' ? 'guided' : 'targeted';
 export function reviewRecommendation(catalog, data, route, now = Date.now()) {
   const scopes = route === 'guided' ? ['z1', 'cs1', 'cs2'] : [route];
   const attempts = (data.attempts || []).filter(
