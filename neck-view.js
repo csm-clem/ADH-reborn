@@ -6,6 +6,7 @@ import {
   pitchLabel,
   neckHitBox,
   fretDistance,
+  noteName,
 } from './core.js';
 export function neckBase(
   profile,
@@ -53,6 +54,10 @@ export function miniatureNeck(
     minFretWidth = 40,
     realistic = false,
     availableWidth = 0,
+    scale = 0,
+    floorWidth = 0,
+    openWidth = 18,
+    names = [],
   } = {},
 ) {
   const compact = lesson && scrollFrame && lastFret - startFret >= 8,
@@ -78,15 +83,17 @@ export function miniatureNeck(
     realistic = true;
     minFretWidth = 44;
   }
-  const physicalScale = compact
-    ? fit
-      ? Math.max(180, (availableWidth || 640) - 38) /
-        (fretDistance(lastFret, 1) +
-          (fretDistance(lastFret + 1, 1) - fretDistance(lastFret, 1)) * 0.5)
-      : 44 / (fretDistance(lastFret, 1) - fretDistance(lastFret - 1, 1))
-    : lesson && scrollable
-      ? 44 / (fretDistance(lastFret, 1) - fretDistance(lastFret - 1, 1))
-      : 1200;
+  const physicalScale = scale
+    ? scale
+    : compact
+      ? fit
+        ? Math.max(180, (availableWidth || 640) - 38) /
+          (fretDistance(lastFret, 1) +
+            (fretDistance(lastFret + 1, 1) - fretDistance(lastFret, 1)) * 0.5)
+        : 44 / (fretDistance(lastFret, 1) - fretDistance(lastFret - 1, 1))
+      : lesson && scrollable
+        ? 44 / (fretDistance(lastFret, 1) - fretDistance(lastFret - 1, 1))
+        : 1200;
   const g =
     scrollable || fit
       ? scrollingNeckGeometry(profile.tuning.length, lastFret, {
@@ -95,6 +102,8 @@ export function miniatureNeck(
           minFretWidth,
           realistic,
           physicalScale,
+          floorWidth,
+          openWidth,
         })
       : neckGeometry(profile.tuning.length, lastFret, 648, {
           lesson,
@@ -122,7 +131,17 @@ export function miniatureNeck(
   const validPoints = points.filter(
     p => g.visibleFrets.includes(p.fret) && g.visibleStrings.includes(p.string),
   );
-  const markup = `<svg data-neck-fit="${fit}" data-neck-config="${config}" data-neck-physical="${physicalScale}" data-neck-model="${scrollable || fit}" data-neck-realistic="${realistic}" data-neck-height="${height}" data-neck-min-width="${minFretWidth}" data-neck-scroll="${scrollable}" data-neck-start="${startFret}" data-neck-available="${availableWidth}" data-neck-end="${lastFret}" data-neck-strings="${g.visibleStrings.join(',')}" data-lesson-layout="${lesson}" style="${fit ? `width:100%;height:${g.height}px` : scrollable ? `width:${g.width}px;height:${g.height}px` : ''}" class="shared-neck ${interactive ? 'lesson-neck' : ''}" viewBox="0 0 ${g.width} ${g.height}" role="${interactive ? 'group' : 'img'}" aria-label="${label}">${neckBase(profile, { g, id, activeString })}${validPoints.map(p => `<circle class="neck-point" cx="${g.centers[p.fret]}" cy="${g.ys[p.string]}" r="${scrollable || fit ? Math.max(8, 3.8 * (g.visualScale || 1)) : 3.8}" fill="${p.color || 'var(--note-correct)'}"/>${showNames ? noteTagSVG(p, g, notation) : ''}`).join('')}${
+  const markup = `<svg data-neck-fit="${fit}" data-neck-config="${config}" data-neck-physical="${physicalScale}" data-neck-model="${scrollable || fit}" data-neck-realistic="${realistic}" data-neck-height="${height}" data-neck-min-width="${minFretWidth}" data-neck-floor="${floorWidth}" data-neck-open="${openWidth}" data-neck-scroll="${scrollable}" data-neck-start="${startFret}" data-neck-available="${availableWidth}" data-neck-end="${lastFret}" data-neck-strings="${g.visibleStrings.join(',')}" data-lesson-layout="${lesson}" style="${fit ? `width:100%;height:${g.height}px` : scrollable ? `width:${g.width}px;height:${g.height}px` : ''}" class="shared-neck ${interactive ? 'lesson-neck' : ''}" viewBox="0 0 ${g.width} ${g.height}" role="${interactive ? 'group' : 'img'}" aria-label="${label}">${neckBase(profile, { g, id, activeString })}${names
+    .filter(p => g.visibleFrets.includes(p.fret) && g.visibleStrings.includes(p.string))
+    .map(p => {
+      const [a, b] = p.fret === 0 ? [g.openStart ?? 0, g.nut] : g.bounds(p.fret),
+        text = noteName(p.midi, notation),
+        w = text.length * 7.2 + 10;
+      return `<g class="neck-cell-name" transform="translate(${(a + b) / 2} ${g.ys[p.string]})"><rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9"/><text text-anchor="middle" dominant-baseline="central">${text}</text></g>`;
+    })
+    .join(
+      '',
+    )}${validPoints.map(p => `<circle class="neck-point" cx="${g.centers[p.fret]}" cy="${g.ys[p.string]}" r="${scrollable || fit ? Math.max(8, 3.8 * (g.visualScale || 1)) : 3.8}" fill="${p.color || 'var(--note-correct)'}"/>${showNames ? noteTagSVG(p, g, notation) : ''}`).join('')}${
     interactive
       ? g.visibleStrings
           .flatMap(string =>
@@ -203,6 +222,8 @@ export function layoutMiniature(svg, profile) {
             physicalScale: Number(svg.dataset.neckPhysical) || 1200,
             height: Number(svg.dataset.neckHeight) || 240,
             minFretWidth: Number(svg.dataset.neckMinWidth) || 40,
+            floorWidth: Number(svg.dataset.neckFloor) || 0,
+            openWidth: Number(svg.dataset.neckOpen) || 18,
             availableWidth:
               svg.dataset.lessonLayout === 'true' ? Number(svg.dataset.neckAvailable) || 0 : 0,
           })

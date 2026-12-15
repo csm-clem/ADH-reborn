@@ -31,6 +31,11 @@
       "id": "level-pages-block-gap-20261215",
       "type": "improvement",
       "text": "Pages de niveau : le trait en double en haut de chaque liste de chapitres disparaît."
+    },
+    {
+      "id": "explorer-onglet-ou-est-20261215",
+      "type": "improvement",
+      "text": "Explorer devient un onglet, entre Arcade et Progrès. Le manche y est à l’échelle réelle et la page tient sur un écran, en portrait comme en paysage. Choisissez une note pour voir toutes ses positions jusqu’à la case 24, avec leur octave ; le bouton Noms écrit le nom de chaque case. Le bouton Retour du navigateur ramène sur Explorer."
     }
   ]
 }
