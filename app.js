@@ -192,9 +192,8 @@ function reviewGuidancePanel() {
     )}</fieldset><button class="button secondary" data-action="review-guidance">Revoir les explications</button><p id="review-guidance-status" role="status"></p></div>`;
 }
 function tipsSetting(state) {
-  const on = state.tips !== false;
-  // Same two-state button as the sound: pressed = tips switched off (crossed-out icon).
-  return `<div class="setting-row settings-item tips-setting"><label for="setting-tips">Astuces<small>${on ? 'Activées' : 'Coupées'} · une courte bulle au bon moment, au plus trois par séance. Les termes soulignés restent toujours touchables.</small></label><button id="setting-tips" class="icon-button" data-action="toggle-tips" aria-label="${on ? 'Couper' : 'Activer'} les astuces" aria-pressed="${!on}">${icon(on ? 'tip' : 'tip-off')}</button></div>`;
+  // Durable preference: the shared switch (docs/DESIGN-SYSTEM.md, « Interrupteur »).
+  return `<div class="setting-row settings-item tips-setting"><label for="setting-tips">Astuces<small>Une courte bulle au bon moment, au plus trois par séance. Les termes soulignés restent toujours touchables.</small></label>${switchControl({ id: 'setting-tips', action: 'toggle-tips', checked: state.tips !== false })}</div>`;
 }
 function settings() {
   const state = appStore.getState();
@@ -369,11 +368,13 @@ ROOT.addEventListener('click', e => {
     case 'review-guidance':
       reviewGuidance();
       break;
-    case 'toggle-tips':
-      appStore.update({ tips: appStore.getState().tips === false });
-      render();
-      document.querySelector('#setting-tips')?.focus({ preventScroll: true });
+    case 'toggle-tips': {
+      const on = appStore.getState().tips === false;
+      appStore.update({ tips: on });
+      // No re-render: the thumb slides and the focus stays on the switch.
+      setSwitch(document.querySelector('#setting-tips'), on);
       break;
+    }
     case 'install-help':
       installGuide();
       break;

@@ -100,7 +100,7 @@ tutoriel > visite > astuce). Trois formes, une seule source de couleurs (`--guid
 
 Budget des astuces automatiques (table `TIP_BUDGET`) : 1 par écran, 3 par séance, 90 s entre
 deux, rien dans la séance de la visite ; trois fermetures rapides = silence de 7 jours. Réglages ›
-Aide : bouton rond « Astuces » à deux états, comme le son (`aria-pressed="true"` = coupées).
+Aide : interrupteur « Astuces » (voir « Interrupteur »), activé par défaut.
 
 ## Modes d’apparence des animations
 

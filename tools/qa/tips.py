@@ -2,8 +2,8 @@
 
 Vérifie : états vides de Progrès, Succès et Arcade ; balise sur ⚙ dans un exercice (paramètre de
 débogage ?tips-preview = dès la première question), sa bulle au clavier et sa mémoire ; terme
-touchable au dos d'une carte de Succès ; interrupteur « Astuces » de Réglages › Aide (bouton rond,
-aria-pressed) qui coupe les balises. Captures au format de l'écran dans les quatre apparences.
+touchable au dos d'une carte de Succès ; interrupteur « Astuces » de Réglages › Aide (role=switch,
+aria-checked) qui coupe les balises. Captures au format de l'écran dans les quatre apparences.
 Le signal « deux touches à côté de la cible » est couvert par tests/tips.test.mjs (nearMiss).
 """
 from playwright.sync_api import sync_playwright
@@ -145,16 +145,20 @@ with sync_playwright() as p:
         assert not errors, errors
         ctx.close()
 
-    # 4. Interrupteur « Astuces » : bouton rond, aria-pressed = coupées, préférence gardée.
+    # 4. Interrupteur « Astuces » : role=switch, aria-checked = activées, préférence gardée.
     ctx, page, errors = open_app(browser, url='?tips-preview')
     nav(page, 'settings')
-    button = page.locator('#setting-tips')
-    assert 'icon-button' in button.get_attribute('class')
-    assert button.get_attribute('aria-pressed') == 'false'
-    button.click()
+    switch = page.locator('#setting-tips')
+    assert switch.get_attribute('role') == 'switch' and 'switch' in switch.get_attribute('class')
+    assert switch.get_attribute('aria-checked') == 'true', 'activées par défaut'
+    page.locator('label[for="setting-tips"]').click()  # le libellé bascule aussi l'interrupteur
     page.wait_for_timeout(200)
-    button = page.locator('#setting-tips')
-    assert button.get_attribute('aria-pressed') == 'true'
+    assert switch.get_attribute('aria-checked') == 'false'
+    switch.focus()
+    page.keyboard.press('Space')
+    assert switch.get_attribute('aria-checked') == 'true'
+    page.keyboard.press('Enter')
+    assert switch.get_attribute('aria-checked') == 'false'
     assert page.evaluate('document.activeElement.id') == 'setting-tips'
     page.evaluate("document.querySelector('#setting-tips').scrollIntoView({block:'center'})")
     page.screenshot(path=str(OUT / 'reglages-astuces-coupees.png'))
