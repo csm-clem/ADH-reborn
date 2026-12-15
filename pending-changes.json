@@ -15,7 +15,7 @@
     {
       "id": "level-pages-block-gap-20261215",
       "type": "improvement",
-      "text": "Pages de niveau : l’en-tête de chaque étape ne touche plus sa liste de chapitres, et le trait en double en haut de la liste disparaît."
+      "text": "Pages de niveau : le trait en double en haut de chaque liste de chapitres disparaît."
     }
   ]
 }
