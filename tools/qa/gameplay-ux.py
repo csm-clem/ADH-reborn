@@ -34,7 +34,7 @@ with sync_playwright() as p:
  q.locator('[data-pilot-action=mute]').focus();q.keyboard.press('Enter');assert q.locator('[data-pilot-action=mute]:focus').count()==1
  q.keyboard.press('Escape');assert not q.locator('.pause-card').count();assert q.locator('[data-pilot-action=pause]:focus').count()==1;checks.append('keyboard board arrows and Escape pause with reachable mute')
  # The reason for a disabled discovery action follows the actual instrument.
- h['launch'](q,'note-4-discover');assert q.locator('[data-pilot-action=practice]').is_disabled();assert 'position' in q.locator('#discovery-condition').inner_text();checks.append('visible discovery condition')
+ h['launch'](q,'note-4-discover');assert q.locator('[data-pilot-action=practice]').is_disabled();assert q.locator('[data-pilot-action=practice]').get_attribute('aria-describedby')=='discovery-progress';assert 'position' in q.locator('#discovery-progress').inner_text();checks.append('visible discovery condition')
  # Existing introductory example receives a visual action cue, without a new screen.
  h['seed'](q,'guitar6','note-4');q.evaluate('''()=>{const key='fretboard-trainer:pilot:stable',s=JSON.parse(localStorage.getItem(key));Object.values(s.profiles)[0].seenInstructions=[];localStorage.setItem(key,JSON.stringify(s))}''');q.reload();q.locator('.chapter-options summary').click();q.locator('[data-pilot-action=start][data-module="mix-4"]').click();assert q.locator('.interaction-cue').count()==1;assert 'roue' in q.locator('.interaction-cue').inner_text();checks.append('first-use cue in existing intro')
  q.locator('[data-pilot-action=home]').click();q.locator('[data-action=settings]:visible').first.click();assert q.locator('.keyboard-help').count()==1

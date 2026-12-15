@@ -56,6 +56,8 @@ for (const file of [
   'guidance.js',
   'product-tour.js',
   'product-tour.css',
+  'exercise-tutorial.js',
+  'exercise-tutorial.css',
   'update.json',
   'index.html',
   'debug-mode.js',

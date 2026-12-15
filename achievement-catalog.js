@@ -91,7 +91,7 @@ const rows = [
     'Toutes ses positions',
     2,
     'landmarks',
-    'Découvrir les positions d’une note, puis réussir Nommer et Retrouver les notes.',
+    'Découvrir les positions d’une note, puis réussir « Nommez ! » et « Retrouvez ! ».',
   ],
   [
     'first-cumulative',
@@ -217,14 +217,14 @@ const rows = [
     'Le mot juste',
     2,
     'landmarks',
-    'Terminer un exercice Nommer à 100 %, sans aide.',
+    'Terminer un exercice « Nommez ! » à 100 %, sans aide.',
   ],
   [
     'perfect-find',
     'Pile sous le doigt',
     2,
     'landmarks',
-    'Terminer un exercice Retrouver à 100 %, sans aide.',
+    'Terminer un exercice « Retrouvez ! » à 100 %, sans aide.',
   ],
   [
     'perfect-natural',

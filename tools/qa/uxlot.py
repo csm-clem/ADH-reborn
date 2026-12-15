@@ -30,7 +30,7 @@ with sync_playwright() as p:
   spelling.select_option(expected);assert spelling.input_value()==expected
   assert q.evaluate("async()=>JSON.parse(localStorage.getItem((await import('./release.js')).STATE_KEY)).accidentals")==expected
  q.locator('dialog[open]').get_by_role('button',name='Fermer').click()
- assert q.locator('.hud-tools button').count()==3
+ assert q.locator('.hud-tools button:not(.tutorial-help)').count()==3
  q.locator('[data-pilot-action=exit]').click()
  q.locator('.sidebar [data-action=achievements]').click();q.locator('[data-success-action=layout]').click();assert q.locator('.is-album').evaluate('e=>getComputedStyle(e).gridTemplateColumns.split(" ").length')==5
  assert q.locator('.is-album .is-musical').count()>0;q.screenshot(path=str(out/'album-landscape.png'),full_page=True)

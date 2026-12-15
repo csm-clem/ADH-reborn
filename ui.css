@@ -30,3 +30,5 @@
 @import url('./launch-transition.css') layer(pages);
 
 @import url('./hud-layout.css') layer(pages);
+
+@import url('./exercise-tutorial.css') layer(pages);

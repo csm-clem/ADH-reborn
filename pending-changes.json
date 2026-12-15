@@ -41,6 +41,11 @@
       "id": "product-tour-interface-20261214",
       "type": "feature",
       "text": "Après le premier réglage, « Bienvenue dans Daily Fretboard Trainer » propose une visite de 30 secondes : Parcours, Arcade et Explorer, Progrès et Succès, puis votre prochaine séance, avec « Lancer ma séance » pour finir. « Plus tard » la repropose une seule fois. Dans Réglages, rubrique Aide, « Revoir les explications » la relance. Les sous-titres de la Progression guidée et de la Pratique ciblée sont réécrits. En paysage sur téléphone, la colonne de navigation défile pour atteindre Succès et Réglages."
+    },
+    {
+      "id": "exercise-tutorial-nommez-20261215",
+      "type": "feature",
+      "text": "Avant le premier exercice « Nommez ! », une courte présentation se joue sur l’écran de l’exercice : la pastille, la roue des réponses, puis le chiffre d’octave quand il compte. Un essai guidé facultatif suit, jamais compté. « Passer » est toujours visible ; le bouton « ? » de l’en-tête la rejoue. Les exercices s’appellent désormais « Nommez ! » et « Retrouvez ! ». L’indication de corde n’apparaît plus qu’après deux erreurs de suite, sans pénalité. « Boutons de réponse » devient « Répondre avec des boutons »."
     }
   ]
 }
