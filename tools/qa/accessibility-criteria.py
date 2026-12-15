@@ -22,7 +22,7 @@ with sync_playwright() as p:
   assert all(s['glyph']==('★' if s['earned'] else '☆') for s in stars),(theme,stars)
  page.clock.resume();page.goto(BASE);page.wait_for_timeout(300)
  page.get_by_role('button',name='Réglages').first.click();page.wait_for_timeout(300)
- assert page.locator('summary',has_text='Utiliser le clavier').count()==1
- assert not small(page,'.shell details > summary'),small(page,'.shell details > summary')
+ assert page.locator('.srow-link',has_text='Utiliser le clavier').count()==1
+ assert not small(page,'.srow-link,.srow-info'),small(page,'.srow-link,.srow-info')
  assert not errors,errors;b.close()
-print('Cibles de 44 px (étoiles, record, résumés des Réglages) et étoiles à 3:1 dans les 4 apparences.')
+print('Cibles de 44 px (étoiles, record, lignes des Réglages) et étoiles à 3:1 dans les 4 apparences.')

@@ -114,7 +114,7 @@ with sync_playwright() as p:
  # Debug must exercise the full beta without replacing a real saved result.
  seed(page);before=page.evaluate("localStorage.getItem('fretboard-trainer:pilot:stable')")
  page.locator('[data-action=settings]:visible').first.click();page.locator('[data-action=debug]').click()
- assert 'Simulation active' in page.locator('body').inner_text()
+ assert page.locator('#setting-debug').get_attribute('aria-checked')=='true' and 'Simulation débug' in page.locator('.debug-notice').inner_text()
  page.locator('[data-action=home]:visible').first.click()
  page.locator('[data-pilot-action=beta-branch][data-id=guided]').click();page.locator('[data-pilot-action=beta-route][data-id=guided]').click();assert '40 / 40' in page.locator('.route-summary').inner_text()
  assert page.evaluate("localStorage.getItem('fretboard-trainer:pilot:stable')")==before

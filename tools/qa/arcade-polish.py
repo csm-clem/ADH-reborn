@@ -42,7 +42,7 @@ with sync_playwright() as p:
  detail=q.locator('#qa-result .progress-selection').inner_text();assert 'Précision' in detail and 'Plus rapide' in detail and 'Délais dépassés' in detail and 'moyenne de la partie' in detail
  q.screenshot(path=str(out/'result-map.png'),full_page=True)
  q.evaluate('document.querySelector("#qa-result").remove()')
- q.locator('.mobile-nav [data-action=settings]').click();q.locator('#reset-tuning').select_option(keys[1]);q.locator('[data-action=reset-instrument]').click()
+ q.locator('.mobile-nav [data-action=settings]').click();q.locator('[data-sheet=reset]').click();q.locator('#reset-tuning').select_option(keys[1]);q.locator('[data-action=reset-instrument]').click()
  dialog=q.locator('.reset-progress-dialog');assert 'cet accordage' in dialog.inner_text() and 'autres accordages' in dialog.inner_text()
  dialog.locator('[data-reset-ack]').check();dialog.locator('[data-reset-confirm]').click()
  saved=q.evaluate('''async()=>JSON.parse(localStorage.getItem((await import('./release.js')).PILOT_KEY)).profiles''')

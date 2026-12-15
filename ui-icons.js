@@ -13,6 +13,7 @@ const icons = {
   settings:
     '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
   arrow: '<path d="M5 12h14m-5-5 5 5-5 5"/>',
+  chevron: '<path d="m10 6 6 6-6 6"/>',
   back: '<path d="m14 6-6 6 6 6"/>',
   play: '<path d="m9 5 11 7-11 7z"/>',
   check: '<path d="m5 12 4 4L19 6"/>',

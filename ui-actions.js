@@ -26,6 +26,36 @@ export function switchControl({ id, action, attribute = 'data-action', checked, 
   if (!/^data-[a-z-]+$/.test(attribute)) throw new TypeError('Invalid action attribute');
   return `<button type="button" class="switch"${id ? ` id="${esc(id)}"` : ''} role="switch" aria-checked="${!!checked}" ${attribute}="${esc(action)}"${label ? ` aria-label="${esc(label)}"` : ''}><span class="switch-thumb"></span></button>`;
 }
+/**
+ * Choix en pastilles (docs/DESIGN-SYSTEM.md, « Choix en pastilles ») : deux à quatre options
+ * courtes et exclusives, sur une ligne de réglage. Groupe radio : aria-checked, une seule
+ * pastille dans l'ordre de tabulation, flèches pour changer (bindSegmented). Options :
+ * [valeur, texte affiché, nom accessible facultatif].
+ */
+export function segmentedControl({ action, attribute = 'data-action', label, value, options }) {
+  if (!/^data-[a-z-]+$/.test(attribute)) throw new TypeError('Invalid action attribute');
+  return `<div class="seg" role="radiogroup" aria-label="${esc(label)}">${options
+    .map(
+      ([v, text, name]) =>
+        `<button type="button" role="radio" aria-checked="${v === value}" tabindex="${v === value ? 0 : -1}" ${attribute}="${esc(action)}" data-value="${esc(v)}"${name ? ` aria-label="${esc(name)}" title="${esc(name)}"` : ''}>${esc(text)}</button>`,
+    )
+    .join('')}</div>`;
+}
+/** Flèches dans un choix en pastilles : la pastille voisine reçoit le focus et est choisie. */
+export function bindSegmented(doc = globalThis.document) {
+  const key = e => {
+    const b = e.target.closest?.('.seg [role="radio"]');
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!b || !step) return;
+    const items = [...b.parentElement.querySelectorAll('[role="radio"]:not(:disabled)')],
+      next = items[(items.indexOf(b) + step + items.length) % items.length];
+    e.preventDefault();
+    next.focus();
+    next.click();
+  };
+  doc.addEventListener('keydown', key);
+  return () => doc.removeEventListener('keydown', key);
+}
 /** Sets a switch's state without re-rendering, so the thumb slides. */
 export function setSwitch(button, checked) {
   button?.setAttribute('aria-checked', String(!!checked));
@@ -160,9 +190,11 @@ export function bindInputModality(doc = globalThis.document) {
   doc.addEventListener('keydown', keyboard, true);
   doc.addEventListener('pointerdown', pointer, true);
   doc.addEventListener('touchstart', touch, { passive: true });
-  const unbindSwitches = bindSwitches(doc);
+  const unbindSwitches = bindSwitches(doc),
+    unbindSegmented = bindSegmented(doc);
   return () => {
     unbindSwitches();
+    unbindSegmented();
     doc.removeEventListener('keydown', keyboard, true);
     doc.removeEventListener('pointerdown', pointer, true);
     doc.removeEventListener('touchstart', touch, { passive: true });

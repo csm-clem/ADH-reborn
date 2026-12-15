@@ -1002,3 +1002,11 @@ p {
   width: 21px;
   height: 21px;
 }
+.srow .voice-controls select {
+  max-width: 170px;
+}
+@media (max-width: 380px) {
+  .srow .voice-controls select {
+    max-width: 128px;
+  }
+}

@@ -39,7 +39,7 @@ with sync_playwright() as p:
  # Fill a few representative positions, including durable statistics only.
  page.evaluate('''()=>{const key='fretboard-trainer:pilot:stable',s=JSON.parse(localStorage.getItem(key)),d=Object.values(s.profiles)[0];d.session=null;d.attempts=[];d.evidence={version:1,activities:{},coverage:{name:[],find:[]},records:{},processed:[],stats:{'0:0':{name:{total:3,correct:3},find:{total:3,correct:3}},'1:1':{name:{total:10,correct:9},find:{total:10,correct:9}},'2:2':{name:{total:3,correct:1},find:{total:3,correct:2}}}};localStorage.setItem(key,JSON.stringify(s));}''');page.reload();page.locator('[data-action=stats]:visible').first.click()
  for theme in ['light','dark','accessible','paper']:
-  page.locator('[data-action=settings]:visible').first.click();page.locator(f'input[name=theme][value={theme}]').check();page.locator('[data-action=stats]:visible').first.click()
+  page.locator('[data-action=settings]:visible').first.click();page.locator('[data-sheet=theme]').click();page.locator(f'input[name=theme][value={theme}]').check();page.keyboard.press('Escape');page.locator('[data-action=stats]:visible').first.click()
   for w,h in [(390,844),(1440,1100)]:
    page.set_viewport_size({'width':w,'height':h});page.wait_for_timeout(80)
    metrics=page.locator('.progress-scrollbar').evaluate('e=>{const m=document.querySelector(".progress-map");return {actual:parseFloat(e.style.getPropertyValue("--scroll-thumb"))/e.clientWidth,expected:m.clientWidth/m.scrollWidth}}')

@@ -1,6 +1,12 @@
 import { RATING_HELP } from './rating.js';
 import { ExplorerController } from './explorer.js';
-import { gameKeyboard, bindInputModality, switchControl, setSwitch } from './ui-actions.js';
+import {
+  gameKeyboard,
+  bindInputModality,
+  switchControl,
+  setSwitch,
+  segmentedControl,
+} from './ui-actions.js';
 import { icon } from './ui-icons.js';
 import { accidentalsArticle } from './spelling-guide.js';
 import { bindDetailsMotion } from './details-motion.js';
@@ -23,7 +29,7 @@ import { debugAvailable } from './debug-mode.js';
 // debug:end
 import { bugReportPanel, BugReportController, bugConfiguration } from './bug-report.js';
 import { AchievementsController } from './achievements-ui.js';
-import { themeChoices } from './themes.js';
+import { themeChoices, themeName } from './themes.js';
 import { renderView } from './dom-view.js';
 import { noteName, pitchLabel, notationFor, INSTRUMENTS } from './core.js';
 import { appStore } from './services/app-store.js';
@@ -74,6 +80,11 @@ function syncFullscreen(active) {
   for (const b of document.querySelectorAll(
     '[data-action="fullscreen"],[data-pilot-action="fullscreen"],[data-arcade-action="fullscreen"]',
   )) {
+    // Réglages : interrupteur (la pastille glisse) ; en jeu : bouton rond.
+    if (b.classList.contains('switch')) {
+      setSwitch(b, active);
+      continue;
+    }
     b.innerHTML = b.dataset.action
       ? fullscreenContent(active)
       : icon(active ? 'fullscreen-exit' : 'fullscreen');
@@ -88,12 +99,21 @@ function octaveNotationNote() {
   const link = OCTAVE_ARTICLE_URL
     ? ` <a href="${esc(OCTAVE_ARTICLE_URL)}" target="_blank" rel="noopener">Pourquoi ? →</a>`
     : '';
-  return `<p class="muted setting-note" data-octave-note>${pitchLabel(40, 'latin')} en Do · Ré · Mi = ${pitchLabel(40, 'international')} en C · D · E : même son, autre chiffre. Changer de notation ne change ni les sons, ni les cases, ni vos progrès.${link}</p>`;
+  return `<p data-octave-note>${pitchLabel(40, 'latin')} en Do · Ré · Mi = ${pitchLabel(40, 'international')} en C · D · E : même son, autre chiffre. Changer de notation ne change ni les sons, ni les cases, ni vos progrès.${link}</p>`;
 }
 // debug:start (retiré par tools/package.mjs --production)
 function debugPanel() {
   if (!debugAvailable(RELEASE)) return '';
-  return `<section class="panel debug-panel"><h2>Mode débug <small>· réservé à la v0</small></h2><p>${pilot.debugActive ? 'Simulation active : tous les exercices sont réussis à 100 % et tous les succès disponibles sont débloqués.' : 'Testez un parcours terminé et sa collection complète, pour cet instrument.'} Vos vrais résultats restent conservés. La simulation disparaît aussi au rechargement.</p><button class="button ${pilot.debugActive ? 'secondary' : 'quiet-button'}" data-action="debug" aria-pressed="${!!pilot.debugActive}">${pilot.debugActive ? 'Retrouver mes vrais résultats' : 'Simuler un parcours à 100 %'}</button></section>`;
+  return settingsGroup(
+    'Mode débug',
+    switchRow({
+      id: 'setting-debug',
+      action: 'debug',
+      checked: !!pilot.debugActive,
+      label: 'Simuler un parcours à 100 %',
+      hint: 'Réservé à la v0. Vos vrais résultats restent conservés.',
+    }),
+  );
 }
 // debug:end
 async function toggleFullscreen() {
@@ -180,7 +200,7 @@ function resetTuningOptions(instrumentId) {
   );
 }
 function reviewGuidancePanel() {
-  return `<div class="settings-item review-guidance"><h3>Revoir les explications</h3><fieldset><legend>Choisissez ce qui sera montré de nouveau.</legend>${[
+  return `<fieldset><legend>Choisissez ce qui sera montré de nouveau.</legend>${[
     ['tour', 'La visite de l’interface', true],
     ['tip', 'Les astuces', false],
     ['tutorial', 'Les présentations d’exercice', false],
@@ -191,16 +211,60 @@ function reviewGuidancePanel() {
     )
     .join(
       '',
-    )}</fieldset><button class="button secondary" data-action="review-guidance">Revoir les explications</button><p id="review-guidance-status" role="status"></p></div>`;
+    )}</fieldset><button class="button secondary" data-action="review-guidance">Revoir les explications</button><p id="review-guidance-status" role="status"></p>`;
 }
-function tipsSetting(state) {
-  // Durable preference: the shared switch (docs/DESIGN-SYSTEM.md, « Interrupteur »).
-  return `<div class="setting-row settings-item tips-setting"><label for="setting-tips">Astuces<small>Une courte bulle au bon moment, au plus trois par séance. Les termes soulignés restent toujours touchables.</small></label>${switchControl({ id: 'setting-tips', action: 'toggle-tips', checked: state.tips !== false })}</div>`;
+/* Réglages : une seule liste groupée (organisation A, validée le 15 déc. 2026). Les actions rares
+   et les explications s'ouvrent dans une fenêtre (dialog.sheet), gardée ouverte entre deux rendus
+   (data-dialog-owned). Composants : docs/DESIGN-SYSTEM.md, « Liste de réglages ». */
+function settingsGroup(title, rows, note = '') {
+  return `<section class="sgroup"><h2>${title}</h2><div class="slist">${rows}</div>${note}</section>`;
+}
+function infoButton(sheet, label) {
+  return `<button type="button" class="srow-info" data-action="open-sheet" data-sheet="${sheet}" aria-label="${label}" title="${label}">${icon('info')}</button>`;
+}
+function switchRow({ id, action, checked, label, hint = '' }) {
+  return `<div class="srow"><label class="srow-label" for="${id}">${label}${hint ? `<small>${hint}</small>` : ''}</label>${switchControl({ id, action, checked })}</div>`;
+}
+function linkRow({ label, action = 'open-sheet', sheet = '', value = '', href = '' }) {
+  const inner = `<span class="srow-label">${label}</span>${value ? `<span class="srow-value">${value}</span>` : ''}<span class="srow-chev">${icon('chevron')}</span>`;
+  return href
+    ? `<a class="srow srow-link" href="${esc(href)}">${inner}</a>`
+    : `<button type="button" class="srow srow-link" data-action="${action}"${sheet ? ` data-sheet="${sheet}"` : ''}>${inner}</button>`;
+}
+function settingsSheet(id, title, body) {
+  return `<dialog class="sheet" id="sheet-${id}" data-dialog-owned aria-labelledby="sheet-${id}-title"><div class="sheet-head"><h2 id="sheet-${id}-title">${title}</h2><button type="button" class="icon-button" data-action="close-sheet" aria-label="Fermer" title="Fermer">${icon('close')}</button></div><div class="sheet-body">${body}</div></dialog>`;
 }
 function settings() {
-  const state = appStore.getState();
-  return shell(
-    `<div class="page-heading"><div><h1>Réglages</h1></div></div>${debugPanel()}<section class="panel"><h2>Instrument</h2><div class="profile-card"><button class="icon-button accent profile-audio" data-action="preview-tuning" aria-label="Écouter mon accordage" title="Écouter mon accordage" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button><div><strong>${esc(state.profile.label)}</strong><small>${state.profile.tuning.map(n => esc(pitchLabel(n, notationFor(state)))).join(' · ')}</small></div></div><button class="text-button" data-action="edit-profile">Changer d’instrument ou d’accordage</button><p class="muted">Les résultats restent associés à chaque configuration.</p><div class="setting-row"><label for="setting-notation">Noms des notes</label><select id="setting-notation"><option value="international" ${state.notation === 'international' ? 'selected' : ''}>C · D · E</option><option value="latin" ${state.notation === 'latin' ? 'selected' : ''}>Do · Ré · Mi</option></select></div>${octaveNotationNote()}<div class="setting-row"><label for="setting-accidentals">Notes altérées<small>Change les noms affichés, sans changer les sons.</small></label><select id="setting-accidentals"><option value="sharp" ${state.accidentals === 'sharp' ? 'selected' : ''}>Dièses ♯</option><option value="flat" ${state.accidentals === 'flat' ? 'selected' : ''}>Bémols ♭</option><option value="mixed" ${state.accidentals === 'mixed' ? 'selected' : ''}>Mixte ♯♭</option></select></div><button class="text-button" data-action="accidentals-help">Dièses, bémols et mode mixte : les comprendre →</button></section><section class="panel"><h2>Jeu et son</h2><button class="button secondary" data-action="fullscreen" aria-pressed="${!!document.fullscreenElement}">${fullscreenContent()}</button><div class="setting-row"><label for="setting-sound">Son de toute l’application<small>Notes, démonstrations et mélodies.</small></label>${switchControl({ id: 'setting-sound', action: 'mute-global', checked: state.sound })}</div><div class="setting-row"><label for="setting-voice">Son de l’instrument</label><div class="voice-controls"><select id="setting-voice">${[
+  const state = appStore.getState(),
+    version = CHANNEL === 'sandbox' ? esc(DISPLAY_VERSION) : releaseLabel(RELEASE);
+  const instrument = settingsGroup(
+    'Instrument',
+    `<div class="srow"><button class="icon-button accent profile-audio" data-action="preview-tuning" aria-label="Écouter mon accordage" title="Écouter mon accordage" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button><span class="srow-label"><strong>${esc(state.profile.label)}</strong><small>${state.profile.tuning.map(n => esc(pitchLabel(n, notationFor(state)))).join(' · ')}</small></span><button type="button" class="button secondary compact" data-action="edit-profile" aria-label="Changer d’instrument ou d’accordage">Changer</button></div><div class="srow"><span class="srow-label">Noms des notes ${infoButton('notation', 'Noms des notes : en savoir plus')}</span>${segmentedControl(
+      {
+        action: 'set-notation',
+        label: 'Noms des notes',
+        value: state.notation,
+        options: [
+          ['international', 'C D E'],
+          ['latin', 'Do Ré Mi'],
+        ],
+      },
+    )}</div><div class="srow"><span class="srow-label">Notes altérées ${infoButton('accidentals', 'Notes altérées : les comprendre')}</span>${segmentedControl(
+      {
+        action: 'set-accidentals',
+        label: 'Notes altérées',
+        value: state.accidentals,
+        options: [
+          ['sharp', '♯', 'Dièses'],
+          ['flat', '♭', 'Bémols'],
+          ['mixed', '♯♭', 'Mixte'],
+        ],
+      },
+    )}</div>`,
+  );
+  const sound = settingsGroup(
+    'Son',
+    `${switchRow({ id: 'setting-sound', action: 'mute-global', checked: state.sound, label: 'Son', hint: 'Notes, démonstrations et mélodies' })}<div class="srow"><label class="srow-label" for="setting-voice">Son de l’instrument</label><div class="voice-controls"><select id="setting-voice">${[
       ['auto', 'Automatique'],
       ['guitar-acoustic', 'Guitare acoustique'],
       ['guitar-clean', 'Guitare électrique clean'],
@@ -213,7 +277,64 @@ function settings() {
       )
       .join(
         '',
-      )}</select><button class="icon-button" data-action="preview-voice" aria-label="Écouter le son sélectionné" title="Écouter le son sélectionné" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button></div></div></section><section class="panel appearance-panel" aria-label="Apparence">${themeChoices(state.theme)}</section><section class="panel settings-separated"><h2>Sauvegardes et mises à jour</h2><div class="settings-item"><h3>Mises à jour</h3><p class="version-label">${CHANNEL === 'sandbox' ? 'Bac à sable · ' + esc(DISPLAY_VERSION) : 'Version ' + releaseLabel(RELEASE)}</p>${CHANNEL === 'sandbox' ? `<p>Copie expérimentale : ses réglages et sa progression sont séparés du live.</p><details><summary>Informations techniques</summary><p>${esc(BUILD_ID)} : numéro d’archive puis empreinte du code. La version de cet essai est ${esc(DISPLAY_VERSION)}.</p></details><p><a class="button secondary" href="${esc(sandboxHistoryURL())}">Historique des essais</a></p>` : ''}</div><div class="settings-item"><h3>Journal</h3><button class="text-button" data-action="changelog">Journal des modifications →</button></div><div class="settings-item"><h3>Exporter et importer</h3><p>Vos progrès restent enregistrés sur cet appareil entre les mises à jour, même sans compte. Exportez une sauvegarde pour les garder aussi ailleurs.</p><div class="button-row"><button class="button secondary" data-action="export">${icon('download')} Exporter mes progrès</button><button class="button secondary" data-action="choose-import">${icon('upload')} Importer une sauvegarde</button><input type="file" id="import-file" accept="application/json,.json" hidden></div></div><div class="settings-item"><h3>Réinitialiser une progression</h3><label class="visually-hidden" for="reset-instrument">Instrument</label><select id="reset-instrument">${INSTRUMENTS.map(i => `<option value="${i.id}" ${i.id === state.profile.instrumentId ? 'selected' : ''}>${esc(i.name)} ${i.strings} cordes</option>`).join('')}</select><label class="visually-hidden" for="reset-tuning">Accordage</label><select id="reset-tuning">${resetTuningOptions(state.profile.instrumentId)}</select><p><button class="button secondary" data-action="reset-instrument">Réinitialiser cet accordage</button></p><p id="reset-scope-hint" role="status">Seul l’accordage sélectionné sera effacé.</p></div></section><section class="panel help-panel settings-separated"><h2>Aide</h2><details class="keyboard-help settings-item"><summary>Utiliser le clavier</summary><p>Tab et Maj + Tab : passer d’un bouton à l’autre. Entrée ou Espace : choisir.</p><p>Sur le manche : flèches pour changer de corde ou de case ; Début et Fin pour les extrémités. Entrée ou Espace pour jouer.</p><p>Échap : mettre en pause ou reprendre. Dans une fenêtre : Échap pour fermer.</p></details>${tipsSetting(state)}${reviewGuidancePanel()}${bugReportPanel().replace('<section class="panel bug-report-entry">', '<div class="bug-report-entry settings-item">').replace('<h2>Un problème ?</h2>', '<h3>Un problème ?</h3>').replace('</section>', '</div>')}<div class="settings-item"><h3>Installer ${esc(APP_NAME)}</h3><p>Lancez le jeu depuis votre écran d’accueil. Après le chargement complet, vous pouvez jouer sans connexion.</p><div id="pwa-state" class="notice">${navigator.serviceWorker?.controller ? 'Les fichiers du jeu sont disponibles hors ligne.' : 'Préparation du mode hors ligne… Une connexion est nécessaire au premier chargement.'}</div>${installPrompt ? '<button class="button primary" data-action="install">Installer l’application</button>' : '<button class="button secondary" data-action="install-help">Installer sur iPhone · Comment faire ?</button>'}</div></section>`,
+      )}</select><button class="icon-button" data-action="preview-voice" aria-label="Écouter le son sélectionné" title="Écouter le son sélectionné" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button></div></div>`,
+  );
+  const display = settingsGroup(
+    'Affichage',
+    `${linkRow({ label: 'Apparence', sheet: 'theme', value: themeName(state.theme) })}${switchRow({ id: 'setting-tips', action: 'toggle-tips', checked: state.tips !== false, label: 'Astuces', hint: 'Une courte bulle au bon moment' })}${switchRow({ id: 'setting-fullscreen', action: 'fullscreen', checked: !!document.fullscreenElement, label: 'Plein écran' })}`,
+  );
+  const help = settingsGroup(
+    'Aide',
+    `${linkRow({ label: 'Revoir les explications', sheet: 'review' })}${linkRow({ label: 'Utiliser le clavier', sheet: 'keyboard' })}${linkRow({ label: 'Signaler un bug', action: 'report-bug' })}${linkRow({ label: `Installer l’application`, sheet: 'install' })}`,
+  );
+  const backups = settingsGroup(
+    'Sauvegardes',
+    `${linkRow({ label: 'Exporter mes progrès', sheet: 'export' })}${linkRow({ label: 'Importer une sauvegarde', sheet: 'import' })}${linkRow({ label: 'Réinitialiser une progression', sheet: 'reset' })}`,
+  );
+  const versionGroup = settingsGroup(
+    'Version',
+    `${linkRow({ label: 'Journal des modifications', action: 'changelog', value: version })}${CHANNEL === 'sandbox' ? linkRow({ label: 'Historique des essais', href: sandboxHistoryURL(), value: 'Bac à sable' }) : ''}`,
+    CHANNEL === 'sandbox'
+      ? `<p class="slist-note version-label" title="${esc(BUILD_ID)} : numéro d’archive puis empreinte du code">Bac à sable · ${esc(DISPLAY_VERSION)} · copie expérimentale : ses réglages et sa progression sont séparés du live.</p>`
+      : '',
+  );
+  const sheets = [
+    settingsSheet('notation', 'Noms des notes', octaveNotationNote()),
+    settingsSheet(
+      'accidentals',
+      'Notes altérées',
+      `<p>Change les noms affichés, sans changer les sons.</p><button class="button secondary" data-action="accidentals-help">Dièses, bémols et mode mixte : les comprendre</button>`,
+    ),
+    settingsSheet('theme', 'Apparence', themeChoices(state.theme)),
+    settingsSheet('review', 'Revoir les explications', reviewGuidancePanel()),
+    settingsSheet(
+      'keyboard',
+      'Utiliser le clavier',
+      `<p>Tab et Maj + Tab : passer d’un bouton à l’autre. Entrée ou Espace : choisir.</p><p>Sur le manche : flèches pour changer de corde ou de case ; Début et Fin pour les extrémités. Entrée ou Espace pour jouer.</p><p>Échap : mettre en pause ou reprendre. Dans une fenêtre : Échap pour fermer.</p>`,
+    ),
+    settingsSheet(
+      'install',
+      `Installer ${esc(APP_NAME)}`,
+      `<p>Lancez le jeu depuis votre écran d’accueil. Après le chargement complet, vous pouvez jouer sans connexion.</p><p id="pwa-state" class="notice">${navigator.serviceWorker?.controller ? 'Les fichiers du jeu sont disponibles hors ligne.' : 'Préparation du mode hors ligne… Une connexion est nécessaire au premier chargement.'}</p>${installPrompt ? '<button class="button primary" data-action="install">Installer l’application</button>' : '<button class="button secondary" data-action="install-help">Installer sur iPhone · Comment faire ?</button>'}`,
+    ),
+    settingsSheet(
+      'export',
+      'Exporter mes progrès',
+      `<p>Vos progrès restent enregistrés sur cet appareil entre les mises à jour, même sans compte. Exportez une sauvegarde pour les garder aussi ailleurs.</p><button class="button secondary" data-action="export">${icon('download')} Exporter mes progrès</button>`,
+    ),
+    settingsSheet(
+      'import',
+      'Importer une sauvegarde',
+      `<p>Choisissez le fichier exporté depuis cet appareil ou un autre. Il remplace la progression actuelle, après confirmation.</p><button class="button secondary" data-action="choose-import">${icon('upload')} Choisir un fichier</button>`,
+    ),
+    settingsSheet(
+      'reset',
+      'Réinitialiser une progression',
+      `<label for="reset-instrument">Instrument</label><select id="reset-instrument">${INSTRUMENTS.map(i => `<option value="${i.id}" ${i.id === state.profile.instrumentId ? 'selected' : ''}>${esc(i.name)} ${i.strings} cordes</option>`).join('')}</select><label for="reset-tuning">Accordage</label><select id="reset-tuning">${resetTuningOptions(state.profile.instrumentId)}</select><p id="reset-scope-hint" role="status">Seul l’accordage sélectionné sera effacé.</p><button class="button secondary" data-action="reset-instrument">Réinitialiser cet accordage</button>`,
+    ),
+  ].join('');
+  return shell(
+    `<div class="page-heading"><div><h1>Réglages</h1></div></div><div class="settings-list">${instrument}${sound}${display}${help}${backups}${versionGroup}${debugPanel()}</div><input type="file" id="import-file" accept="application/json,.json" hidden>${sheets}`,
   );
 }
 function setSound(sound) {
@@ -306,9 +427,32 @@ function renderPage() {
 ROOT.addEventListener('click', e => {
   const state = appStore.getState(),
     button = e.target.closest('[data-action]');
+  // A tap on the backdrop of a settings window closes it (the click targets the dialog itself).
+  if (e.target.matches?.('dialog.sheet[open]')) {
+    const r = e.target.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+      e.target.close();
+    return;
+  }
   if (!button) return;
   e.preventDefault();
   switch (button.dataset.action) {
+    case 'open-sheet':
+      ROOT.querySelector(`#sheet-${button.dataset.sheet}`)?.showModal();
+      break;
+    case 'close-sheet':
+      button.closest('dialog')?.close();
+      break;
+    case 'set-notation':
+    case 'set-accidentals': {
+      const key = button.dataset.action.slice(4);
+      if (state[key] !== button.dataset.value) {
+        appStore.update({ [key]: button.dataset.value });
+        render();
+      }
+      ROOT.querySelector(`[data-action="${button.dataset.action}"][aria-checked="true"]`)?.focus();
+      break;
+    }
     case 'accidentals-help':
       setScreen('accidentals-help');
       break;
@@ -423,6 +567,7 @@ ROOT.addEventListener('click', e => {
           pilot.storageError = false;
         },
         done: () => {
+          ROOT.querySelector('#sheet-reset')?.close();
           setScreen('settings');
           toast(
             profileKey === null
@@ -899,6 +1044,7 @@ function reviewGuidance() {
         r: (appStore.getState().guidance.seen[TOUR_ID]?.r || 0) + 1,
       }),
     });
+    ROOT.querySelector('#sheet-review')?.close();
     setScreen('home');
     requestAnimationFrame(() => offerTour({ direct: true }));
     return;

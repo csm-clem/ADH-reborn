@@ -69,9 +69,9 @@ Règles :
 
 Quel contrôle pour quel besoin :
 
-- **Interrupteur** (`.switch`, `role="switch"`, `aria-checked`) : préférence durable, dans les Réglages (Son de toute l’application, Astuces), y compris la fenêtre Réglages ouverte depuis la pause. ON = réglage actif (son actif).
+- **Interrupteur** (`.switch`, `role="switch"`, `aria-checked`) : préférence durable, dans les Réglages (Son, Astuces, Plein écran), y compris la fenêtre Réglages ouverte depuis la pause. ON = réglage actif (son actif).
 - **Bouton rond à deux états** (`aria-pressed`) : action immédiate en jeu (son, pause). Inchangé.
-- **Bouton** : action ponctuelle. Plein écran reste un bouton.
+- **Bouton** : action ponctuelle. Plein écran est un interrupteur dans la page Réglages (15 déc. 2026) et reste un bouton rond en jeu.
 
 Le libellé de la ligne (`<label for>`) bascule l’interrupteur ; le texte secondaire ne répète pas l’état (pas de « Activé · » ni « Coupé · »). Markup : `switchControl()` de `ui-actions.js` ; pour changer l’état sans nouveau rendu (la pastille glisse), `setSwitch()`.
 
@@ -85,6 +85,16 @@ Le libellé de la ligne (`<label for>`) bascule l’interrupteur ; le texte seco
 | Désactivé | Même gris en ON et en OFF (`--disabled-*`) : la position de la pastille porte l’état |
 
 Mesures : piste 64 × 28 px, pastille en capsule 36 × 22 px, zone de toucher étendue à 72 × 46 px. La pastille glisse en 300 ms avec un léger rebond ; elle suit le doigt quand on la fait glisser (`bindSwitches()`, branché par `bindInputModality`). Mouvement réduit : ni glissement ni enfoncement. En Studio nuit, la pastille est claire en OFF et sombre en ON. Aucun jeton dédié : tout vient des jetons existants, dans les quatre apparences.
+
+## Liste de réglages et choix en pastilles (validés le 15 décembre 2026)
+
+La page Réglages est une seule liste groupée (organisation A) : titres de groupe en gris, puis des lignes de 56 px séparées d’un filet (`.settings-list`, `.sgroup`, `.slist`, `.srow`, dans `components.css`).
+
+- **Ligne de réglage** : libellé à gauche, contrôle à droite (interrupteur, choix en pastilles, liste). Un sous-titre seulement s’il tient en quelques mots ; une explication plus longue va derrière ⓘ (`.srow-info`, 44 px), qui ouvre une fenêtre.
+- **Ligne-lien** (`.srow-link`, chevron ›) : action rare ou détail (Apparence, Exporter, Réinitialiser…). Elle ouvre une fenêtre `dialog.sheet` (✕, Échap ou toucher hors de la fenêtre pour fermer) ou une page. Survol à la souris seulement ; appui = fond `--surface-soft` ; focus = anneau intérieur.
+- **Choix en pastilles** (`.seg`, `role="radiogroup"`, boutons `role="radio"` + `aria-checked`) : deux à quatre options courtes et exclusives (Noms des notes, Notes altérées). Choisie = fond `--purple-soft`, bordure `--pressed-border`, texte en gras ; appui 97 % ; une seule pastille dans l’ordre de tabulation, flèches pour changer. Markup : `segmentedControl()` de `ui-actions.js`. Planche : `component-gallery.html?specimen=states`.
+
+Aucun nouveau jeton : tout vient de `tokens.css`, dans les quatre apparences.
 
 Une page peut positionner un bouton, définir sa largeur ou l’aligner dans une grille. Elle ne redéfinit pas sa couleur, son fond, son arrondi, sa police ou ses états. Pour un nouveau besoin visuel, ajouter une variante dans `components.css` puis la montrer dans la galerie ; ne pas ajouter un sélecteur du type `.nouvelle-page .button { border-radius:… }`.
 

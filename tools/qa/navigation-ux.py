@@ -24,10 +24,13 @@ with sync_playwright() as p:
  q.wait_for_function("[...document.querySelectorAll('details')].every(d=>d.getAnimations().every(a=>a.playState!=='running'))")
  stage.locator('.lesson-row').first.scroll_into_view_if_needed();stage.locator('.lesson-row').first.focus();q.wait_for_timeout(160);scroll=q.evaluate('scrollY');stage.locator('.lesson-row').first.click();q.go_back();q.wait_for_selector('.guided-stage');q.wait_for_timeout(180);assert q.locator('.guided-stage').last.get_attribute('open') is not None;assert abs(q.evaluate('scrollY')-scroll)<5;checks.append('guided accordion and scroll restored')
  q.locator('[data-action=stats]:visible').first.click();assert q.locator('.study-card').count()==0;assert q.locator('h1').count()==1;checks.append('progress has no next-session card (removed 15 Dec 2026)')
- q.locator('[data-action=settings]:visible').first.click();assert q.locator('.content > .panel').first.get_attribute('class')=='panel debug-panel'
- assert q.locator('h2').all_text_contents()==['Mode débug · réservé à la v0','Instrument','Jeu et son','Sauvegardes et mises à jour','Aide'];assert q.locator('.appearance-panel legend').inner_text()=='Apparence';checks.append('settings grouped, debug still first')
+ q.locator('[data-action=settings]:visible').first.click()
+ # Réglages, organisation A (15 déc. 2026) : une seule liste groupée, le mode débug en dernier.
+ assert q.locator('.sgroup > h2').all_text_contents()==['Instrument','Son','Affichage','Aide','Sauvegardes','Version','Mode débug'],q.locator('.sgroup > h2').all_text_contents();checks.append('settings: one grouped list, debug last')
  for theme in ['light','dark','accessible','paper']:
-  q.locator(f'input[name=theme][value={theme}]').check();q.wait_for_timeout(200)
+  q.locator('[data-sheet=theme]').click();q.locator(f'input[name=theme][value={theme}]').check();q.wait_for_timeout(200)
+  assert q.locator('#sheet-theme').evaluate('d=>d.open'),'theme window stays open after a change'
+  q.keyboard.press('Escape');assert not q.locator('dialog[open]').count()
   for width,height in [(320,568),(390,844),(844,390),(1024,768),(1366,768),(1440,900)]:
    q.set_viewport_size({'width':width,'height':height});q.wait_for_timeout(200)
    assert q.evaluate('document.documentElement.scrollWidth<=innerWidth'),(theme,width,'overflow')
