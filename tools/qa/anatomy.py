@@ -21,7 +21,7 @@ errors = []; checks = []
 
 def open_gd01(q, inst):
     h['seed'](q, inst)
-    q.locator('[data-pilot-action=beta-branch][data-id=beginner]').click()
+    q.locator('[data-pilot-action=beta-branch][data-id=guided]').click()
     q.locator('[data-pilot-action=beta-route][data-id=beginner]').click()
     q.locator('[data-pilot-action=beta-chapter][data-id=gd-01]').click()
     q.wait_for_selector('.anatomy-art use', state='attached', timeout=8000)
