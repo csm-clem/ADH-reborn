@@ -141,8 +141,8 @@ test('Every evaluated activity stays short, admits its real answer and gives the
 
 test('A full string never accepts its other octave or a different string for an exact request', () => {
   const c = betaCatalog(profile),
-    a = c.activities.find(a => a.id === 'cs1-mix-4-find'),
-    q = questionsFor(a).find(q => q.target.fret === 0);
+    a = c.activities.find(a => a.id === 'cs1-mix-5-find'),
+    q = questionsFor(a).find(q => q.target.fret === 0 && q.target.string === 0);
   assert.equal(pilotCorrect(profile, q, { string: 0, fret: 0 }), true);
   assert.equal(pilotCorrect(profile, q, { string: 0, fret: 12 }), false);
   assert.equal(pilotCorrect(profile, q, { string: 2, fret: 2 }), false);

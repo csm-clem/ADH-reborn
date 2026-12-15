@@ -201,6 +201,10 @@
 }
 .shell details > summary {
   cursor: pointer;
+  /* Cible tactile de 44 px (critère V1-13). */
+  min-height: 44px;
+  box-sizing: border-box;
+  padding-block: 10px;
 }
 .shell .setting-row label small,
 .shell .theme-choice small {

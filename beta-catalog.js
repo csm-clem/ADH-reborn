@@ -1,3 +1,4 @@
+import { noteName } from './core.js';
 import { learningProofs, activityContract } from './learning-evidence.js';
 import { pilotPlan, practiceActivities, isNatural, positionKey } from './pilot.js';
 
@@ -142,15 +143,33 @@ export function betaCatalog(profile, { notation = 'international', full = true }
       }
     }
     const naturalEnd = plan.order.filter(isNatural).at(-1);
+    // A session whose only possible answer is one note name teaches nothing (V1-11) : such a
+    // first chapter is merged with the next one, which then presents both notes.
+    let held = null;
     for (const pc of plan.order) {
       const family = plan.modules.find(m => m.kind === 'family' && m.pitchClass === pc),
         mix = plan.modules.find(m => m.kind === 'mix' && m.pitchClass === pc);
       legacyActivities.push(...practiceActivities({ modules: [family] }));
-      const graded = practiceActivities({ modules: [mix] });
+      if (!held && new Set(mix.pool.map(p => p.midi % 12)).size < 2 && pc !== plan.order.at(-1)) {
+        held = family;
+        continue;
+      }
+      const merged = held,
+        focus = merged ? [...merged.pool, ...family.pool] : family.pool;
+      held = null;
+      const graded = practiceActivities({
+        modules: [merged ? { ...mix, focus, newPositions: focus } : mix],
+      });
       const discovery = {
         ...family,
-        id: family.id + '-discover',
-        baseId: family.id,
+        ...(merged && {
+          pool: focus,
+          focus,
+          newPositions: focus,
+          pitchClasses: [merged.pitchClass, pc],
+        }),
+        id: (merged ? merged.id + '-' + pc : family.id) + '-discover',
+        baseId: merged ? merged.id + '-' + pc : family.id,
         mode: 'find',
         discoveryOnly: true,
         nextId: graded[0]?.id,
@@ -158,12 +177,15 @@ export function betaCatalog(profile, { notation = 'international', full = true }
       discoveries.push(discovery);
       activities.push(...graded);
       add({
-        id: scope.id + '-f' + String(pc).padStart(2, '0'),
+        id: scope.id + '-f' + String(merged ? merged.pitchClass : pc).padStart(2, '0'),
         kind: 'family',
-        title: family.title,
+        title: merged
+          ? `Les notes ${noteName(merged.pitchClass, notation)} et ${noteName(pc, notation)}`
+          : family.title,
         phase: isNatural(pc) ? 'natural' : 'altered',
         pitchClass: pc,
-        focus: family.pool,
+        ...(merged && { pitchClasses: [merged.pitchClass, pc] }),
+        focus,
         activityIds: graded.map(a => a.id),
         discoveryId: discovery.id,
         naturalEnd: pc === naturalEnd,

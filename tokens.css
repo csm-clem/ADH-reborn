@@ -187,6 +187,22 @@
   --shadow: none;
 }
 
+/* Étoiles du résultat (critère V1-13) : étoile gagnée pleine, étoile manquante en contour.
+   La forme porte l'information (lisible en Papier) ; chaque couleur atteint 3:1 sur la carte. */
+:root {
+  --star-earned: #946c00;
+  --star-empty: var(--muted);
+}
+:root[data-theme='dark'] {
+  --star-earned: #e8c766;
+}
+:root[data-theme='accessible'] {
+  --star-earned: #7a5900;
+}
+:root[data-theme='paper'] {
+  --star-earned: #111;
+}
+
 /* Explorer, « Où est… ? » : une couleur par octave. Le nom avec son octave porte l'information,
    la couleur ne fait que la doubler (lisible en niveaux de gris). */
 :root {

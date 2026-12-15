@@ -1040,3 +1040,20 @@
     align-content: start;
   }
 }
+
+/* Critères V1-13 : cibles de 44 px au moins, étoiles contrastées. */
+.redesigned-result .stars.result-help {
+  min-height: 44px;
+}
+.redesigned-result .stars.result-help > span {
+  color: var(--star-empty);
+}
+.redesigned-result .stars.result-help > span.earned {
+  color: var(--star-earned);
+}
+.redesigned-result button.result-record {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

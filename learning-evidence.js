@@ -1,9 +1,15 @@
 /** Durable learning proofs outlive the bounded, detailed attempt journal. */
 const key = p => `${p.string}:${p.fret}`;
 export const autonomousAnswer = e => e.correct && !e.retry && !e.aids?.length;
+const contracts = new WeakMap();
 export function activityContract(module) {
-  const exact = module.mode === 'name' && ['family', 'opens'].includes(module.kind);
-  return `v1|${module.mode}|${exact ? 'pitch' : 'class'}|${module.pool.map(key).sort().join(',')}`;
+  // Les modules du catalogue ne changent pas : leur contrat est calculé une fois.
+  const known = contracts.get(module);
+  if (known && known.pool === module.pool) return known.value;
+  const exact = module.mode === 'name' && ['family', 'opens'].includes(module.kind),
+    value = `v1|${module.mode}|${exact ? 'pitch' : 'class'}|${module.pool.map(key).sort().join(',')}`;
+  contracts.set(module, { pool: module.pool, value });
+  return value;
 }
 export function successfulAttempt(a, module) {
   return (
