@@ -18,7 +18,7 @@
   flex-wrap: wrap;
 }
 .shell .sandbox-label {
-  font-size: 12px;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 .breadcrumbs {
@@ -38,7 +38,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   min-width: 0;
 }
 .breadcrumbs li + li:before {
@@ -82,7 +82,7 @@
 }
 .shell .panel h2,
 .shell .branch-paths h2 {
-  font-size: 23px;
+  font-size: 1.4375rem;
   line-height: 1.25;
 }
 .shell .branch-copy strong {
@@ -90,13 +90,13 @@
   max-width: none;
 }
 .shell .route-card > strong {
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 .shell .lesson-copy strong {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .shell .lesson-copy small {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .shell .branch-stack {
   margin-inline: 0;
@@ -116,7 +116,7 @@
   margin: 0 0 6px;
 }
 .study-card .eyebrow {
-  font-size: 12px;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   font-weight: 750;
   margin-bottom: 8px;
@@ -132,7 +132,7 @@
   gap: 16px;
 }
 .chapter-state {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   white-space: nowrap;
   border: 1px solid var(--line);
@@ -146,7 +146,7 @@
   border-color: currentColor;
 }
 .recommended-label {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--purple);
   display: block;
@@ -181,7 +181,7 @@
   max-width: 1100px;
 }
 .shell .appearance-panel legend {
-  font-size: 23px;
+  font-size: 1.4375rem;
   font-family: var(--font-heading);
   font-weight: 700;
   margin-bottom: 14px;
@@ -190,7 +190,7 @@
   margin: 0;
 }
 .shell .help-panel h3 {
-  font-size: 19px;
+  font-size: 1.1875rem;
   margin: 26px 0 12px;
 }
 .shell .help-panel > button {
@@ -240,7 +240,7 @@
     display: block;
     flex: 1;
     min-width: 0;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .mobile-location .text-button {
     justify-content: flex-start;
@@ -252,7 +252,7 @@
     padding-inline: 18px;
   }
   .shell .topbar .sandbox-label {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .shell .mobile-nav button {
     min-width: 0;
@@ -302,7 +302,7 @@
 }
 
 .shell .route-summary strong {
-  font-size: 28px;
+  font-size: 1.75rem;
 }
 /* Directory: every section stays visible and reachable without selecting a filter. */
 .catalogue-section + .catalogue-section {

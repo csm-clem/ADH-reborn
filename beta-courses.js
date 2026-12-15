@@ -249,7 +249,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
         showNames: false,
         quiz: choice('right', [
           option('left', '← Vers le sillet'),
-          option('right', 'Vers les numéros plus grands →'),
+          option('right', 'Vers les numéros plus grands →'),
         ]),
       },
     ],

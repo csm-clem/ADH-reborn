@@ -56,7 +56,7 @@ html = f'''<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name
 :root{{color-scheme:light dark;--bg:light-dark(#f3f4f7,#10141d);--ink:light-dark(#2f3b52,#e6eaf2);--soft:light-dark(#5b6579,#a9b2c3);--card:light-dark(#fff,#fff);--line:light-dark(#dfe3ea,#2a3242);--acc:#2551ad}}
 :root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
 *{{box-sizing:border-box;min-width:0}}[hidden]{{display:none!important}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Open Sans",system-ui,sans-serif;overflow-x:clip}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}}
 main{{max-width:1240px;margin:0 auto;padding:28px 16px 60px}}
 h1,h2{{font-family:Jost,system-ui,sans-serif;line-height:1.08;margin:0 0 8px}}
 h1{{font-size:clamp(30px,5vw,46px)}} h2{{font-size:24px;margin-top:40px}}
@@ -65,7 +65,7 @@ p{{max-width:70ch;color:var(--soft);margin:0 0 14px}}
 .stage svg{{display:block;width:100%;height:auto}}
 #main.cmp{{cursor:ew-resize;touch-action:pan-y}}
 .tabs{{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}}
-button{{font:600 15px "Open Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#2f3b52;cursor:pointer}}
+button{{font:600 15px Jost,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#2f3b52;cursor:pointer}}
 button[aria-pressed=true]{{background:var(--acc);border-color:var(--acc);color:#fff}}
 button:focus-visible,input:focus-visible{{outline:3px solid #f5a524;outline-offset:2px}}
 label{{display:block;margin-top:8px}} input[type=range]{{width:100%;height:44px;accent-color:var(--acc)}}

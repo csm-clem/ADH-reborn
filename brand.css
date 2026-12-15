@@ -4,12 +4,6 @@
   font-weight: 100 900;
   font-display: swap;
 }
-@font-face {
-  font-family: 'Open Sans';
-  src: url('./fonts/open-sans.ttf') format('truetype');
-  font-weight: 300 800;
-  font-display: swap;
-}
 
 h1 {
   font-family: Jost, Arial, Helvetica, sans-serif;
@@ -57,25 +51,25 @@ p {
   color: #d3cfcc;
 }
 .topbar {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .footer {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .nav-item {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .lesson-copy strong {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .lesson-copy small {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .chapter-heading small {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .sidebar-bottom > p {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .eyebrow {
   color: var(--muted);
@@ -104,22 +98,22 @@ p {
   min-height: 44px;
 }
 .game-header strong {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .game-header small {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .question-copy p {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .feedback {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .feedback strong {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .feedback small {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .game {
   padding-top: max(16px, env(safe-area-inset-top));
@@ -140,7 +134,7 @@ p {
   margin-top: 8px;
 }
 .neck-controls span {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .neck-controls button:disabled {
@@ -157,7 +151,7 @@ p {
   border-radius: 8px;
   background: var(--surface);
   padding: 10px 16px;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .game-progress i {
   width: 100%;
@@ -171,19 +165,19 @@ p {
 }
 .course-duration {
   display: block;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--purple);
   margin-bottom: 12px;
 }
 .micro-course p {
-  font-size: 16px !important;
+  font-size: 1rem !important;
   line-height: 1.65;
   margin: 0 0 16px !important;
 }
 .course-example {
-  font-size: 16px;
+  font-size: 1rem;
   background: var(--purple-soft);
   border-left: 3px solid var(--brand);
   padding: 16px;
@@ -194,13 +188,13 @@ p {
   color: var(--ink);
 }
 .result-card > p {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .pause-overlay {
   backdrop-filter: none;
 }
 .pause-card p {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .note-buttons button:active {
   opacity: 0.75;
@@ -236,19 +230,19 @@ p {
   font-variant-numeric: tabular-nums;
 }
 .note-buttons button {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .setup-card input {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .setup-card select {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .setting-row select {
-  font-size: 16px;
+  font-size: 1rem;
 }
 .briefing .brief-hint {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .discovery-notes button {
   background: var(--purple-soft);
@@ -278,13 +272,13 @@ p {
     display: none;
   }
   .game-header strong {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .game-header small {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .question-copy h1 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   .game .neck-viewport {
     height: clamp(230px, 38dvh, 450px);
@@ -296,22 +290,22 @@ p {
     max-width: none;
   }
   .section-heading p {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .lesson-copy strong {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .lesson-copy small {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .chapter-heading small {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .lesson-row .stars {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .chapter-heading h3 {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .lesson-row {
     flex-wrap: wrap;
@@ -320,25 +314,25 @@ p {
     grid-template-columns: 1fr;
   }
   .future-zones h3 {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .future-zones span:last-child {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .content {
     padding-bottom: 110px;
   }
   .setup-card p {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .setup-card small {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .setup-card label {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .mobile-nav button {
-    font-size: 12px;
+    font-size: 0.75rem;
     min-height: 48px;
   }
   .feedback {
@@ -348,7 +342,7 @@ p {
     min-height: 44px;
   }
   .welcome .lead {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .profile-card small {
     overflow-wrap: anywhere;
@@ -357,19 +351,19 @@ p {
     grid-template-columns: 1fr;
   }
   .stat-grid small {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .stat-grid strong {
-    font-size: 32px;
+    font-size: 2rem;
   }
   .neck-controls {
     gap: 8px;
   }
   .neck-controls span {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .game-counter {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 }
 @media (orientation: landscape) and (max-height: 550px) {
@@ -389,10 +383,10 @@ p {
     min-height: 180px;
   }
   .question-copy h1 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .question-copy p {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .note-buttons {
     grid-template-columns: repeat(12, minmax(44px, 1fr));
@@ -402,14 +396,14 @@ p {
   }
   .note-buttons button {
     min-height: 44px;
-    font-size: 16px;
+    font-size: 1rem;
   }
   .feedback .button {
     min-height: 44px;
   }
   .feedback small {
     display: block;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .neck-controls {
     margin-top: 4px;
@@ -500,7 +494,7 @@ p {
   width: min(270px, 100%);
 }
 .case-wheel button {
-  font-size: 14px;
+  font-size: 0.875rem;
   padding: 4px;
   line-height: 1.2;
 }
@@ -516,7 +510,7 @@ p {
   border-radius: 12px;
   background: var(--purple-soft);
   color: var(--purple);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 .touch-prompt svg {
@@ -559,17 +553,17 @@ p {
 }
 .diagram-title {
   font-family: Jost, sans-serif;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   fill: var(--ink);
 }
 .diagram-caption {
-  font-family: 'Open Sans', sans-serif;
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
   fill: var(--muted);
 }
 .diagram-lesson figcaption {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   line-height: 1.5;
   text-align: center;
@@ -577,11 +571,11 @@ p {
 .briefing .course-goal {
   max-width: 540px;
   margin: 20px auto;
-  font-size: 16px;
+  font-size: 1rem;
   text-align: center;
 }
 .score-card h1 {
-  font-size: 32px;
+  font-size: 2rem;
   margin: 0 0 16px;
 }
 .score-display strong {
@@ -600,7 +594,7 @@ p {
 }
 .score-display p {
   margin: 4px auto 22px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .score-strip {
   display: flex;
@@ -627,12 +621,12 @@ p {
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
   margin-bottom: 24px;
 }
 .score-details .stars {
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .next-milestone {
   background: var(--bg);
@@ -643,24 +637,24 @@ p {
   padding: 16px;
 }
 .next-milestone > span {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--ink);
   letter-spacing: 0.6px;
 }
 .next-milestone .stars {
-  font-size: 14px;
+  font-size: 0.875rem;
   vertical-align: middle;
   margin-left: 6px;
 }
 .next-milestone p {
-  font-size: 16px;
+  font-size: 1rem;
   margin: 10px auto 0;
   line-height: 1.5;
 }
 .review-notes summary {
   cursor: pointer;
-  font-size: 15px;
+  font-size: 0.9375rem;
   text-align: center;
 }
 .review-notes span {
@@ -671,7 +665,7 @@ p {
     gap: 8px;
   }
   .game-header strong {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .game-header .icon-button {
     width: 44px;
@@ -681,22 +675,22 @@ p {
     min-width: 95px;
   }
   .game-counter {
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .game .neck-viewport {
     height: clamp(220px, 32dvh, 400px);
     margin-top: 12px;
   }
   .question-copy h1 {
-    font-size: 26px;
+    font-size: 1.625rem;
   }
   .case-wheel button {
     width: 56px;
     height: 56px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .touch-prompt {
-    font-size: 14px;
+    font-size: 0.875rem;
     padding: 10px;
   }
   .score-card {
@@ -709,10 +703,10 @@ p {
     gap: 10px;
   }
   .diagram-title {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
   .diagram-caption {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 }
 @media (orientation: landscape) and (max-height: 550px) {
@@ -751,7 +745,7 @@ p {
   align-items: center;
 }
 .game-header .game-counter {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
@@ -879,7 +873,7 @@ p {
   padding: 10px;
 }
 .lesson-diagram figcaption {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
   color: var(--muted);
   margin-top: 10px;
@@ -906,7 +900,7 @@ p {
   .game .case-wheel button {
     width: 56px;
     height: 56px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
 }
 @media (orientation: landscape) and (max-height: 550px) {
@@ -918,10 +912,10 @@ p {
     padding: 12px;
   }
   .game .question-copy h1 {
-    font-size: 23px;
+    font-size: 1.4375rem;
   }
   .game .question-copy p {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .game .answer-workspace .feedback {
     min-height: 48px;
@@ -929,18 +923,18 @@ p {
     padding: 6px 0;
   }
   .game .feedback strong {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
   .game .feedback small {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .game .touch-prompt {
     margin-top: 8px;
     padding: 8px;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   .game .neck-controls span {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
   .game .case-wheel {
     width: 250px;
@@ -966,7 +960,7 @@ p {
 }
 
 .sidebar > .brand {
-  font-size: 21px;
+  font-size: 1.3125rem;
   line-height: 1.15;
   letter-spacing: -0.5px;
 }

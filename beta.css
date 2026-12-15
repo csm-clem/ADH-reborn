@@ -33,13 +33,13 @@
 .route-card > span:not(.route-card-icon),
 .route-card > small {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .route-card-icon {
   position: absolute;
   right: 20px;
   top: 16px;
-  font-size: 26px;
+  font-size: 1.625rem;
   color: var(--brand);
 }
 .route-card progress,
@@ -90,7 +90,7 @@
   font: 700 40px var(--font-heading);
 }
 .beta-featured-progress span {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .beta-featured-progress progress {
   accent-color: var(--wood);
@@ -99,7 +99,7 @@
   margin-bottom: 14px;
 }
 .beta-unlocked {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   margin-block: 20px;
 }
@@ -141,7 +141,7 @@
   font: 700 32px var(--font-heading);
 }
 .route-summary span {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .guided-stage {
@@ -151,7 +151,7 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  font-size: 23px;
+  font-size: 1.4375rem;
 }
 .guided-stage h2 small {
   display: grid;
@@ -161,7 +161,7 @@
   width: 36px;
   height: 36px;
   color: var(--brand);
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .spiral-review {
   border-left: 3px solid var(--brand);
@@ -171,7 +171,7 @@
   gap: 8px;
 }
 .spiral-review > span {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .spiral-review > div {
@@ -198,12 +198,12 @@
   justify-content: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.35;
   padding: 3px 8px;
 }
 .orientation-suggestion > span:first-child {
-  font-size: 25px;
+  font-size: 1.5625rem;
   color: var(--brand);
 }
 .pilot-game.is-long-string .neck-panel {
@@ -231,7 +231,7 @@
   margin-inline: auto;
 }
 .long-pad-label {
-  font-size: 12px;
+  font-size: 0.75rem;
   margin: 0 0 6px !important;
   color: var(--muted);
 }
@@ -266,7 +266,7 @@
 }
 .pilot-game.is-long-string .touch-prompt {
   padding: 0 4px 6px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .pilot-game.is-long-string.uses-position-pad .pilot-answer.is-discovery {
@@ -280,7 +280,7 @@
   order: 4;
 }
 .pilot-game.is-long-string.uses-position-pad .discovery-direction {
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 .pilot-game.is-long-string.is-touch .pilot-answer {
   display: flex;
@@ -327,10 +327,10 @@
   display: block;
 }
 .course-page > .game-header strong {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .course-page > .game-header small {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
 }
 .course-content {
@@ -349,14 +349,14 @@
   margin: 8px auto 12px;
 }
 .course-content > p:not(.eyebrow) {
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.55;
   max-width: 50ch;
   margin: 8px auto 20px;
 }
 .course-content .eyebrow {
   margin: 0;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .course-visual {
   max-width: 760px;
@@ -400,7 +400,7 @@
 .course-pair span {
   display: block;
   margin-top: 10px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .course-choices {
   display: flex;
@@ -446,7 +446,7 @@
   border-radius: 12px;
 }
 .notation-pairs strong {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 .notation-pairs span {
   color: var(--muted);
@@ -465,14 +465,14 @@
   min-height: 46px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 .note-cycle .is-missing {
   border: 2px dashed var(--brand);
   color: var(--brand);
 }
 .note-cycle > span {
-  font-size: 30px;
+  font-size: 1.875rem;
 }
 .course-tuning {
   display: grid;
@@ -488,10 +488,10 @@
   padding: 6px 12px;
 }
 .course-tuning strong {
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 .course-tuning span {
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .course-tuning .is-highlighted {
   background: var(--purple-soft);
@@ -513,14 +513,14 @@
 .course-pitches i {
   font-style: normal;
   color: var(--muted);
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .course-symbols {
   display: flex;
   justify-content: center;
   gap: 24px;
   margin-top: 14px;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .course-symbols span {
   display: flex;
@@ -546,7 +546,7 @@
   color: var(--brand);
 }
 .course-direction span {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 400;
   color: var(--muted);
 }
@@ -563,7 +563,7 @@
   align-items: center;
 }
 .course-coordinate-buttons > div > span {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 .course-coordinate-buttons > div > div {
@@ -600,7 +600,7 @@
     padding: 20px;
   }
   .guided-stage > h2 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .course-page {
     padding-inline: 12px;
@@ -619,15 +619,15 @@
     padding: 8px;
   }
   .notation-pairs strong {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   .course-pitches span {
-    font-size: 26px;
+    font-size: 1.625rem;
     padding: 10px 14px;
   }
   .course-symbols {
     gap: 12px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 }
 @media (orientation: landscape) {
@@ -678,12 +678,12 @@
     margin: 8px auto;
   }
   .course-content h1 {
-    font-size: 26px;
+    font-size: 1.625rem;
     margin: 0 auto 6px;
   }
   .course-content > p:not(.eyebrow) {
     margin: 6px auto 10px;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .course-visual .shared-neck {
     max-height: 120px;
@@ -708,7 +708,7 @@
     padding: 3px 10px;
   }
   .course-tuning strong {
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
   .course-page .course-navigation {
     padding-top: 4px;
@@ -757,7 +757,7 @@
     grid-row: 2;
     margin: 0;
     min-height: 18px;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   .pilot-game.is-long-string.is-touch:not(.is-practice) [data-pilot-action='practice'] {
     grid-column: 3;
@@ -819,7 +819,7 @@
     grid-column: 2;
     grid-row: 1;
     align-self: center;
-    font-size: 12px;
+    font-size: 0.75rem;
     min-height: 0;
   }
   .pilot-game.is-long-string.uses-position-pad .pilot-answer.is-discovery .long-position-controls {
@@ -849,14 +849,14 @@
     row-gap: 0;
   }
   .pilot-game.is-long-string.uses-position-pad .discovery-progress > strong {
-    font-size: 27px;
+    font-size: 1.6875rem;
     white-space: nowrap;
   }
   .pilot-game.is-long-string.uses-position-pad .discovery-progress > strong span {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   .pilot-game.is-long-string.uses-position-pad .discovery-progress > span {
-    font-size: 10px;
+    font-size: 0.625rem;
     white-space: nowrap;
   }
   .pilot-game.is-long-string.uses-position-pad .discovery-progress progress {
@@ -874,16 +874,16 @@
     padding: 20px;
   }
   .beta-featured h2 {
-    font-size: 24px;
+    font-size: 1.5rem;
     margin: 12px 0 8px;
   }
   .beta-featured p {
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.5;
     margin: 0 0 12px;
   }
   .beta-featured .tag {
-    font-size: 10px;
+    font-size: 0.625rem;
     padding: 6px 10px;
   }
 }
@@ -933,16 +933,16 @@
 }
 .branch-copy > span {
   color: var(--muted);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .branch-copy small {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 650;
   color: var(--brand);
   margin-top: 5px;
 }
 .branch-arrow {
-  font-size: 30px;
+  font-size: 1.875rem;
   color: var(--brand);
 }
 .branch-paths {
@@ -994,7 +994,7 @@
   height: 36px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   flex: none;
 }
 .guided-bilan {
@@ -1008,7 +1008,7 @@
   gap: 12px;
 }
 .guided-bilan > summary > span {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .bilan-scopes {
@@ -1023,7 +1023,7 @@
   min-width: 0;
 }
 .bilan-scopes > div > span {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .bilan-scopes strong > span {
@@ -1052,7 +1052,7 @@
   stroke-width: 2;
 }
 .instrument-to-neck {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 650;
   color: var(--brand);
   margin: 8px auto;
@@ -1072,7 +1072,7 @@
 .course-coordinate-buttons .position-pad-button {
   min-width: 44px;
   min-height: 46px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .course-feature {
   max-height: 155px;
@@ -1098,11 +1098,11 @@
   }
 
   .branch-copy > span {
-    font-size: 14px;
+    font-size: 0.875rem;
     line-height: 1.45;
   }
   .branch-arrow {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .bilan-scopes {
     grid-template-columns: 1fr;
@@ -1121,7 +1121,7 @@
     min-width: 36px;
   }
   .course-coordinate-buttons > div > span {
-    font-size: 11px;
+    font-size: 0.6875rem;
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -1266,7 +1266,7 @@
   background: linear-gradient(90deg, transparent, var(--bg));
 }
 .course-content .course-scroll-hint {
-  font-size: 13px;
+  font-size: 0.8125rem;
   margin: 8px auto;
   color: var(--muted);
 }
@@ -1288,7 +1288,7 @@
 }
 #main-content.pilot-game .game-body > .question-copy p {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 #main-content.pilot-game .game-body > .neck-panel {
   grid-column: 1;
@@ -1332,14 +1332,14 @@
   flex: 0;
 }
 .disabled-reason {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--muted);
   margin: 4px auto 8px;
   max-width: 38ch;
 }
 .interaction-cue {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--ink);
   margin: 0 0 14px;
@@ -1388,10 +1388,10 @@
     gap: 4px;
   }
   #main-content.pilot-game .game-body > .question-copy h1 {
-    font-size: 20px !important;
+    font-size: 1.25rem !important;
   }
   #main-content.pilot-game .game-body > .question-copy p {
-    font-size: 12px;
+    font-size: 0.75rem;
   }
 }
 @media (max-height: 420px) and (orientation: landscape) {
@@ -1403,13 +1403,13 @@
     gap: 4px;
   }
   #main-content.pilot-game .game-body > .question-copy h1 {
-    font-size: 19px !important;
+    font-size: 1.1875rem !important;
     display: inline;
     margin-right: 10px;
   }
   #main-content.pilot-game .game-body > .question-copy p {
     display: inline;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   #main-content.pilot-game .pilot-answer > .text-button {
     min-height: 44px;
@@ -1697,17 +1697,17 @@
     margin-bottom: 4px;
   }
   #main-content.pilot-game .is-discovery .discovery-progress > strong {
-    font-size: 26px;
+    font-size: 1.625rem;
   }
   #main-content.pilot-game .is-discovery .discovery-progress progress {
     margin-top: 4px;
   }
   #main-content.pilot-game .is-discovery .disabled-reason {
-    font-size: 12px;
+    font-size: 0.75rem;
     margin: 2px auto 4px;
   }
   #main-content.pilot-game .is-discovery .discovery-direction {
-    font-size: 13px;
+    font-size: 0.8125rem;
     line-height: 1.35;
     margin: 4px 0;
   }
@@ -1747,7 +1747,7 @@
   font-size: clamp(13px, 1.5vw, 18px);
 }
 #main-content.pilot-game .game-header small {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 #main-content.pilot-game .orientation-suggestion {
   display: none;
@@ -1776,12 +1776,12 @@
   }
   #main-content.pilot-game .question-copy h1 {
     display: inline;
-    font-size: 18px !important;
+    font-size: 1.125rem !important;
     margin-right: 8px;
   }
   #main-content.pilot-game .question-copy p {
     display: inline;
-    font-size: 12px;
+    font-size: 0.75rem;
   }
   #main-content.pilot-game .game-body {
     gap: 3px;
@@ -2257,6 +2257,12 @@
   .course-content:has(.anatomy:not(.is-tour)) .course-choices .button {
     min-width: 0;
     padding-inline: 8px;
+  }
+  /* Six choix et plus, quatre par ligne : « Corde 7 » tient sur une ligne avec le texte à
+     17 px (sinon deux lignes par bouton et la question déborde en 667 × 375). */
+  .course-content:has(.anatomy:not(.is-tour)) .course-choices:has(> :nth-child(6)) .button {
+    padding-inline: 2px;
+    white-space: nowrap;
   }
   .course-content:has(.anatomy:not(.is-tour)) .course-feedback,
   .course-content:has(.anatomy:not(.is-tour)) .anatomy-recall {

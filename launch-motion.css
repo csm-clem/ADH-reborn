@@ -95,15 +95,15 @@
   white-space: nowrap;
 }
 .mock-page h3 {
-  font-size: 24px;
+  font-size: 1.5rem;
   margin: 8px 0;
 }
 .mock-page > p {
-  font-size: 12px;
+  font-size: 0.75rem;
   margin: 5px 0 12px;
 }
 .mock-page small {
-  font-size: 9px;
+  font-size: 0.5625rem;
   color: var(--muted);
   letter-spacing: 0.07em;
 }
@@ -113,7 +113,7 @@
   background: var(--surface);
   border-radius: 10px;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 .mock-mode span {
@@ -124,7 +124,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 700;
 }
 .mock-hud span:last-child {
@@ -148,7 +148,7 @@
   border-radius: 30px;
   padding: 10px;
   text-align: center;
-  font-size: 12px;
+  font-size: 0.75rem;
   background: var(--surface);
   margin-bottom: 15px;
 }
@@ -167,7 +167,7 @@
   accent-color: var(--brand);
 }
 .board-phase {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--muted);
   margin-left: auto;
 }
@@ -187,10 +187,10 @@
 }
 .launch-board li small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .launch-board li span {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 .launch-gallery > p {
@@ -219,19 +219,19 @@
   padding: 8vw;
 }
 .launch-preview:fullscreen .mock-page h3 {
-  font-size: 48px;
+  font-size: 3rem;
 }
 .launch-preview:fullscreen .mock-mode {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .launch-preview:fullscreen .mock-hud {
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .launch-preview:fullscreen .page-after svg {
   max-height: 35vh;
 }
 .launch-preview:fullscreen .mock-answers {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 @media (max-width: 1050px) {
   #launch-boards {

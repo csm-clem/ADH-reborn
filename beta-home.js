@@ -230,8 +230,8 @@ export function betaHome(c) {
         : null;
     const primary =
       chapter.kind === 'course'
-        ? `<button class="button primary" data-pilot-action="${status(chapter) ? 'beta-next-chapter' : 'beta-course'}" data-id="${chapter.courseId}">${status(chapter) ? 'Chapitre suivant →' : 'Commencer le cours →'}</button>`
-        : `<button class="button primary" data-pilot-action="beta-begin" data-id="${chapter.id}">${label} →</button>`;
+        ? `<button class="button primary" data-pilot-action="${status(chapter) ? 'beta-next-chapter' : 'beta-course'}" data-id="${chapter.courseId}">${status(chapter) ? 'Chapitre suivant →' : 'Commencer le cours →'}</button>`
+        : `<button class="button primary" data-pilot-action="beta-begin" data-id="${chapter.id}">${label} →</button>`;
     const list =
       chapter.kind === 'course'
         ? status(chapter)
@@ -286,7 +286,7 @@ export function betaHome(c) {
         ? 'Niveau 1 : Débutant'
         : scope?.title || 'Votre parcours';
     const skip = basicsOffered(c)
-      ? '<button class="button quiet-button basics-skip" data-pilot-action="skip-basics">Je connais déjà les bases →</button>'
+      ? '<button class="button quiet-button basics-skip" data-pilot-action="skip-basics">Je connais déjà les bases →</button>'
       : '';
     const list = level0
       ? `<div class="lesson-list">${chapters.map(row).join('')}</div>`
@@ -299,11 +299,11 @@ export function betaHome(c) {
             .join('')
         : `<div class="lesson-list">${chapters.map(row).join('')}</div>`;
     const action = belongs
-      ? '<button class="button primary" data-pilot-action="resume">Reprendre ma séance →</button>'
+      ? '<button class="button primary" data-pilot-action="resume">Reprendre ma séance →</button>'
       : review
-        ? `<p>${esc(review.text)}</p><button class="button primary" data-pilot-action="beta-review" data-id="${review.activity}">${review.kind === 'errors' ? 'Revoir ces notes' : 'Réviser mes notes'} →</button>`
+        ? `<p>${esc(review.text)}</p><button class="button primary" data-pilot-action="beta-review" data-id="${review.activity}">${review.kind === 'errors' ? 'Revoir ces notes' : 'Réviser mes notes'} →</button>`
         : next
-          ? `<p>${done === chapters.length ? (level0 ? 'Niveau 0 terminé' : 'Parcours validé') : esc(next.title)}</p><button class="button primary" data-pilot-action="beta-begin" data-id="${next.id}">${done === chapters.length ? 'Revoir le parcours' : 'Prochaine séance'} →</button>`
+          ? `<p>${done === chapters.length ? (level0 ? 'Niveau 0 terminé' : 'Parcours validé') : esc(next.title)}</p><button class="button primary" data-pilot-action="beta-begin" data-id="${next.id}">${done === chapters.length ? 'Revoir le parcours' : 'Prochaine séance'} →</button>`
           : '';
     return (
       warning +
@@ -375,7 +375,7 @@ export function betaHome(c) {
     [
       'guided',
       'Progression guidée',
-      'Apprenez pas à pas. Suivez le guide !',
+      'Apprenez pas à pas. Suivez le guide !',
       'Votre prochaine étape',
     ],
     [
@@ -408,7 +408,7 @@ export function guidedSummary(c, evidence) {
       const s = c.catalog.byScope.get(id),
         e = evidence.scopes.get(id),
         total = s.plan.all.length;
-      return `<div><strong>${esc(s.title)} <span>${e.complete ? '✓' : ''}</span></strong><span>${e.coverage} / ${total} positions vérifiées</span><progress max="${total}" value="${e.coverage}" aria-label="${e.coverage} positions vérifiées sur ${total}"></progress><button class="text-button" data-pilot-action="beta-route" data-id="${id}">${e.complete ? 'Consolider' : 'Continuer'} →</button></div>`;
+      return `<div><strong>${esc(s.title)} <span>${e.complete ? '✓' : ''}</span></strong><span>${e.coverage} / ${total} positions vérifiées</span><progress max="${total}" value="${e.coverage}" aria-label="${e.coverage} positions vérifiées sur ${total}"></progress><button class="text-button" data-pilot-action="beta-route" data-id="${id}">${e.complete ? 'Consolider' : 'Continuer'} →</button></div>`;
     })
     .join('')}</div></details>`;
 }
@@ -527,5 +527,5 @@ export function studyCard(c, { next = nextStudy(c) } = {}) {
       next.chapter.optional ? '' : routeLabel(c, next.route),
     ].filter(Boolean);
     return parts.length ? `<p>${esc(parts.join(' · '))}</p>` : '';
-  })()}</div><button class="button primary" data-pilot-action="study-next">${next.review ? 'Revoir ces notes' : next.resume ? 'Reprendre ma séance' : 'Commencer la séance'} →</button>${next.chapter.optional && basicsOffered(c) ? '<button class="button quiet-button basics-skip" data-pilot-action="skip-basics">Je connais déjà les bases →</button>' : ''}</section>`;
+  })()}</div><button class="button primary" data-pilot-action="study-next">${next.review ? 'Revoir ces notes' : next.resume ? 'Reprendre ma séance' : 'Commencer la séance'} →</button>${next.chapter.optional && basicsOffered(c) ? '<button class="button quiet-button basics-skip" data-pilot-action="skip-basics">Je connais déjà les bases →</button>' : ''}</section>`;
 }
