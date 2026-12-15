@@ -56,6 +56,8 @@ for (const file of [
   'guidance.js',
   'product-tour.js',
   'product-tour.css',
+  'tips.js',
+  'tips.css',
   'exercise-tutorial.js',
   'exercise-tutorial.css',
   'update.json',
@@ -140,7 +142,7 @@ if (production) {
   // removal does not depend on how the source is formatted. Fails loudly if anything remains.
   const debugBlock = /^[ \t]*\/\/ debug:start\b[^\n]*\n[\s\S]*?^[ \t]*\/\/ debug:end[^\n]*\n/gm;
   for (const [name, expected] of [
-    ['app.js', 3],
+    ['app.js', 4],
     ['pilot-ui.js', 2],
   ]) {
     const source = await readFile(resolve(dest, name), 'utf8');

@@ -71,8 +71,10 @@ export class GuidanceQueue {
     this.waiting.delete(id);
   }
   pump() {
-    if (this.active || !this.waiting.size || !this.canShow()) return false;
+    if (this.active || !this.waiting.size) return false;
+    // A request may carry its own `when()` (a tip during a question); otherwise canShow().
     const next = [...this.waiting.values()]
+      .filter(r => (r.when ? r.when() : this.canShow()))
       .filter(r => r.kind !== 'tip' || this.budget.tip(r))
       .sort((a, b) => GUIDANCE_PRIORITY[b.kind] - GUIDANCE_PRIORITY[a.kind])[0];
     if (!next) return false;
