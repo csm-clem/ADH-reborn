@@ -135,7 +135,7 @@ Une seule scène SVG, filmée par une caméra (centre, zoom, rotation) ; tout mo
 
 ### Rythme
 
-- Chaque texte reste affiché 2 s de plus que le mouvement qui l'accompagne [C].
+- Chaque texte reste affiché 1 s de plus que le mouvement qui l’accompagne (valeur fixe, pas liée à la longueur du texte ; 2 s jusqu’au 15 déc. 2026) [C].
 - Vitesse ×2 : seulement pendant la visite, jamais sur les questions [C].
 - Pause : l'horloge de la scène s'arrête ; caméra, surbrillances et attentes suivent cette horloge [V].
 
@@ -294,7 +294,7 @@ Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 
 - [ ] Cordes centrées et visibles en vue entière, frettes d'une seule teinte
 - [ ] Fond sans marches d'escalier
 - [ ] Scène immobile pendant toute la page, glissement entre pages
-- [ ] Intro sans temps mort, rotation sans dézoom, +2 s de lecture par texte
+- [ ] Intro sans temps mort, rotation sans dézoom, +1 s de lecture par texte
 - [ ] Titre coloré + description, aucune mention inutile
 - [ ] Contrôles ronds côte à côte, Passer/Revoir à la place de Suivant/Précédent
 - [ ] Surbrillance : onde = fond seul (+18 px fixes, 2,3 s, jusqu'à 0 %), bordure sans « plouf », écart de 2 px, fonds allégés
