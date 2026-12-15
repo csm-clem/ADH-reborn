@@ -11,7 +11,9 @@
   gap: 8px;
   position: relative;
   width: 100%;
-  margin: 0;
+  /* Pas de margin-top : le rythme vertical (--block-gap, components.css) la donne. */
+  margin-inline: 0;
+  margin-bottom: 0;
   cursor: pointer;
   font: inherit;
   color: var(--ink);

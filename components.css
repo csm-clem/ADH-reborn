@@ -128,8 +128,10 @@
 
 /* Rythme vertical (charte, §5) : dans un conteneur en flux normal, deux blocs frères ne se
    touchent jamais. Les marges verticales fusionnent, donc un écart déjà plus grand est gardé ;
-   :where() laisse toute règle d'écran plus précise décider. Vérifié par tools/qa/block-spacing.py. */
-:where(.content) > :where(* + *) {
+   :where() laisse toute règle d'écran plus précise décider. Vérifié par tools/qa/block-spacing.py.
+   Un conteneur intermédiaire en flux normal (div qui regroupe des cartes) ne transmet pas la
+   règle : l'ajouter à cette liste. La recette le détecte (écart nul ou chevauchement). */
+:where(.content, .branch-paths) > :where(* + *) {
   margin-block-start: var(--block-gap);
 }
 /* Un bouton posé seul entre deux blocs devient un bloc : ses marges fusionnent comme les autres. */
