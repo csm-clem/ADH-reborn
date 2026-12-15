@@ -55,5 +55,7 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
 - `refinement-v028.py` : géométrie du manche sur neuf configurations, roues, réponses rapides,
   progrès.
 - `onboarding-v029.py` : six instruments, réglage personnalisé, formats portrait et paysage.
+- `explorer.py` : onglet Explorer, page tenue sur une hauteur d'écran (6 formats, 4 apparences),
+  « Où est… ? », mode Noms, défilement à la souris sans note jouée, retour du navigateur.
 
 Un contrôle sur iPhone réel reste nécessaire : ces recettes ne le remplacent pas.

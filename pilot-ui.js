@@ -389,14 +389,11 @@ export class PilotController {
     return betaHome(this);
   }
   stats() {
-    return (
-      `<p><button class="button secondary" data-action="explorer">Explorer le manche</button></p>` +
-      progressView(this.profile, [], this.data.attempts, this.notation, {
-        zone: { start: 0, end: 24 },
-        evidence: this.data.evidence,
-        summaryHTML: trajectoryView(this.data.arcade),
-      })
-    );
+    return progressView(this.profile, [], this.data.attempts, this.notation, {
+      zone: { start: 0, end: 24 },
+      evidence: this.data.evidence,
+      summaryHTML: trajectoryView(this.data.arcade),
+    });
   }
   resolve(id) {
     return (

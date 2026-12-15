@@ -28,6 +28,7 @@ Object.assign(icons, {
     '<circle cx="5" cy="4" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="20" r="2"/><path d="M7 4h6a4 4 0 0 1 0 8h-2a4 4 0 0 0 0 8H8"/>',
   invader:
     '<path d="M7 5V2m10 3V2M7 5h10v2h3v3h2v8h-4v-3H6v3H2v-8h2V7h3Z"/><path d="M8 10v2m8-2v2M8 19v2h3m5-2v2h-3"/>',
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   cards:
     '<path d="M6 19H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2"/><rect x="7" y="6" width="14" height="16" rx="2.5"/><rect x="10" y="9" width="8" height="6" rx="1.5"/><path d="M11 18h6"/>',
 });

@@ -5,7 +5,7 @@ out=Path('work/neck-navigation');out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);q=b.new_page(viewport={'width':1440,'height':900});errors=[];q.on('pageerror',lambda e:errors.append(str(e)))
  h['seed'](q,'guitar6','z2-note-4-discover')
- icons=q.locator('.sidebar .nav-item svg');assert icons.count()==5
+ icons=q.locator('.sidebar .nav-item svg');assert icons.count()==6
  for svg in icons.all():assert svg.get_attribute('fill')=='none' and svg.get_attribute('stroke-linejoin')=='round'
  q.screenshot(path=str(out/'navigation.png'))
  h['launch'](q,'z2-note-4-discover');svg=q.locator('#pilot-neck svg')
