@@ -35,7 +35,7 @@ const SKIP_ICON =
 
 /**
  * Scénario par défaut de la visite, décrit en données : chaque étape dit quoi montrer ; le moteur
- * sait comment (durées, courbes, +2 s de lecture). Un instrument peut fournir le sien (tour).
+ * sait comment (durées, courbes, +1 s de lecture). Un instrument peut fournir le sien (tour).
  */
 export const DEFAULT_TOUR = [
   { show: 'intro' },
@@ -358,8 +358,9 @@ const el = (name, attrs = {}, parent) => {
   return n;
 };
 
-// Chaque texte reste affiché 2 s de plus que le mouvement qui l'accompagne (retour du 12 déc.).
-const READ = 2000;
+// Chaque texte reste affiché 1 s de plus que le mouvement qui l’accompagne (2 s le 12 déc.,
+// ramené à 1 s par Clément le 15 déc. : trop lent).
+const READ = 1000;
 /**
  * Étapes du scénario (step.show). Durées et courbes validées sur la basse : un nouvel instrument
  * ne les change pas, il choisit seulement quoi montrer.
