@@ -219,8 +219,16 @@ export function questionsFor(
       : fresh.length
         ? count
         : 0;
+  // A single new name may not crowd the session: past two thirds, it would come back three times
+  // in a row or more (V1-11). The positions left out come first in the next session.
+  const spread =
+    old.length &&
+    new Set(fresh.map(repetitionKey)).size === 1 &&
+    old.some(p => repetitionKey(p) !== repetitionKey(fresh[0]))
+      ? Math.min(freshCount, Math.floor((2 * count + 2) / 3))
+      : freshCount;
   const remaining = shuffled(
-      [...take(fresh, freshCount), ...take(old.length ? old : ordered, count - freshCount)],
+      [...take(fresh, spread), ...take(old.length ? old : ordered, count - spread)],
       random,
     ),
     targets = [];

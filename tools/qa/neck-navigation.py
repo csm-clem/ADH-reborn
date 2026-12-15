@@ -13,7 +13,7 @@ with sync_playwright() as p:
  expected=q.evaluate('''async()=>{const {neckGeometry}=await import('./core.js');const g=neckGeometry(6,8,648,{gameplay:true,startFret:4});return g.width/g.height;}''');assert abs(ratio-expected)<.001,(ratio,expected)
  assert svg.locator('linearGradient[id$="left-fade"]').count()==1
  q.screenshot(path=str(out/'zone-discover.png'))
- h['seed'](q,'guitar6','z2-mix-4');q.locator('.chapter-options summary').click();q.locator('[data-pilot-action=start][data-module=z2-mix-4]').click()
+ h['seed'](q,'guitar6','z2-mix-9');q.locator('.chapter-options summary').click();q.locator('[data-pilot-action=start][data-module=z2-mix-9]').click()
  q.wait_for_selector('.launch-screen.pilot-count')
  bg=q.locator('.launch-panel').evaluate('e=>getComputedStyle(e).backgroundImage');assert '87, 171, 207' in bg and '32, 41, 128' in bg,bg
  q.screenshot(path=str(out/'course-launch.png'))

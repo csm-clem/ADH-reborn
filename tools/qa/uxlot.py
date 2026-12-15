@@ -23,7 +23,7 @@ with sync_playwright() as p:
  q.locator('#setting-accidentals').select_option('mixed');assert q.locator('#setting-accidentals').input_value()=='mixed'
  q.locator('[data-action=accidentals-help]').click();assert q.locator('.spelling-article h1').count()==1;q.screenshot(path=str(out/'article.png'),full_page=True)
  q.locator('.spelling-article [data-action=settings]').first.click();q.screenshot(path=str(out/'settings.png'),full_page=True)
- h['seed'](q,'guitar6','z2-mix-4');q.locator('.sidebar [data-action=settings]').click();q.locator('#setting-accidentals').select_option('mixed');q.locator('.sidebar .nav-item[data-action=home]').click();q.locator('.chapter-options summary').click();q.locator('[data-pilot-action=start][data-module=z2-mix-4]').click();q.wait_for_selector('.pilot-count',state='detached')
+ h['seed'](q,'guitar6','z2-mix-9');q.locator('.sidebar [data-action=settings]').click();q.locator('#setting-accidentals').select_option('mixed');q.locator('.sidebar .nav-item[data-action=home]').click();q.locator('.chapter-options summary').click();q.locator('[data-pilot-action=start][data-module=z2-mix-9]').click();q.wait_for_selector('.pilot-count',state='detached')
  q.locator('[data-pilot-action=game-settings]').click()
  spelling=q.locator('dialog[open] [data-pref=accidentals]');assert spelling.input_value()=='mixed'
  for expected in ['sharp','flat','mixed']:

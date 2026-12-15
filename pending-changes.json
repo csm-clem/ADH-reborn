@@ -66,6 +66,16 @@
       "id": "night-neck-green-inlays-20261215",
       "type": "bug",
       "text": "Mode nuit : les notes justes du manche et la première octave d’Explorer prennent le vert de la bonne réponse, et les repères de touche, devenus couleur nacre, se voient sur le bois sombre."
+    },
+    {
+      "id": "premier-chapitre-fusionne-20261215",
+      "type": "improvement",
+      "text": "Parcours par corde et zones II à VI : le premier chapitre, dont toutes les réponses étaient le même nom de note, est fusionné avec le suivant (« Les notes E et F »). Chaque séance demande désormais au moins deux noms différents, sans jamais plus de deux fois de suite le même."
+    },
+    {
+      "id": "cibles-etoiles-44px-20261215",
+      "type": "improvement",
+      "text": "Résultat : les étoiles gagnées sont plus foncées et pleines, les étoiles manquantes en contour, lisibles dans les 4 apparences. Les étoiles, « Nouveau record » et « Utiliser le clavier » (Réglages) se touchent plus facilement (44 px)."
     }
   ]
 }
