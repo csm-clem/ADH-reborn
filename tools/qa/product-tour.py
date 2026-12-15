@@ -146,10 +146,13 @@ with sync_playwright() as p:
     page.locator('[data-action=settings]:visible').click()
     page.locator('[data-action=review-guidance]').click()
     page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 1 sur 5"]')
-    page.evaluate("document.querySelector('[data-guide=paths]').removeAttribute('data-guide')")
+    page.evaluate(
+        "document.querySelectorAll('[data-guide=nav-arcade],[data-guide=nav-explorer]')"
+        ".forEach(e=>e.removeAttribute('data-guide'))"
+    )
     page.locator('[data-tour=next]').click()
     page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 2 sur 4"]')
-    assert page.locator('#tour-title').inner_text().startswith('Arcade')
+    assert page.locator('#tour-title').inner_text() == 'Progrès et Succès'
     page.keyboard.press('Escape')
     checks.append('ancre absente : étape sautée sans erreur')
     page.close()

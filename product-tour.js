@@ -13,11 +13,6 @@ export const TOUR_INVITATION = Object.freeze({
 });
 export const TOUR_STEPS = Object.freeze([
   {
-    anchors: ['study'],
-    title: 'Votre prochaine séance',
-    text: 'Le plus simple : revenez ici chaque jour. L’appli choisit la séance utile pour vous.',
-  },
-  {
     anchors: ['paths'],
     title: 'Les chemins',
     text: 'Niveau 0 si vous débutez complètement, Progression guidée pas à pas, ou Pratique ciblée pour une zone ou une corde.',
@@ -44,6 +39,11 @@ export const TOUR_STEPS = Object.freeze([
     anchors: ['nav-settings'],
     title: 'Réglages',
     text: 'Instrument, accordage, son et apparence. Vous pourrez revoir cette visite dans Réglages, rubrique Aide.',
+  },
+  {
+    anchors: ['study'],
+    title: 'Votre prochaine séance',
+    text: 'Le plus simple : revenez ici chaque jour. L’appli choisit la séance utile pour vous.',
   },
 ]);
 

@@ -94,21 +94,21 @@ test('A missing anchor skips its step; the validated texts and order are kept', 
   assert.deepEqual(
     availableSteps(() => true).map(s => s.title),
     [
-      'Votre prochaine séance',
       'Les chemins',
       'Arcade et Explorer',
       'Progrès et Succès',
       'Réglages',
+      'Votre prochaine séance',
     ],
   );
   assert.deepEqual(
     availableSteps(name => name !== 'nav-explorer').map(s => s.title),
-    ['Votre prochaine séance', 'Les chemins', 'Arcade', 'Progrès et Succès', 'Réglages'],
+    ['Les chemins', 'Arcade', 'Progrès et Succès', 'Réglages', 'Votre prochaine séance'],
   );
   const steps = availableSteps(name => name !== 'paths' && name !== 'nav-stats');
   assert.deepEqual(
     steps.map(s => s.title),
-    ['Votre prochaine séance', 'Arcade et Explorer', 'Progrès et Succès', 'Réglages'],
+    ['Arcade et Explorer', 'Progrès et Succès', 'Réglages', 'Votre prochaine séance'],
   );
 });
 
