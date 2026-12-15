@@ -69,9 +69,9 @@ export function trajectoryView(arcade) {
     'strings-natural': 'Cordes · Naturelles',
     'strings-chromatic': 'Cordes · Chromatiques',
   };
-  return `<section class="panel trajectory"><h2>Trajectoire</h2><p>Vos parties Arcade au fil du temps, pour cet instrument et cet accordage. Points totaux de chaque partie, meilleure série et temps moyen des bonnes réponses. Un temps plus bas indique une réponse plus rapide.</p>${
+  return `<section class="panel trajectory"><h2>Trajectoire</h2><p>Vos parties Arcade au fil du temps.</p>${
     !history.length
-      ? '<p>Terminez une partie Arcade pour tracer votre premier point. Les anciennes parties non enregistrées ne sont pas reconstituées.</p>'
+      ? '<p>Terminez une partie Arcade pour tracer votre premier point.</p>'
       : Object.entries(labels)
           .map(([mode, label]) => {
             const list = history.filter(e => e.mode === mode).sort((a, b) => a.at - b.at);
@@ -89,5 +89,5 @@ export function trajectoryView(arcade) {
               .join('');
           })
           .join('')
-  }<small>Jusqu’à ${HISTORY_LIMIT} parties conservées par configuration. Aucun point fictif n’est ajouté entre deux parties.</small></section>`;
+  }</section>`;
 }

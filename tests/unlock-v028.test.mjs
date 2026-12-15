@@ -33,7 +33,7 @@ test('An actual finished activity exposes only its newly earned cards, with real
   const first = renderAchievementUnlock(cards, 0, () => ''),
     second = renderAchievementUnlock(cards, 1, () => '');
   assert.match(first, /Succès débloqué/);
-  assert.match(first, /Ajouté à votre collection\./);
+  assert.doesNotMatch(first, /Ajouté à votre collection/);
   assert.ok(first.includes(cards[0].title));
   assert.ok(first.includes(`data-id="${cards[0].id}"`));
   assert.ok(second.includes(cards[1].title));

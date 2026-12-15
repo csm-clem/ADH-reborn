@@ -29,6 +29,8 @@ const RULES = [
     '« repère » désigne seulement le repère du manche',
     /(?<!\p{L})(vos|mes|nos) repères(?!\p{L})/iu,
   ],
+  // Décision de Clément (15 déc. 2026) : formulation abstraite, retirée partout.
+  ['formulation abstraite', /dans les deux sens/iu],
   ['vouvoiement', /(^|[«"'`>.!?:]\s*)(Tu|Essaie|Cherche|Vise|Choisis|Regarde)\s/u],
 ];
 const source = file =>
