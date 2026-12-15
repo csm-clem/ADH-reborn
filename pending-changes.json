@@ -6,6 +6,11 @@
       "id": "subtitles-trimmed-20261215",
       "type": "improvement",
       "text": "Moins de texte superflu : sous-titres et consignes qui répétaient l'écran retirés (Parcours, chapitres, résultats, succès, Arcade, Progrès, Réglages, Explorer), plus de barre du haut sur les onglets, bilan des parcours plus compact et carte « prochaine séance » retirée de Progrès."
+    },
+    {
+      "id": "block-gap-rythme-vertical-20261215",
+      "type": "improvement",
+      "text": "Les blocs ne se touchent plus : un écart régulier sépare le bouton de retour du journal et son panneau, ainsi que le rappel d’accordage et la consigne des leçons."
     }
   ]
 }

@@ -126,6 +126,18 @@
 }
 /* Drill responses are intentionally distinct from navigation actions. */
 
+/* Rythme vertical (charte, §5) : dans un conteneur en flux normal, deux blocs frères ne se
+   touchent jamais. Les marges verticales fusionnent, donc un écart déjà plus grand est gardé ;
+   :where() laisse toute règle d'écran plus précise décider. Vérifié par tools/qa/block-spacing.py. */
+:where(.content) > :where(* + *) {
+  margin-block-start: var(--block-gap);
+}
+/* Un bouton posé seul entre deux blocs devient un bloc : ses marges fusionnent comme les autres. */
+.content > .button {
+  display: flex;
+  width: fit-content;
+}
+
 /* Shared containers and controls. */
 .panel {
   background: var(--surface);
