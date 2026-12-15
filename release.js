@@ -1,8 +1,8 @@
 export const APP_NAME='Daily Fretboard Trainer';
-export const RELEASE='0.40.0';
+export const RELEASE='0.41.0';
 export const CHANNEL='live';
 export const BUILD_ID='source';
-export const UPDATE_VERSION='0.40.0';
+export const UPDATE_VERSION='0.41.0';
 export const DATA_EPOCH='stable';
 export const STORAGE_PREFIX='fretboard-trainer';
 export const STATE_KEY=`${STORAGE_PREFIX}:settings`;
