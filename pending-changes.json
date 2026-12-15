@@ -1,5 +1,11 @@
 {
   "target_release": "0.41.0",
   "title": "Prochaine publication",
-  "changes": []
+  "changes": [
+    {
+      "id": "block-gap-rythme-vertical-20261215",
+      "type": "improvement",
+      "text": "Les blocs ne se touchent plus : un écart régulier sépare le bouton de retour du journal et son panneau, ainsi que le rappel d’accordage et la consigne des leçons."
+    }
+  ]
 }
