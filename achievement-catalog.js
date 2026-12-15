@@ -77,7 +77,7 @@ const rows = [
     'Permis de manche',
     2,
     'landmarks',
-    'Réussir les vérifications des quatre chapitres Grand Débutant.',
+    'Réussir les vérifications des quatre cours du Niveau 0.',
   ],
   [
     'first-discovery',

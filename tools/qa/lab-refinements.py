@@ -28,7 +28,7 @@ with sync_playwright() as p:
  swipe('.game-header');assert not q.locator('.pilot-game').count();assert nav()['chapter'];checks.append('activity to chapter')
  # A visual course similarly closes to its chapter. Animated tour (guitar6): its title is visually
  # hidden over the scene, where svg gestures keep priority, so swipe over its caption.
- q.locator('[data-action=home]:visible').first.click();q.locator('[data-pilot-action=beta-branch][data-id=beginner]').click()
+ q.locator('[data-action=home]:visible').first.click();q.locator('[data-pilot-action=beta-branch][data-id=guided]').click()
  q.locator('[data-pilot-action=beta-route][data-id=beginner]').click();q.locator('[data-pilot-action=beta-chapter]').first.click();assert q.locator('.course-page').count(),'Single-activity course should open directly'
  swipe('.course-content h1:not(.visually-hidden), .anatomy-caption');assert not q.locator('.course-page').count();assert nav()['route']=='beginner' and not nav().get('chapter');checks.append('single-activity course returns to its chapter list')
  assert not errors,errors

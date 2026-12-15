@@ -3,6 +3,11 @@
   "title": "Prochaine publication",
   "changes": [
     {
+      "id": "niveau-zero-grand-debutant-20261215",
+      "type": "improvement",
+      "text": "Le parcours Grand Débutant devient le « Niveau 0 : Grand débutant », facultatif, dans la Progression guidée, avec son étape 1 « Les bases du manche ». Il est proposé en premier aux nouveaux joueurs, avec « Je connais déjà les bases » pour passer directement au Niveau 1. La fenêtre « Les bases » du premier lancement est retirée."
+    },
+    {
       "id": "block-gap-rythme-vertical-20261215",
       "type": "improvement",
       "text": "Les blocs ne se touchent plus : un écart régulier sépare le bouton de retour du journal et son panneau, ainsi que le rappel d’accordage et la consigne des leçons."
