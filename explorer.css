@@ -1,0 +1,170 @@
+/* Explorer : une seule hauteur d'écran, le manche prend la place libre (explorer.js, layout). */
+.explorer-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'title tools' 'lead lead' 'chips chips' 'neck neck' 'out out';
+  align-items: center;
+  gap: var(--block-gap, 16px) 12px;
+  min-width: 0;
+}
+.explorer-head {
+  display: contents;
+}
+.explorer-head h1 {
+  grid-area: title;
+}
+.explorer-tools {
+  grid-area: tools;
+}
+.explorer-lead {
+  grid-area: lead;
+}
+.explorer-chips {
+  grid-area: chips;
+}
+.explorer-neck-frame {
+  grid-area: neck;
+}
+.explorer-out {
+  grid-area: out;
+}
+/* Téléphone : la marge du bas ne réserve que la barre d'onglets. */
+@media (max-width: 700px) {
+  #main-content:has(.explorer-page) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Écran bas : marges resserrées. */
+@media (max-height: 759px) {
+  #main-content:has(.explorer-page) {
+    padding-top: 12px;
+  }
+  .explorer-lead {
+    font-size: 14px;
+  }
+}
+.explorer-head h1 {
+  margin: 0;
+  font-size: clamp(28px, 7vw, 40px);
+  line-height: 1.1;
+}
+.explorer-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.explorer-names {
+  min-height: var(--touch-size);
+}
+.explorer-lead {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.explorer-chips {
+  display: flex;
+  gap: 4px;
+  max-width: 560px;
+}
+.explorer-chips .explorer-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  font-weight: 700;
+}
+.explorer-neck-frame {
+  position: relative;
+  min-width: 0;
+}
+.explorer-neck {
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  cursor: grab;
+  overscroll-behavior-x: contain;
+}
+.explorer-neck.is-grabbing {
+  cursor: grabbing;
+}
+.explorer-neck-frame:has(.explorer-neck:not([data-scroll-end='true']))::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--bg));
+}
+.explorer-neck .neck-cell-name {
+  pointer-events: none;
+}
+.explorer-neck .neck-cell-name rect {
+  fill: var(--surface);
+  fill-opacity: 0.96;
+}
+.explorer-neck .neck-cell-name text {
+  fill: var(--neck-ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+.explorer-out {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-height: 40px;
+}
+.explorer-note {
+  font-family: var(--display-font, inherit);
+  font-size: 32px;
+  line-height: 1;
+  color: var(--ink);
+}
+.explorer-out span {
+  color: var(--muted);
+}
+/* Paysage court : titre plus petit, consigne sur une ligne. */
+@media (max-height: 500px) {
+  #main-content:has(.explorer-page) {
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+  .explorer-page {
+    row-gap: 8px;
+    grid-template-areas: 'title tools' 'chips chips' 'lead lead' 'neck neck' 'out out';
+  }
+  .explorer-lead {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .explorer-chips .explorer-chip {
+    flex: 0 0 44px;
+  }
+  .explorer-out {
+    min-height: 26px;
+  }
+  .explorer-head h1 {
+    font-size: 24px;
+  }
+  .explorer-note {
+    font-size: 24px;
+  }
+}
+@media (max-height: 500px) and (max-width: 700px) {
+  #main-content:has(.explorer-page) {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Six onglets : sous 340 px, « Parcours » en gras dépasse 50 px à 12 px. */
+@media (max-width: 340px) {
+  .shell .mobile-nav button {
+    font-size: 11px;
+  }
+}
+/* La hauteur du manche est calculée par explorer.js : pas de plafond des leçons. */
+.explorer-neck > .lesson-neck {
+  max-height: none;
+  min-height: 0;
+}

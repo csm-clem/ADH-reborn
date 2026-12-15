@@ -257,17 +257,20 @@ export function scrollingNeckGeometry(
     availableWidth = 0,
     realistic = false,
     physicalScale = 1200,
+    floorWidth = 0,
+    openWidth = 18,
   } = {},
 ) {
   const g = neckGeometry(strings, lastFret, 648, { gameplay: true, startFret }),
     scale = Math.max(1, height) / g.height;
-  const openWidth = 18,
-    margin = realistic ? 20 : 26;
+  const margin = realistic ? 20 : 26;
   const sizingScale = realistic
     ? physicalScale
     : minFretWidth / (fretDistance(lastFret, 1) - fretDistance(lastFret - 1, 1));
   const widths = g.visibleFrets.map(f =>
-    f === 0 ? openWidth : fretDistance(f, sizingScale) - fretDistance(f - 1, sizingScale),
+    f === 0
+      ? openWidth
+      : Math.max(floorWidth, fretDistance(f, sizingScale) - fretDistance(f - 1, sizingScale)),
   );
   const lead = startFret
     ? (fretDistance(startFret - 1, sizingScale) - fretDistance(startFret - 2, sizingScale)) * 0.5

@@ -101,6 +101,7 @@ for (const file of [
   'arcade-rules.js',
   'arcade-ui.js',
   'arcade.css',
+  'explorer.css',
   'answer-wheel.js',
   'details-motion.js',
   'reset-progress.js',

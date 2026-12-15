@@ -118,6 +118,7 @@ function shell(body) {
   return `<div class="shell"><aside class="sidebar">${logo()}<p class="nav-label">VOTRE ESPACE</p><nav>${[
     ['home', 'Parcours', 'route'],
     ['arcade', 'Arcade', 'invader'],
+    ['explorer', 'Explorer', 'compass'],
     ['stats', 'Progrès', 'chart'],
     ['achievements', 'Succès', 'cards'],
     ['settings', 'Réglages', 'settings'],
@@ -131,6 +132,7 @@ function shell(body) {
     )}</nav><div class="sidebar-bottom"><div class="instrument-badge" role="button" tabindex="0" data-action="edit-profile" aria-label="Changer d’instrument ou d’accordage"><span class="status-dot"></span><div>${instrument}</div></div><p>Un peu chaque jour.<br>Un manche qui devient familier.</p></div></aside><div class="main-shell">${(h => (h ? `<header class="topbar">${h}</header>` : ''))(navigationHeader())}<main class="content ${screen === 'settings' ? 'settings-content' : ''}" id="main-content" tabindex="-1">${pilot.debugActive ? '<p class="notice debug-notice" role="status"><strong>Simulation débug</strong> · vos vrais résultats sont conservés.</p>' : ''}${!storageAvailable ? '<p class="notice" role="alert">La sauvegarde locale est indisponible. Exportez vos progrès avant de fermer.</p>' : ''}${body}</main></div><nav class="mobile-nav">${[
     ['home', 'Parcours', 'route'],
     ['arcade', 'Arcade', 'invader'],
+    ['explorer', 'Explorer', 'compass'],
     ['stats', 'Progrès', 'chart'],
     ['achievements', 'Succès', 'cards'],
     ['settings', 'Réglages', 'settings'],
@@ -240,8 +242,7 @@ function renderPage() {
   if (screen === 'explorer') {
     renderView(ROOT, shell(explorer.render()), 'explorer');
     requestAnimationFrame(() => {
-      const svg = ROOT.querySelector('.explorer-neck svg');
-      if (svg) layoutMiniature(svg, state.profile);
+      explorer.layout();
     });
     return;
   }
@@ -313,7 +314,7 @@ ROOT.addEventListener('click', e => {
       break;
     case 'explorer':
       stopAudio();
-      explorer.point = null;
+      if (screen !== 'explorer') explorer.reset();
       setScreen('explorer');
       break;
     case 'arcade':
@@ -548,6 +549,7 @@ const explorer = new ExplorerController({
   state: appStore.getState,
   play: playNote,
   render,
+  icon,
   active: () => screen === 'explorer',
 });
 const arcade = new ArcadeController({
@@ -676,6 +678,7 @@ platformService.connect({
     }
     if (screen === 'course') courses.layout();
     if (screen === 'arcade') arcade.layout();
+    if (screen === 'explorer') explorer.layout();
   },
   onFullscreen: syncFullscreen,
   onInstallPrompt(event) {
@@ -726,7 +729,9 @@ navigation = new NavigationController({
     screen =
       s.screen === 'pilot'
         ? 'home'
-        : ['home', 'stats', 'achievements', 'settings', 'changelog', 'arcade'].includes(s.screen)
+        : ['home', 'stats', 'achievements', 'settings', 'changelog', 'arcade', 'explorer'].includes(
+              s.screen,
+            )
           ? s.screen
           : 'home';
     render();

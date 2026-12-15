@@ -406,17 +406,13 @@ export class PilotController {
               title: 'Trajectoire',
               text: 'Terminez une partie d’Arcade pour tracer votre premier point.',
               button: `<button class="button secondary" data-action="arcade">Aller à l’Arcade</button>`,
-            })) +
-        `<p><button class="text-button" data-action="explorer">Explorer le manche librement →</button></p>`
+            }))
       );
-    return (
-      `<p><button class="button secondary" data-action="explorer">Explorer le manche</button></p>` +
-      progressView(this.profile, [], this.data.attempts, this.notation, {
-        zone: { start: 0, end: 24 },
-        evidence: this.data.evidence,
-        summaryHTML: trajectoryView(this.data.arcade),
-      })
-    );
+    return progressView(this.profile, [], this.data.attempts, this.notation, {
+      zone: { start: 0, end: 24 },
+      evidence: this.data.evidence,
+      summaryHTML: trajectoryView(this.data.arcade),
+    });
   }
   resolve(id) {
     return (

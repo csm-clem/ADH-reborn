@@ -46,7 +46,7 @@ Planche de référence : `component-gallery.html?specimen=states` (galerie inter
 | Appui | **Enfoncement** : échelle 92 %, fond plus soutenu, ombre intérieure | Enfoncement à 97 %, ombre intérieure, fond assombri |
 | Focus clavier | Anneau 3 px décalé de 3 px | Idem |
 | Désactivé | Gris unique (`--disabled-fill`), icône grise | Idem |
-| ON (`aria-pressed="true"`) | Fond `--purple-soft`, bordure `--pressed-border`, icône d’accent ; mêmes survol, appui et focus | — |
+| ON (`aria-pressed="true"`) | Fond `--purple-soft`, bordure `--pressed-border`, icône d’accent ; mêmes survol, appui et focus | Pilule discrète seulement : fond `--ink`, texte `--surface` (filtres du journal, notes et Noms d’Explorer, 15 déc. 2026) |
 | ON désactivé | **Même gris que le désactivé OFF** : l’icône (haut-parleur barré) porte l’état | — |
 
 Règles :

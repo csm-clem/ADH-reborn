@@ -404,7 +404,8 @@ select:focus-visible {
 [data-change-type][hidden] {
   display: none !important;
 }
-.change-filters [aria-pressed='true'] {
+.change-filters [aria-pressed='true'],
+.button.quiet-button[aria-pressed='true'] {
   background: var(--ink);
   color: var(--surface);
 }
