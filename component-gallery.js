@@ -1,6 +1,12 @@
 /** Internal reference: real components with isolated, in-memory fixtures. No storage writes. */
 import { icon } from './ui-icons.js';
-import { actionButton, dispatchGameControl, bindInputModality } from './ui-actions.js';
+import {
+  actionButton,
+  dispatchGameControl,
+  bindInputModality,
+  switchControl,
+  setSwitch,
+} from './ui-actions.js';
 import { gameHud } from './game-hud.js';
 import { ArcadeController } from './arcade-ui.js';
 import { PilotController } from './pilot-ui.js';
@@ -210,6 +216,8 @@ if (!specimen) {
         `<button type="button" tabindex="-1" class="icon-button ${extra}"${pressed === undefined ? '' : ` aria-pressed="${pressed}"`}${s === 'disabled' ? ' disabled' : ` data-demo-state="${s}"`} aria-label="${pressed ? 'Activer' : 'Couper'} le son">${icon(pressed ? 'mute' : 'sound')}</button>`,
       pill = (s, variant, text) =>
         `<button type="button" tabindex="-1" class="button ${variant} compact"${s === 'disabled' ? ' disabled' : ` data-demo-state="${s}"`}>${text}</button>`,
+      toggle = (s, checked) =>
+        `<button type="button" tabindex="-1" class="switch" role="switch" aria-checked="${checked}" aria-label="Son de toute l’application"${s === 'disabled' ? ' disabled' : ` data-demo-state="${s}"`}><span class="switch-thumb"></span></button>`,
       columns = [
         ['OFF', s => round(s, false)],
         ['ON', s => round(s, true)],
@@ -217,11 +225,17 @@ if (!specimen) {
         ['Principal', s => pill(s, 'primary', 'Continuer')],
         ['Secondaire', s => pill(s, 'secondary', 'Écouter')],
         ['Discret', s => pill(s, 'quiet-button', 'Refaire')],
+        ['Interrupteur OFF', s => toggle(s, false)],
+        ['Interrupteur ON', s => toggle(s, true)],
       ];
-    root.innerHTML = `<section class="panel gallery-example button-states"><h1>États des boutons</h1><p>Survol : bordure, uniquement à la souris. Appui : le bouton s’enfonce (92 % pour un rond, 97 % pour une pilule), son fond fonce et une ombre intérieure apparaît. ON : bouton pressé, par exemple son coupé. Désactivé : un seul gris, l’icône porte l’état.</p><div class="state-board" role="table" aria-label="États des boutons"><div role="row"><span role="columnheader">État</span>${columns.map(([t]) => `<span role="columnheader">${t}</span>`).join('')}</div>${states.map(([s, label, note]) => `<div role="row"><span role="rowheader">${label}${note ? `<small>${note}</small>` : ''}</span>${columns.map(([, cell]) => `<span role="cell">${cell(s)}</span>`).join('')}</div>`).join('')}</div><h2>À essayer</h2><div class="button-row">${round('live', false).replace(' data-demo-state="live"', '')}${round('live', true).replace(' data-demo-state="live"', '')}${['primary', 'secondary', 'quiet-button'].map((v, i) => actionButton({ action: 'example', variant: v, body: ['Continuer', 'Écouter', 'Refaire'][i] })).join('')}</div></section>`;
+    root.innerHTML = `<section class="panel gallery-example button-states"><h1>États des boutons</h1><p>Survol : bordure, uniquement à la souris. Appui : le bouton s’enfonce (92 % pour un rond, 97 % pour une pilule), son fond fonce et une ombre intérieure apparaît. ON : bouton pressé, par exemple son coupé. Désactivé : un seul gris, l’icône porte l’état. Interrupteur : préférence durable des Réglages (ON = réglage actif) ; à l’appui, la piste s’enfonce à 97 % et la pastille gonfle ; la position de la pastille porte l’état, même désactivé.</p><div class="state-board" role="table" aria-label="États des boutons"><div role="row"><span role="columnheader">État</span>${columns.map(([t]) => `<span role="columnheader">${t}</span>`).join('')}</div>${states.map(([s, label, note]) => `<div role="row"><span role="rowheader">${label}${note ? `<small>${note}</small>` : ''}</span>${columns.map(([, cell]) => `<span role="cell">${cell(s)}</span>`).join('')}</div>`).join('')}</div><h2>À essayer</h2><div class="button-row">${round('live', false).replace(' data-demo-state="live"', '')}${round('live', true).replace(' data-demo-state="live"', '')}${['primary', 'secondary', 'quiet-button'].map((v, i) => actionButton({ action: 'example', variant: v, body: ['Continuer', 'Écouter', 'Refaire'][i] })).join('')}</div><div class="setting-row"><label for="demo-switch">Son de toute l’application<small>Touchez ou faites glisser la pastille.</small></label>${switchControl({ id: 'demo-switch', action: 'demo-switch', checked: true })}</div></section>`;
     root
       .querySelectorAll('.button-row [tabindex="-1"]')
       .forEach(b => b.removeAttribute('tabindex'));
+    const demo = root.querySelector('#demo-switch');
+    demo.addEventListener('click', () =>
+      setSwitch(demo, demo.getAttribute('aria-checked') !== 'true'),
+    );
   } else if (specimen === 'neck') {
     root.innerHTML = miniatureNeck(profile, {
       id: 'gallery-neck',

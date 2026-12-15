@@ -3,6 +3,11 @@
   "title": "Prochaine publication",
   "changes": [
     {
+      "id": "interrupteur-reglages-20261215",
+      "type": "improvement",
+      "text": "Réglages : le son de toute l’application se règle avec un interrupteur, qu’on peut toucher ou faire glisser, aussi dans la fenêtre Réglages ouverte pendant une partie."
+    },
+    {
       "id": "subtitles-trimmed-20261215",
       "type": "improvement",
       "text": "Moins de texte superflu : sous-titres et consignes qui répétaient l'écran retirés (Parcours, chapitres, résultats, succès, Arcade, Progrès, Réglages, Explorer), plus de barre du haut sur les onglets, bilan des parcours plus compact et carte « prochaine séance » retirée de Progrès."

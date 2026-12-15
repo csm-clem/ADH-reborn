@@ -109,3 +109,43 @@ test('Button states follow the validated nomenclature (press ≠ hover, mouse-on
     /specimen === 'states'/,
   );
 });
+test('Switches: one shared component for durable settings, state in aria-checked', async () => {
+  const root = new URL('../', import.meta.url),
+    css = (await readFile(new URL('components.css', root), 'utf8')).replace(/\/\*[^]*?\*\//g, ''),
+    app = await readFile(new URL('app.js', root), 'utf8');
+  const { switchControl } = await import('../ui-actions.js');
+  const html = switchControl({ id: 'x', action: 'mute-global', checked: true });
+  assert.match(html, /role="switch"/);
+  assert.match(html, /aria-checked="true"/);
+  assert.doesNotMatch(html, /aria-pressed/);
+  // Same grammar as the buttons: pill press, 1 px border, one grey when disabled.
+  assert.match(
+    css,
+    /\.switch:active:not\(:disabled\)[^{]*\{[^}]*transform: scale\(var\(--press-scale-pill\)\)/,
+  );
+  assert.match(css, /\.switch \{[^}]*border: 1px solid var\(--muted\)/);
+  assert.match(css, /\.switch\[aria-checked='true'\]:disabled/);
+  const outside = css.replace(
+    /@media \(hover: hover\) and \(pointer: fine\) \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
+    '',
+  );
+  assert.doesNotMatch(outside, /\.switch[^{,]*:hover/);
+  // Only components.css paints a switch.
+  for (const f of (await readdir(root)).filter(f => f.endsWith('.css') && f !== 'components.css'))
+    assert.doesNotMatch(
+      (await readFile(new URL(f, root), 'utf8')).replace(/\/\*[^]*?\*\//g, ''),
+      /\.switch(?:-thumb)?(?![\w-])/,
+      f,
+    );
+  // Settings: the global sound is a switch (ON = sound on) and its hint no longer repeats the state.
+  assert.match(
+    app,
+    /switchControl\(\{ id: 'setting-sound', action: 'mute-global', checked: state\.sound \}\)/,
+  );
+  assert.doesNotMatch(app, /'Activé' : 'Coupé'/);
+  assert.doesNotMatch(app, /Son \$\{muted \? 'coupé' : 'activé'\}/);
+  assert.match(
+    await readFile(new URL('component-gallery.js', root), 'utf8'),
+    /class="switch" role="switch"/,
+  );
+});
