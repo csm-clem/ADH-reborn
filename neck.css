@@ -107,6 +107,7 @@
 .lesson-tuning-reminder {
   display: grid;
   gap: 4px;
+  margin-bottom: var(--block-gap);
   padding: 10px 14px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -119,6 +120,14 @@
 }
 .lesson-tuning-reminder strong {
   font-size: clamp(14px, 2.3vw, 20px);
+}
+/* Écrans courts : le cadre se resserre pour que la leçon tienne sur une hauteur. */
+@media (max-height: 600px) {
+  .lesson-tuning-reminder {
+    gap: 2px;
+    margin-bottom: var(--space-2);
+    padding: 6px 12px;
+  }
 }
 
 .neck-axis.is-requested-string {

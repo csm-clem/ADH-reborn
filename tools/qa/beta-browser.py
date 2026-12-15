@@ -90,7 +90,7 @@ with sync_playwright() as p:
   data=page.evaluate('''async id=>{const {betaCatalog}=await import('./beta-catalog.js'),{betaCourses,coursePage}=await import('./beta-courses.js'),d=Object.values(JSON.parse(localStorage.getItem('fretboard-trainer:pilot:stable')).profiles)[0],c=betaCourses(d.profile,betaCatalog(d.profile)).get(id);return {...c,pages:c.pages.map((_,index)=>coursePage(c,{index,variants:{}}))};}''',course_id)
   # Navigate via the actual route and chapter card.
   route='beginner' if course_id.startswith('gd-') else course_id.split('-')[0]
-  page.locator(f'[data-pilot-action=beta-branch][data-id="{"beginner" if route=="beginner" else "targeted"}"]').click()
+  page.locator(f'[data-pilot-action=beta-branch][data-id="{"guided" if route=="beginner" else "targeted"}"]').click()
   page.locator(f'[data-pilot-action=beta-route][data-id="{route}"]').click()
   page.locator(f'[data-pilot-action=beta-chapter][data-id="{course_id}"]').click()
   assert page.locator('.course-page').count(),'Single-activity course should open directly'

@@ -11,6 +11,7 @@ export const BEGINNER_CHAPTERS = [
     id: 'gd-01',
     courseId: 'gd-01',
     kind: 'course',
+    optional: true,
     title: 'Votre instrument',
     subtitle: 'Reconnaître ses éléments',
     goal: 'Manche, corde, case, frette, sillet.',
@@ -19,6 +20,7 @@ export const BEGINNER_CHAPTERS = [
     id: 'gd-02',
     courseId: 'gd-02',
     kind: 'course',
+    optional: true,
     title: 'Le diagramme du manche',
     subtitle: 'Lire les cordes et les cases',
     goal: 'Une corde et une case : retrouver une position.',
@@ -27,6 +29,7 @@ export const BEGINNER_CHAPTERS = [
     id: 'gd-03',
     courseId: 'gd-03',
     kind: 'course',
+    optional: true,
     title: 'Les noms des notes',
     subtitle: 'Reconnaître votre notation',
     goal: 'Deux écritures ; votre accordage réel.',
@@ -35,11 +38,22 @@ export const BEGINNER_CHAPTERS = [
     id: 'gd-04',
     courseId: 'gd-04',
     kind: 'course',
+    optional: true,
     title: 'Nom, hauteur et octave',
     subtitle: 'Comprendre la note demandée',
     goal: 'Même nom, même hauteur ou autre octave ?',
   },
 ];
+/** Niveau 0 (Grand débutant) is optional: recommended only to someone who has neither skipped it
+ * nor started the Niveau 1 exercises. It never counts in the Niveau 1 total. */
+export function basicsOffered(c) {
+  if (c.data.basicsSkipped) return false;
+  if (BEGINNER_CHAPTERS.every(ch => c.data.courses?.[ch.courseId]?.completed)) return false;
+  const started = (c.data.attempts || []).some(a =>
+    ['z1', 'cs1', 'cs2'].includes(c.resolve(a.activity)?.scopeId),
+  );
+  return !started;
+}
 /** Niveau 1 names its real strings (cs1, cs2 = the two lowest), never « zone I » or « vos premières cordes ». */
 function guidedSubtitle(c) {
   const [a, b] = ['cs1', 'cs2'].map(id => c.catalog.byScope.get(id)?.title.toLowerCase());
@@ -53,10 +67,13 @@ export function currentChapter(c) {
 }
 export function routeChapters(c, routeId) {
   const route = routeId ?? c.data.navigation?.route;
+  const level1 = () =>
+    c.catalog.guided.flatMap(s => s.chapterIds.map(id => c.catalog.byChapter.get(id)));
+  // Niveau 0 runs on into Niveau 1; its optional courses never count in Niveau 1.
   return route === 'beginner'
-    ? BEGINNER_CHAPTERS
+    ? [...BEGINNER_CHAPTERS, ...level1()]
     : route === 'guided'
-      ? c.catalog.guided.flatMap(s => s.chapterIds.map(id => c.catalog.byChapter.get(id)))
+      ? level1()
       : c.catalog.byScope.get(route)?.chapters || [];
 }
 export function navigateBeta(c, action, id) {
@@ -166,6 +183,8 @@ export function continueLearning(c) {
   }
 }
 export function betaHome(c) {
+  // « Grand Débutant » is now the optional Niveau 0 of the guided branch.
+  if (c.data.navigation?.branch === 'beginner') c.data.navigation.branch = 'guided';
   const { catalog, data } = c,
     nav = data.navigation || {},
     evidence = betaEvidence(catalog, data),
@@ -190,8 +209,8 @@ export function betaHome(c) {
     data.session && !data.session.completed && c.resolve(data.session.activity)
       ? data.session
       : null;
-  const tile = (id, title, text, done, total) =>
-    `<button class="panel route-card" data-pilot-action="beta-route" data-id="${id}"><span class="route-card-icon" aria-hidden="true">→</span><strong>${esc(title)}</strong><span>${esc(text)}</span><progress value="${done}" max="${total}" aria-label="${done} chapitres validés sur ${total}"></progress><small>${done} / ${total} chapitres validés</small></button>`;
+  const tile = (id, title, text, done, total, unit = 'chapitres validés') =>
+    `<button class="panel route-card" data-pilot-action="beta-route" data-id="${id}"><span class="route-card-icon" aria-hidden="true">→</span><strong>${esc(title)}</strong><span>${esc(text)}</span><progress value="${done}" max="${total}" aria-label="${done} ${unit} sur ${total}"></progress><small>${done} / ${total} ${unit}</small></button>`;
   if (chapter) {
     const scope = catalog.byScope.get(chapter.scopeId),
       record = evidence.chapters.get(chapter.id),
@@ -239,11 +258,12 @@ export function betaHome(c) {
             ? 'Reconnaître et retrouver vos cordes.'
             : 'Apprendre ses positions, puis les retrouver parmi les notes apprises.',
       ) +
-      `<section class="panel chapter-overview"><p class="chapter-context">${esc(scope ? scope.title + ' · ' + scope.subtitle : 'Les bases · facultatif')}</p><h2>${resume ? 'Votre séance vous attend' : status(chapter) ? 'Chapitre validé' : 'Votre prochaine étape'}</h2>${activityName ? `<p>${esc(activityName)}</p><p class="activity-instruction">${esc(c.resolve(resume ? saved.activity : next?.id)?.mode === 'name' ? 'Regardez la pastille. Choisissez son nom.' : 'Lisez la note. Touchez sa position.')}</p>` : ''}<p>${chapter.kind === 'course' ? 'Regardez, puis essayez. Sans chronomètre.' : record?.missing?.length ? `${record.missing.length} position${record.missing.length > 1 ? 's' : ''} à confirmer dans les deux sens.` : 'Vos positions ont été vérifiées dans les deux sens.'}</p>${primary}</section>${list}`
+      `<section class="panel chapter-overview"><p class="chapter-context">${esc(scope ? scope.title + ' · ' + scope.subtitle : 'Niveau 0 · Les bases du manche · facultatif')}</p><h2>${resume ? 'Votre séance vous attend' : status(chapter) ? 'Chapitre validé' : 'Votre prochaine étape'}</h2>${activityName ? `<p>${esc(activityName)}</p><p class="activity-instruction">${esc(c.resolve(resume ? saved.activity : next?.id)?.mode === 'name' ? 'Regardez la pastille. Choisissez son nom.' : 'Lisez la note. Touchez sa position.')}</p>` : ''}<p>${chapter.kind === 'course' ? 'Regardez, puis essayez. Sans chronomètre.' : record?.missing?.length ? `${record.missing.length} position${record.missing.length > 1 ? 's' : ''} à confirmer dans les deux sens.` : 'Vos positions ont été vérifiées dans les deux sens.'}</p>${primary}</section>${list}`
     );
   }
   if (nav.route) {
-    const chapters = routeChapters(c),
+    const level0 = nav.route === 'beginner',
+      chapters = level0 ? BEGINNER_CHAPTERS : routeChapters(c),
       done = chapters.filter(status).length,
       scope = catalog.byScope.get(nav.route);
     const next =
@@ -264,14 +284,17 @@ export function betaHome(c) {
         ? ['z1', 'cs1', 'cs2'].includes(c.resolve(saved.activity)?.scopeId)
         : c.resolve(saved.activity)?.scopeId === nav.route);
     const review = !belongs && reviewRecommendation(catalog, data, nav.route);
-    const title =
-      nav.route === 'beginner'
-        ? 'Les bases du manche'
-        : nav.route === 'guided'
-          ? 'Niveau 1 : Débutant'
-          : scope?.title || 'Votre parcours';
-    const list =
-      nav.route === 'guided'
+    const title = level0
+      ? 'Niveau 0 : Grand débutant'
+      : nav.route === 'guided'
+        ? 'Niveau 1 : Débutant'
+        : scope?.title || 'Votre parcours';
+    const skip = basicsOffered(c)
+      ? '<button class="button quiet-button basics-skip" data-pilot-action="skip-basics">Je connais déjà les bases →</button>'
+      : '';
+    const list = level0
+      ? `<details class="guided-stage" open><summary><span class="stage-number">1</span><span>Les bases du manche<small>${done} / ${chapters.length} cours</small></span></summary><div class="lesson-list">${chapters.map(row).join('')}</div></details>`
+      : nav.route === 'guided'
         ? catalog.guided
             .map(
               (stage, i) =>
@@ -284,7 +307,7 @@ export function betaHome(c) {
       : review
         ? `<p>${esc(review.text)}</p><button class="button primary" data-pilot-action="beta-review" data-id="${review.activity}">${review.kind === 'errors' ? 'Revoir ces notes' : 'Réviser mes notes'} →</button>`
         : next
-          ? `<p>${done === chapters.length ? 'Parcours validé' : esc(next.title)}</p><button class="button primary" data-pilot-action="beta-begin" data-id="${next.id}">${done === chapters.length ? 'Revoir le parcours' : 'Prochaine séance'} →</button>`
+          ? `<p>${done === chapters.length ? (level0 ? 'Niveau 0 terminé' : 'Parcours validé') : esc(next.title)}</p><button class="button primary" data-pilot-action="beta-begin" data-id="${next.id}">${done === chapters.length ? 'Revoir le parcours' : 'Prochaine séance'} →</button>`
           : '';
     return (
       warning +
@@ -297,34 +320,35 @@ export function betaHome(c) {
         title,
         nav.route === 'guided'
           ? guidedSubtitle(c)
-          : scope?.subtitle || 'Quatre petits cours · facultatif',
+          : level0
+            ? 'Facultatif. Quatre cours courts pour découvrir votre instrument.'
+            : scope?.subtitle || 'Votre parcours',
       ) +
-      `<section class="panel route-summary"><div><strong>${done} / ${chapters.length}</strong><span>chapitres validés</span></div><progress value="${done}" max="${chapters.length}" aria-label="${done} chapitres validés sur ${chapters.length}"></progress>${action}</section>${nav.route === 'guided' ? guidedSummary(c, evidence) : ''}${list}`
+      `<section class="panel route-summary"><div><strong>${done} / ${chapters.length}</strong><span>${level0 ? 'cours terminés' : 'chapitres validés'}</span></div><progress value="${done}" max="${chapters.length}" aria-label="${done} sur ${chapters.length}"></progress>${action}${level0 ? skip : ''}</section>${nav.route === 'guided' ? guidedSummary(c, evidence) : ''}${list}`
     );
   }
   if (nav.branch) {
     let cards, title, text;
-    if (nav.branch === 'beginner') {
-      title = 'Grand Débutant';
-      text = 'Les notes du manche, pour jouer sans hésiter.';
-      cards = tile(
-        'beginner',
-        'Les bases du manche',
-        'Quatre cours visuels · facultatif',
-        BEGINNER_CHAPTERS.filter(status).length,
-        4,
-      );
-    } else if (nav.branch === 'guided') {
+    if (nav.branch === 'guided' || nav.branch === 'beginner') {
       title = 'Progression guidée';
       text = 'Un chemin conseillé, une prochaine étape claire.';
       const ss = ['z1', 'cs1', 'cs2'].map(id => evidence.scopes.get(id));
-      cards = tile(
-        'guided',
-        'Niveau 1 : Débutant',
-        guidedSubtitle(c),
-        ss.reduce((s, e) => s + e.chapters, 0),
-        ss.reduce((s, e) => s + e.total, 0),
-      );
+      cards =
+        tile(
+          'beginner',
+          'Niveau 0 : Grand débutant',
+          'Facultatif · Les bases du manche, en quatre cours.',
+          BEGINNER_CHAPTERS.filter(status).length,
+          BEGINNER_CHAPTERS.length,
+          'cours terminés',
+        ) +
+        tile(
+          'guided',
+          'Niveau 1 : Débutant',
+          guidedSubtitle(c),
+          ss.reduce((s, e) => s + e.chapters, 0),
+          ss.reduce((s, e) => s + e.total, 0),
+        );
     } else {
       title = 'Pratique ciblée';
       text =
@@ -356,12 +380,6 @@ export function betaHome(c) {
     );
   }
   const entries = [
-    [
-      'beginner',
-      'Grand Débutant : commencez ici !',
-      'Comprendre le manche et les règles du jeu.',
-      'Les bases · facultatif',
-    ],
     [
       'guided',
       'Progression Guidée',
@@ -404,11 +422,12 @@ export function guidedSummary(c, evidence) {
 }
 
 export const branchLabel = id =>
-  ({ beginner: 'Grand Débutant', guided: 'Progression guidée', targeted: 'Pratique ciblée' })[id] ||
-  'Parcours';
+  ({ beginner: 'Progression guidée', guided: 'Progression guidée', targeted: 'Pratique ciblée' })[
+    id
+  ] || 'Parcours';
 export function routeLabel(c, id) {
   return id === 'beginner'
-    ? 'Les bases du manche'
+    ? 'Niveau 0 : Grand débutant'
     : id === 'guided'
       ? 'Niveau 1 : Débutant'
       : c.catalog.byScope.get(id)?.title || 'Parcours';
@@ -457,6 +476,9 @@ export function nextStudy(c, evidence = betaEvidence(c.catalog, c.data)) {
   let route =
     saved?.originRoute || c.data.studyRoute || c.data.navigation?.route || lastScope || 'guided';
   if (!['guided', 'beginner'].includes(route) && !c.catalog.byScope.has(route)) route = 'guided';
+  const inBasics = BEGINNER_CHAPTERS.some(ch => ch.id === c.data.studyChapter);
+  if (route === 'guided' && basicsOffered(c)) route = 'beginner';
+  if (route === 'beginner' && !basicsOffered(c) && !inBasics) route = 'guided';
   if (saved) {
     const scope = c.resolve(saved.activity)?.scopeId;
     if (
@@ -512,5 +534,5 @@ export function studyCard(c, { progress = false, next = nextStudy(c) } = {}) {
       : '';
   const previous = (c.data.attempts || []).filter(a => a.passed && a.finished).at(-1),
     last = previous && c.resolve(previous.activity);
-  return `<section class="panel study-card" aria-label="Votre prochaine séance"${progress ? '' : ' data-guide="study"'}><div><p class="eyebrow">${next.review ? 'Revoir vos notes' : next.resume ? 'Votre séance vous attend' : 'Votre prochaine séance'}</p><h2>${esc(next.chapter.title)}</h2><p>${esc(next.activity?.subtitle || next.chapter.subtitle || 'Cours visuel')} · ${esc(routeLabel(c, next.route))}</p>${progress && last ? `<p class="last-practice"><span aria-hidden="true">✓</span> Dernière activité réussie : <strong>${esc(last.title)} · ${esc(last.subtitle || '')}</strong></p>` : ''}</div><button class="button primary" data-pilot-action="study-next">${next.review ? 'Revoir ces notes' : next.resume ? 'Reprendre ma séance' : 'Commencer la séance'} →</button></section>`;
+  return `<section class="panel study-card" aria-label="Votre prochaine séance"${progress ? '' : ' data-guide="study"'}><div><p class="eyebrow">${next.review ? 'Revoir vos notes' : next.resume ? 'Votre séance vous attend' : next.chapter.optional ? 'Niveau 0 · facultatif' : 'Votre prochaine séance'}</p><h2>${esc(next.chapter.title)}</h2><p>${esc(next.activity?.subtitle || next.chapter.subtitle || 'Cours visuel')} · ${esc(routeLabel(c, next.route))}</p>${progress && last ? `<p class="last-practice"><span aria-hidden="true">✓</span> Dernière activité réussie : <strong>${esc(last.title)} · ${esc(last.subtitle || '')}</strong></p>` : ''}</div><button class="button primary" data-pilot-action="study-next">${next.review ? 'Revoir ces notes' : next.resume ? 'Reprendre ma séance' : 'Commencer la séance'} →</button>${next.chapter.optional && basicsOffered(c) ? '<button class="button quiet-button basics-skip" data-pilot-action="skip-basics">Je connais déjà les bases →</button>' : ''}</section>`;
 }

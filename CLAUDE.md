@@ -36,14 +36,14 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | `state.js` | Forme de l'état sauvegardé et ses migrations |
 | `services/*.js` | Store, stockage, audio, navigation, plateforme, mises à jour |
 | `pilot.js` / `pilot-ui.js` | Activités d'entraînement : logique / interface (le plus gros fichier) |
-| `beta-catalog.js`, `beta-courses.js`, `beta-home.js`, `course-ui.js` | Parcours, chapitres, accueil, leçons |
+| `beta-catalog.js`, `beta-courses.js`, `beta-home.js`, `course-ui.js` | Parcours, chapitres, accueil, leçons (Niveau 0 facultatif = route `beginner`, `BEGINNER_CHAPTERS`) |
 | `curriculum-rules.js`, `learning-evidence.js`, `mastery.js`, `progress.js` | Progression et preuves d'apprentissage |
 | `anatomy-engine.js` (moteur), `anatomy-<id>.js` (données), `anatomy-instruments.js` (registre), `instrument-*.js`, `instruments/` | Visite animée de l'instrument (voir `docs/ANIMATIONS.md`) |
 | `neck-view.js`, `answer-wheel.js`, `tuning.js` | Manche, roue de réponse, accordages |
 | `arcade-rules.js` / `arcade-ui.js`, `trajectory.js` | Mode Arcade |
 | `achievement-*.js`, `achievements-ui.js` | Succès et cartes à collectionner |
 | `sound.js`, `octave-music.js`, `melodies.js`, `reward-music.js` | Synthèse et passages musicaux |
-| `onboarding.js`, `beginner-guide.js` | Premier lancement, guide |
+| `onboarding.js`, `beginner-guide.js` | Premier lancement ; guide d'installation iPhone (`installGuide`) |
 | `guidance.js`, `product-tour.js` | Cœur commun des aides (mémoire `state.guidance.seen`, file unique) ; visite de l'interface (ancres `data-guide`) |
 | `debug-mode.js`, `bug-report.js`, `api/bug-report.php` | Mode débug (reste en live jusqu'à la V1), signalement |
 | `release.js`, `release-history.js`, `sw.js` | Réécrits par le packaging : ne pas formater, ne pas éditer à la main |

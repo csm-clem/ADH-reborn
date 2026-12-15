@@ -120,7 +120,7 @@ test('All GD-04 profiles require naming a shown point and locating a requested p
   }
 });
 test('Wrong course answers produce another figure and retain a valid reachable target', () => {
-  // Question sans animation (corde à vide), présente que l'instrument ait une visite animée ou non :
+  // Question sans animation (repères de touche), présente que l'instrument ait une visite animée ou non :
   // les questions animées ont leur propre délai, testé à part (tests/anatomy.test.mjs).
   const bass5 = makeProfile('bass5'),
     courses = betaCourses(profile, catalog),
@@ -135,10 +135,10 @@ test('Wrong course answers produce another figure and retain a valid reachable t
       return '';
     },
   });
-  c.open('gd-01');
-  c.record.index = c.course.pages.findIndex(p => p.id === 'open-check');
+  c.open('gd-02');
+  c.record.index = c.course.pages.findIndex(p => p.id === 'markers-check');
   const before = c.page;
-  c.answer('left');
+  c.answer(before.quiz.choices.find(o => o.value !== before.quiz.answer).value);
   assert.equal(c.page.variant, before.variant + 1);
   assert.notEqual(c.page.variant, before.variant);
   assert.ok(!c.record.correct.includes(before.id));
@@ -155,10 +155,10 @@ test('Wrong course answers produce another figure and retain a valid reachable t
       if (co.id.startsWith('cs')) assert.equal(changed.quiz.target.string, scope.plan.strings[0]);
     }
 });
-test('Only three branch tiles appear at root; every path is nested and the guided synthesis is visible', () => {
+test('Only two branch tiles appear at root; every path is nested and the guided synthesis is visible', () => {
   const c = controller();
   const root = betaHome(c);
-  assert.equal((root.match(/class="branch-jumbo"/g) || []).length, 3);
+  assert.equal((root.match(/class="branch-jumbo"/g) || []).length, 2);
   assert.doesNotMatch(root, /class="panel route-card"/);
   c.data.navigation = { branch: 'targeted' };
   const directory = betaHome(c);
