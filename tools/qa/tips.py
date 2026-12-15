@@ -17,24 +17,26 @@ OUT.mkdir(parents=True, exist_ok=True)
 CHROMIUM = os.environ.get('CHROMIUM_BIN', '/usr/bin/chromium')
 THEMES = ['light', 'dark', 'accessible', 'paper']
 
-SEED = """async({theme,tips})=>{
+SEED = """async({theme,tips,passed})=>{
  const {makeProfile}=await import('./core.js'),{initialState}=await import('./state.js'),
   {STATE_KEY,PILOT_KEY}=await import('./release.js'),{initialPilotStore}=await import('./pilot.js');
  const profile=makeProfile('guitar6'),store=initialPilotStore();
  store.profiles[profile.key]={profile,attempts:[],later:[],session:null,discoveredModules:[],
   seenInstructions:[],navigation:{route:null,chapter:null}};
  localStorage.setItem(STATE_KEY,JSON.stringify({...initialState(),profile,sound:false,theme,tips}));
+ if(passed)store.profiles[profile.key].attempts=[{id:'qa',activity:'qa',at:Date.now(),passed:true,finished:true,
+  events:[{target:{string:0,fret:0,midi:profile.tuning[0]},mode:'name',correct:true,ms:1200,at:Date.now(),retry:false,aids:[]}]}];
  localStorage.setItem(PILOT_KEY,JSON.stringify(store));
 }"""
 
 
-def open_app(browser, theme='light', url='', tips=True, size=(390, 844)):
+def open_app(browser, theme='light', url='', tips=True, size=(390, 844), passed=False):
     ctx = browser.new_context(service_workers='block', viewport={'width': size[0], 'height': size[1]})
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(BASE + url)
-    page.evaluate(f'({SEED})({json.dumps({"theme": theme, "tips": tips})})')
+    page.evaluate(f'({SEED})({json.dumps({"theme": theme, "tips": tips, "passed": passed})})')
     page.reload()
     page.wait_for_selector('[data-action="arcade"]', state='attached')
     return ctx, page, errors
@@ -173,6 +175,23 @@ with sync_playwright() as p:
     assert not errors, errors
     ctx.close()
 
+    # 5. Balise sur l'onglet Explorer, sur Parcours, après un premier exercice réussi.
+    for size in [(390, 844), (1280, 800)]:
+        ctx, page, errors = open_app(browser, size=size, passed=True)
+        dot = page.locator('.tip-hotspot:not([hidden])')
+        dot.wait_for()
+        tab = page.locator('[data-guide="nav-explorer"]:visible').first.bounding_box()
+        d = dot.bounding_box()
+        cx, cy = d['x'] + d['width'] / 2, d['y'] + d['height'] / 2
+        assert tab['x'] <= cx <= tab['x'] + tab['width'] + 2, (size, d, tab)
+        assert tab['y'] - 2 <= cy <= tab['y'] + tab['height'], (size, d, tab)
+        page.screenshot(path=str(OUT / f'balise-explorer-{size[0]}x{size[1]}.png'))
+        page.locator('[data-guide="nav-explorer"]:visible').first.click()  # le geste fait
+        page.wait_for_timeout(200)
+        assert seen(page, 'tip:explorer')['how'] == 'acted'
+        assert not errors, errors
+        ctx.close()
+
     browser.close()
 
-print('Astuces contextuelles : états vides, terme, balise, interrupteur, 4 apparences : OK')
+print('Astuces contextuelles : états vides, terme, balise, interrupteur, Explorer, 4 apparences : OK')
