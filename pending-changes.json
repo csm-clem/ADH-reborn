@@ -3,6 +3,11 @@
   "title": "Prochaine publication",
   "changes": [
     {
+      "id": "interrupteur-reglages-20261215",
+      "type": "improvement",
+      "text": "Réglages : le son de toute l’application se règle avec un interrupteur, qu’on peut toucher ou faire glisser, aussi dans la fenêtre Réglages ouverte pendant une partie."
+    },
+    {
       "id": "subtitles-trimmed-20261215",
       "type": "improvement",
       "text": "Moins de texte superflu : sous-titres et consignes qui répétaient l'écran retirés (Parcours, chapitres, résultats, succès, Arcade, Progrès, Réglages, Explorer), plus de barre du haut sur les onglets, bilan des parcours plus compact et carte « prochaine séance » retirée de Progrès."
@@ -31,6 +36,11 @@
       "id": "contextual-tips-20261215",
       "type": "feature",
       "text": "Astuces contextuelles : une pastille signale le réglage des dièses et des bémols à la première note altérée, une courte bulle propose les boutons de réponse quand vous touchez deux fois à côté de la note en Retrouver. Au plus trois astuces par séance ; le bouton « Astuces » de Réglages › Aide les coupe. Dans Succès, « exercice final » et « récapitulatif » se touchent pour lire leur définition. Progrès, Succès et Arcade vides expliquent ce qui s’y affichera."
+    },
+    {
+      "id": "level-pages-block-gap-20261215",
+      "type": "improvement",
+      "text": "Pages de niveau : le trait en double en haut de chaque liste de chapitres disparaît."
     }
   ]
 }

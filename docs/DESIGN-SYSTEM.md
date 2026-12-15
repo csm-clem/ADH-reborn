@@ -57,6 +57,27 @@ Règles :
 - `bindInputModality` installe un écouteur `touchstart` passif : sans lui, Safari iOS n’affiche pas `:active`.
 - Les jetons sont dans `tokens.css` (`--press-*`, `--pressed-*`). Un nouveau bouton reprend ces états ; une page ne les redéfinit pas.
 
+## Interrupteur (validé le 15 décembre 2026)
+
+Quel contrôle pour quel besoin :
+
+- **Interrupteur** (`.switch`, `role="switch"`, `aria-checked`) : préférence durable, dans les Réglages (Son de toute l’application, Astuces), y compris la fenêtre Réglages ouverte depuis la pause. ON = réglage actif (son actif).
+- **Bouton rond à deux états** (`aria-pressed`) : action immédiate en jeu (son, pause). Inchangé.
+- **Bouton** : action ponctuelle. Plein écran reste un bouton.
+
+Le libellé de la ligne (`<label for>`) bascule l’interrupteur ; le texte secondaire ne répète pas l’état (pas de « Activé · » ni « Coupé · »). Markup : `switchControl()` de `ui-actions.js` ; pour changer l’état sans nouveau rendu (la pastille glisse), `setSwitch()`.
+
+| État | Interrupteur |
+|---|---|
+| OFF | Piste grise (`--ink` 16 % sur `--surface`), bordure 1 px `--muted`, pastille à gauche |
+| ON | Piste et bordure `--purple`, pastille à droite |
+| Survol | Bordure `--ink`, **uniquement à la souris** |
+| Appui | Piste à 97 % (`--press-scale-pill`), ombre intérieure, bordure `--ink` ; la pastille gonfle de 32 % en loupe translucide (inspiré d’iOS 26) |
+| Focus clavier | Anneau 3 px décalé de 3 px |
+| Désactivé | Même gris en ON et en OFF (`--disabled-*`) : la position de la pastille porte l’état |
+
+Mesures : piste 64 × 28 px, pastille en capsule 36 × 22 px, zone de toucher étendue à 72 × 46 px. La pastille glisse en 300 ms avec un léger rebond ; elle suit le doigt quand on la fait glisser (`bindSwitches()`, branché par `bindInputModality`). Mouvement réduit : ni glissement ni enfoncement. En Studio nuit, la pastille est claire en OFF et sombre en ON. Aucun jeton dédié : tout vient des jetons existants, dans les quatre apparences.
+
 Une page peut positionner un bouton, définir sa largeur ou l’aligner dans une grille. Elle ne redéfinit pas sa couleur, son fond, son arrondi, sa police ou ses états. Pour un nouveau besoin visuel, ajouter une variante dans `components.css` puis la montrer dans la galerie ; ne pas ajouter un sélecteur du type `.nouvelle-page .button { border-radius:… }`.
 
 Les panneaux réutilisent `.panel` et les contrôles réutilisent les règles communes des champs. Les nouveaux composants de jeu doivent s’appuyer sur les tokens et être mutualisés lorsqu’ils sont utilisés dans plusieurs formats.
