@@ -93,22 +93,15 @@ test('Saved settings migrate: older saves get an empty guidance memory, no tour 
 test('A missing anchor skips its step; the validated texts and order are kept', () => {
   assert.deepEqual(
     availableSteps(() => true).map(s => s.title),
-    [
-      'Les chemins',
-      'Arcade et Explorer',
-      'Progrès et Succès',
-      'Réglages',
-      'Votre prochaine séance',
-    ],
+    ['Parcours', 'Arcade & Explorer', 'Progrès & Succès', 'Prêt à jouer ?'],
   );
   assert.deepEqual(
     availableSteps(name => name !== 'nav-explorer').map(s => s.title),
-    ['Les chemins', 'Arcade', 'Progrès et Succès', 'Réglages', 'Votre prochaine séance'],
+    ['Parcours', 'Arcade', 'Progrès & Succès', 'Prêt à jouer ?'],
   );
-  const steps = availableSteps(name => name !== 'paths' && name !== 'nav-stats');
   assert.deepEqual(
-    steps.map(s => s.title),
-    ['Arcade et Explorer', 'Progrès et Succès', 'Réglages', 'Votre prochaine séance'],
+    availableSteps(name => name !== 'nav-home' && name !== 'nav-stats').map(s => s.title),
+    ['Arcade & Explorer', 'Progrès & Succès', 'Prêt à jouer ?'],
   );
 });
 
