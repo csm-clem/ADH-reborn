@@ -1,7 +1,205 @@
 {
   "schema": 1,
-  "live_version": "0.39.0",
+  "live_version": "0.40.0",
   "history": [
+    {
+      "version": "0.40",
+      "title": "Votre instrument anim\u00e9",
+      "items": [
+        [
+          "improvement",
+          "\u00ab Votre instrument \u00bb se termine avec la visite anim\u00e9e : les trois anciennes pages \u00ab \u00e0 vide \u00bb et leurs mini-manches sont retir\u00e9es. La case 0 reste expliqu\u00e9e dans la visite et dans \u00ab Le diagramme du manche \u00bb."
+        ],
+        [
+          "improvement",
+          "Les r\u00e9sultats Arcade affichent un score progressif, des statistiques encha\u00een\u00e9es sans rupture et un record jaune pastel c\u00e9l\u00e9br\u00e9 par de discrets \u00e9clats autour du chiffre."
+        ],
+        [
+          "bug",
+          "Les fondus restent hors des cases jouables ; la fin du manche est plus r\u00e9aliste. Les mini-le\u00e7ons de 12 cases occupent leur cadre, celles de 24 cases gardent un frettage proportionnel et des cibles larges."
+        ],
+        [
+          "bug",
+          "Protection contre les appuis r\u00e9p\u00e9t\u00e9s et les r\u00e9ponses p\u00e9rim\u00e9es. Les records de s\u00e9rie sont propres \u00e0 chaque instrument et accordage ; les nouvelles zones Arcade se d\u00e9couvrent avant les alternances et le m\u00e9lange."
+        ],
+        [
+          "feature",
+          "Affichage mixte des di\u00e8ses et b\u00e9mols, article explicatif, r\u00e9glages de r\u00e9initialisation simplifi\u00e9s, import illustr\u00e9 et album de succ\u00e8s plus dense avec une \u00e9dition musicale distincte."
+        ],
+        [
+          "improvement",
+          "R\u00e9sultats Parcours et Arcade harmonis\u00e9s en conservant leurs fonctions et animations. Trois planches de transitions permettent de comparer de nouvelles entr\u00e9es en jeu."
+        ],
+        [
+          "improvement",
+          "Les planches Arcade comparent l\u2019arriv\u00e9e et la sortie de l\u2019\u00e9cran entier entre menu et jeu, avec texte blanc et comparaison des zooms du titre."
+        ],
+        [
+          "improvement",
+          "Les cartes Succ\u00e8s adoptent les cinq fonds de collection et 59 nouvelles illustrations, avec reflets sur toute la carte, crit\u00e8res au verso et commandes interactives conserv\u00e9es."
+        ],
+        [
+          "bug",
+          "Les cartes Succ\u00e8s gardent des commandes contrast\u00e9es et tout leur contenu lisible dans le th\u00e8me accessible, y compris les cartes L\u00e9gendaires."
+        ],
+        [
+          "bug",
+          "Les cartes musicales gardent leurs commandes et leur num\u00e9ro enti\u00e8rement visibles sur les petits \u00e9crans et dans le th\u00e8me accessible."
+        ],
+        [
+          "improvement",
+          "La publication des essais r\u00e9utilise les fichiers inchang\u00e9s du lab et r\u00e9duit les commandes FTPS, avec v\u00e9rification et reprise apr\u00e8s interruption."
+        ],
+        [
+          "improvement",
+          "Le lancement adopte la transition valid\u00e9e : zoom \u00e9nergique, texte blanc en zoom continu et sortie descendante, orange en Arcade et bleue en Parcours. Les pauses et le mouvement r\u00e9duit sont respect\u00e9s."
+        ],
+        [
+          "bug",
+          "Apr\u00e8s le lancement Parcours, la premi\u00e8re note reste visible sur le manche \u00e0 24 cases, m\u00eame si elle se trouve pr\u00e8s des derni\u00e8res frettes."
+        ],
+        [
+          "improvement",
+          "HUD partag\u00e9 avec relance directe, r\u00e9sultats Arcade et records distincts fiabilis\u00e9s, espacements et transition communs am\u00e9lior\u00e9s."
+        ],
+        [
+          "improvement",
+          "Composants et comportements communs pour les HUD, actions et r\u00e9sultats ; espacements centralis\u00e9s et galerie interne interactive des composants r\u00e9els."
+        ],
+        [
+          "improvement",
+          "Contr\u00f4les automatis\u00e9s des commandes partag\u00e9es, th\u00e8mes, formats et captures de r\u00e9f\u00e9rence pour pr\u00e9venir les divergences visuelles."
+        ],
+        [
+          "improvement",
+          "Commandes de jeu simplifi\u00e9es, r\u00e9glages compacts, pause avec relance, r\u00e9sultats expliqu\u00e9s, bonus \u00e0 25 notes et confort des manches et du paysage."
+        ],
+        [
+          "bug",
+          "La roue chromatique en paysage conserve des cibles distinctes de 44 px, toutes visibles ; recettes des nouveaux libell\u00e9s et badges mises \u00e0 jour."
+        ],
+        [
+          "improvement",
+          "D\u00e9couverte et exploration nomm\u00e9es, le\u00e7ons grave/aigu et unissons, trajectoire Arcade et r\u00e9sultats avec nouveau bar\u00e8me et bilan de ma\u00eetrise."
+        ],
+        [
+          "bug",
+          "La carte de r\u00e9sultat enrichie reste enti\u00e8rement accessible en mode paysage sur les \u00e9crans de faible hauteur."
+        ],
+        [
+          "improvement",
+          "En notation Do \u00b7 R\u00e9 \u00b7 Mi, les octaves suivent la convention fran\u00e7aise : la corde grave de la guitare est Mi1 et le La du diapason La3. En C \u00b7 D \u00b7 E, rien ne change (E2, A4). Les R\u00e9glages expliquent l\u2019\u00e9quivalence."
+        ],
+        [
+          "bug",
+          "Sur les petits t\u00e9l\u00e9phones en portrait, la roue des r\u00e9ponses tient dans son cadre et ne recouvre plus le lien \u00ab Afficher les noms\u2026 \u00bb."
+        ],
+        [
+          "bug",
+          "Les titres du Niveau 1 nomment la corde r\u00e9elle (\u00ab Le long de la corde 6 \u00bb) au lieu de \u00ab votre premi\u00e8re corde \u00bb, qui se confondait avec la corde 1. La le\u00e7on sur l\u2019aigu parle de num\u00e9ros de case plus grands, et non de \u00ab grandes cases \u00bb."
+        ],
+        [
+          "improvement",
+          "T\u00e9l\u00e9phone \u00e0 l\u2019horizontale : le manche et la consigne passent \u00e0 gauche, la roue des r\u00e9ponses \u00e0 droite. Tout tient \u00e0 l\u2019\u00e9cran sans d\u00e9filer."
+        ],
+        [
+          "improvement",
+          "Vocabulaire simplifi\u00e9 : les \u00e9crans et les succ\u00e8s ne parlent plus de bilan, couverture, famille, contrat ou synth\u00e8se, mais d\u2019exercice final, de r\u00e9capitulatif et de positions r\u00e9ussies. \u00ab Rep\u00e8re \u00bb d\u00e9signe seulement les points fixes du manche ; vos acquis s\u2019appellent d\u00e9sormais vos notes."
+        ],
+        [
+          "feature",
+          "Basse 4 cordes : le cours \u00ab Votre instrument \u00bb commence par une visite anim\u00e9e de la basse (rotation, zooms, chaque partie mise en surbrillance avec son nom et une phrase courte, le sillet pr\u00e9sent\u00e9 comme case 0), puis des questions anim\u00e9es. Une bonne r\u00e9ponse s\u2019affiche en vert avec un rappel de l\u2019\u00e9l\u00e9ment ; une mauvaise reste rouge une seconde avant un nouvel exemple."
+        ],
+        [
+          "improvement",
+          "R\u00e9ponses des cours anim\u00e9es : la r\u00e9ponse s\u2019enfonce sous le doigt, la bonne rebondit en vert avec une onde, la mauvaise tremble bri\u00e8vement en rouge pendant une seconde avant un nouvel exemple."
+        ],
+        [
+          "improvement",
+          "Visite de la basse : format large adapt\u00e9 au t\u00e9l\u00e9phone, vitesse \u00d71 ou \u00d72, bouton pause rond et \u00ab Passer l\u2019animation \u00bb, surbrillance qui jaillit en onde puis pulse nettement, num\u00e9ros de corde en \u00e9ventail lisibles, bout du manche arrondi au sillet."
+        ],
+        [
+          "improvement",
+          "Visite de la basse : l\u2019animation ne bouge plus quand vous r\u00e9pondez et glisse d\u2019une page \u00e0 l\u2019autre ; flash au pic suivi d\u2019une onde lente ; \u00ab Passer l\u2019animation \u00bb et \u00ab Revoir l\u2019animation \u00bb dans la barre du bas ; \u00d72 en bouton rond \u00e0 c\u00f4t\u00e9 de la pause ; rep\u00e8res de touche des cases 3, 5, 7 et 9 ; la cam\u00e9ra reste zoom\u00e9e d\u2019une question \u00e0 l\u2019autre."
+        ],
+        [
+          "improvement",
+          "Tous les boutons r\u00e9agissent nettement \u00e0 l\u2019appui : ils s\u2019enfoncent l\u00e9g\u00e8rement sous le doigt. Le survol n\u2019appara\u00eet plus qu\u2019\u00e0 la souris, et un bouton d\u00e9sactiv\u00e9 a le m\u00eame gris, que son option soit active ou non."
+        ],
+        [
+          "improvement",
+          "Consignes plus claires : une seule fa\u00e7on de nommer une position du manche, des questions \u00ab Quelle note ? \u00bb sans le mot hauteur, des indices au vouvoiement, des d\u00e9couvertes r\u00e9dig\u00e9es de la m\u00eame mani\u00e8re pour chaque note, et l\u2019Arcade expliqu\u00e9e en trois r\u00e8gles."
+        ],
+        [
+          "improvement",
+          "Th\u00e9orie : une case vaut un demi-ton, et l\u2019app le dit. Le chiffre d\u2019octave est expliqu\u00e9 \u00e0 sa premi\u00e8re apparition. Les di\u00e8ses et b\u00e9mols sont pr\u00e9sent\u00e9s comme une case au-dessus ou au-dessous d\u2019une note. Le guide des noms de notes pr\u00e9cise quelles tonalit\u00e9s contiennent quels di\u00e8ses et b\u00e9mols."
+        ],
+        [
+          "improvement",
+          "Sur un appareil r\u00e9gl\u00e9 en fran\u00e7ais, la configuration propose Do \u00b7 R\u00e9 \u00b7 Mi par d\u00e9faut."
+        ],
+        [
+          "improvement",
+          "Visite de la basse plus fluide sur les t\u00e9l\u00e9phones d\u2019entr\u00e9e de gamme : pendant les mouvements de cam\u00e9ra et en vue d\u2019ensemble, le dessin est affich\u00e9 sous forme d\u2019image calcul\u00e9e une fois ; le dessin vectoriel net revient \u00e0 l\u2019arr\u00eat sur les vues tr\u00e8s rapproch\u00e9es."
+        ],
+        [
+          "improvement",
+          "Dans la visite de la basse, les boutons pause et \u00d72 suivent la m\u00eame apparence que les autres boutons ronds : \u00d72 activ\u00e9 s\u2019affiche comme un bouton enclench\u00e9, et les r\u00e9ponses s\u2019enfoncent comme tous les boutons."
+        ],
+        [
+          "improvement",
+          "Les pages de cours n\u2019affichent plus la mention \u00ab Une notion \u00e0 la fois \u00bb."
+        ],
+        [
+          "improvement",
+          "Visite de la basse : plus de saccade au d\u00e9marrage (images de la basse pr\u00e9par\u00e9es \u00e0 l\u2019avance) ; surbrillances plus l\u00e9g\u00e8res, au contour fixe, avec une onde de taille constante qui laisse voir l\u2019instrument en s\u2019effa\u00e7ant ; dans les questions, une respiration douce sans onde ; les num\u00e9ros de corde s\u2019effacent avant les num\u00e9ros de case."
+        ],
+        [
+          "feature",
+          "Guitare \u00e9lectrique 6 cordes : le cours \u00ab Votre instrument \u00bb commence par la visite anim\u00e9e de la guitare, avec son dessin d\u00e9taill\u00e9, puis une question par \u00e9l\u00e9ment."
+        ],
+        [
+          "feature",
+          "Basse \u00e9lectrique 5 cordes : le cours \u00ab Votre instrument \u00bb commence par la visite anim\u00e9e de la basse, avec son dessin d\u00e9taill\u00e9, puis une question par \u00e9l\u00e9ment."
+        ],
+        [
+          "feature",
+          "Basse \u00e9lectrique 6 cordes : le cours \u00ab Votre instrument \u00bb commence par la visite anim\u00e9e de la basse, avec son dessin d\u00e9taill\u00e9, puis une question par \u00e9l\u00e9ment."
+        ],
+        [
+          "feature",
+          "Guitare \u00e9lectrique 8 cordes : le cours \u00ab Votre instrument \u00bb commence par la visite anim\u00e9e de la guitare, avec son dessin d\u00e9taill\u00e9 (instrument sans t\u00eate, frettes en \u00e9ventail), puis une question par \u00e9l\u00e9ment."
+        ],
+        [
+          "improvement",
+          "Visites anim\u00e9es : le contour de surbrillance laisse un l\u00e9ger espace autour de l\u2019\u00e9l\u00e9ment mis en avant, quel que soit le zoom ; la sc\u00e8ne passe au format 2,39:1 et les num\u00e9ros de corde restent toujours dans la sc\u00e8ne, m\u00eame sur un petit \u00e9cran."
+        ],
+        [
+          "bug",
+          "Visite de la basse : revoir l\u2019animation en encha\u00eenant tr\u00e8s vite Pr\u00e9c\u00e9dent et Suivant n\u2019affiche plus plusieurs basses \u00e0 la fois."
+        ],
+        [
+          "bug",
+          "Sur grand \u00e9cran, la sc\u00e8ne ne bouge plus d\u2019un pixel quand le rappel de la case 12 s\u2019affiche apr\u00e8s une bonne r\u00e9ponse."
+        ],
+        [
+          "bug",
+          "Questions sur l\u2019instrument, t\u00e9l\u00e9phone \u00e0 l\u2019horizontale : le titre n\u2019est plus coup\u00e9 en haut et la consigne, les r\u00e9ponses et le rappel tiennent \u00e0 l\u2019\u00e9cran, y compris sur les petits t\u00e9l\u00e9phones."
+        ],
+        [
+          "feature",
+          "Guitare \u00e9lectrique 7 cordes : le cours \u00ab Votre instrument \u00bb commence par la visite anim\u00e9e de la guitare, avec son dessin d\u00e9taill\u00e9, puis une question par \u00e9l\u00e9ment."
+        ],
+        [
+          "improvement",
+          "La visite anim\u00e9e de l\u2019instrument suit l\u2019apparence choisie : sc\u00e8ne sombre et surbrillance bleu marine en Studio nuit, surbrillance noire tr\u00e8s contrast\u00e9e en Inclusif-contrast\u00e9, instrument en gris en Papier. Les titres de l\u00e9gende sont plus lisibles."
+        ],
+        [
+          "improvement",
+          "La visite anim\u00e9e de l\u2019instrument a une barre de progression comme des stories : un segment par \u00e9tape, en haut de l\u2019image. Touchez le bord gauche de l\u2019image pour revenir \u00e0 l\u2019\u00e9tape pr\u00e9c\u00e9dente, le bord droit pour passer \u00e0 la suivante. La surbrillance reprend les d\u00e9grad\u00e9s de la charte, la corde surlign\u00e9e est plus \u00e9paisse et la bonne r\u00e9ponse ressort mieux en Studio nuit."
+        ]
+      ]
+    },
     {
       "version": "0.39",
       "title": "Arcade, confort du manche et r\u00e9glages",
@@ -947,6 +1145,54 @@
     "immigrant-four-bars-tuning-reset-20261101",
     "neck-proportions-mini-lessons-left-fade-20261101",
     "navigation-outline-launch-gradients-20261101",
-    "tuning-reset-scope-motion-boards-20261101"
+    "tuning-reset-scope-motion-boards-20261101",
+    "course-instrument-open-pages-removed-20261214",
+    "record-lumineux-results-20261102",
+    "neck-playable-fades-real-lessons-20261102",
+    "rapid-input-true-streak-zone-steps-20261102",
+    "mixed-spelling-settings-album-20261102",
+    "shared-results-launch-boards-20261102",
+    "arcade-whole-screen-transition-boards-20261102",
+    "success-raster-skins-artworks-20261102",
+    "success-obsidian-accessible-controls-20261102",
+    "success-card-small-screen-number-20261102",
+    "economical-ftps-deployment-20261103",
+    "approved-shared-launch-transition-20261103",
+    "launch-first-question-neck-reframe-20261103",
+    "shared-hud-records-spacing-20261103",
+    "shared-ui-contracts-gallery-20261103",
+    "ui-consistency-visual-contracts-20261103",
+    "hud-settings-results-comfort-20261104",
+    "arcade-landscape-wheel-spacing-20261104",
+    "approved-design-learning-trajectory-20261104",
+    "result-landscape-accessibility-20261104",
+    "octave-digits-solfege-20261207",
+    "wheel-fits-small-portrait-20261209",
+    "ped01-factual-wording-20261209",
+    "landscape-wheel-side-20261209",
+    "ped01-glossary-plain-words-20261209",
+    "bass-anatomy-tour-20261212",
+    "course-answer-green-20261212",
+    "bass-anatomy-controls-20261212",
+    "bass-anatomy-polish-20261212",
+    "button-states-press-20261212",
+    "ped01-plain-instructions-20261213",
+    "ped01-theory-fixes-20261213",
+    "ped01-french-default-notation-20261213",
+    "bass-anatomy-raster-20261213",
+    "bass-tour-controls-states-20261213",
+    "course-eyebrow-notion-removed-20261213",
+    "bass-anatomy-highlight-20261213",
+    "guitar6-anatomy-tour-20261214",
+    "bass5-anatomy-tour-20261214",
+    "bass6-anatomy-tour-20261214",
+    "guitar8-anatomy-tour-20261214",
+    "anatomy-highlight-padding-20261214",
+    "anatomy-several-basses-20261214",
+    "anatomy-recall-stable-20261214",
+    "anatomy-small-landscape-20261214",
+    "guitar7-anatomy-tour-20261214",
+    "anatomy-appearance-modes-20261214",
+    "anatomy-stories-bar-20261214"
   ]
 }
