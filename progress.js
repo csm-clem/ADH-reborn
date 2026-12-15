@@ -113,7 +113,7 @@ export function progressView(
   ]
     .map(([mode, title]) => {
       const m = totals(mode);
-      return `<article class="panel"><h2>${title}</h2><strong>${m.total ? Math.round((m.correct / m.total) * 100) + ' %' : '—'}</strong><p>${m.total ? `${m.correct} bonnes réponses sur ${m.total}` : 'Votre progression apparaîtra ici.'}</p></article>`;
+      return `<article class="panel"><h2>${title}</h2><strong>${m.total ? Math.round((m.correct / m.total) * 100) + ' %' : '—'}</strong>${m.total ? `<p>${m.correct} bonnes réponses sur ${m.total}</p>` : ''}</article>`;
     })
     .join('')}</section>`;
 }

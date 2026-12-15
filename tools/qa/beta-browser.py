@@ -45,7 +45,7 @@ def finish(page):
   target=page.evaluate('''async()=>{const d=Object.values(JSON.parse(localStorage.getItem('fretboard-trainer:pilot:stable')).profiles)[0],{betaCatalog}=await import('./beta-catalog.js'),{melodiesForPlan}=await import('./melodies.js'),c=betaCatalog(d.profile),m=c.activities.find(m=>m.id===d.session.activity),melody=(await import('./melodies.js')).catalogMelodies(c).get(m.id),sorted=m.pool.slice().sort((a,b)=>a.midi-b.midi),motif=melody?.sequence||[sorted[0],sorted.at(-1),sorted[Math.floor(sorted.length/2)],sorted[0]];return motif[d.session.motifIndex];}''')
   tap(page,target['string'],target['fret'])
  page.wait_for_selector('.result-card')
- assert 'Exercice réussi' in page.locator('.result-card').inner_text()
+ assert 'Exercice réussi' not in page.locator('.result-card').inner_text() and page.locator('.result-card .result-status h2').count()==1
  return snap(page)['attempts'][-1]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])

@@ -22,20 +22,24 @@ with sync_playwright()as p:
  q.locator('[data-action=changelog]').click();count=q.locator('.change-release').count();assert count>10
  versions=q.locator('.change-release summary strong').all_text_contents();expected=q.evaluate('''async()=>{const {LIVE_RELEASES}=await import('./release-history.js');return LIVE_RELEASES.map(e=>'v'+e.version)}''');assert versions==expected
  assert q.evaluate('''async()=>{const m=await import('./release.js');return m.DISPLAY_VERSION==='v'+m.UPDATE_VERSION&&m.UPDATE_VERSION.startsWith(m.RELEASE.split('.').slice(0,2).join('.')+'.')}''')
- q.locator('[data-change-action=expand]').click();assert q.locator('.change-release[open]').count()==count
- q.locator('[data-change-action=collapse]').click();assert q.locator('.change-release[open]').count()==0
- q.locator('[data-change-action=filters]').click();assert q.locator('#change-filters').is_visible()
- for kind in ['feature','improvement','bug','event']:
-  q.locator(f'[data-change-filter={kind}]').click();q.locator('[data-change-action=expand]').click();assert q.locator(f'[data-change-type]:visible').count()>0
+ tog=q.locator('[data-change-action=toggle-all]');assert tog.inner_text()=='Tout déplier'
+ tog.click();assert q.locator('.change-release[open]').count()==count and tog.inner_text()=='Tout replier'
+ tog.click();assert q.locator('.change-release[open]').count()==0 and tog.inner_text()=='Tout déplier'
+ assert q.locator('#change-filters,.change-count').count()==0 and q.locator('[data-change-filter]').first.is_visible()
+ order=['event','feature','improvement','bug']
+ for rel in q.locator('.change-release').all():
+  ts=rel.locator('[data-change-type]').evaluate_all('es=>es.map(e=>e.dataset.changeType)');assert ts==sorted(ts,key=order.index),ts
+ for kind in order:
+  q.locator(f'[data-change-filter={kind}]').click();tog.click();assert q.locator(f'[data-change-type]:visible').count()>0
   assert set(q.locator('[data-change-type]:visible').evaluate_all('es=>es.map(e=>e.dataset.changeType)'))=={kind}
-  q.locator('[data-change-action=collapse]').click();assert q.locator('.change-release[open]:visible').count()==0
+  tog.click();assert q.locator('.change-release[open]:visible').count()==0
  q.locator('[data-change-filter=all]').click();assert q.locator('.change-release:visible').count()==count
  for width,height in [(320,568),(1440,900)]:
   q.set_viewport_size({'width':width,'height':height});assert q.evaluate('document.documentElement.scrollWidth<=innerWidth');q.screenshot(path=str(out/f'journal-{width}.png'),full_page=True)
  assert q.evaluate("()=>[localStorage.getItem('fretboard-trainer:settings'),localStorage.getItem('fretboard-trainer:pilot:stable')]")==live
  assert q.evaluate('''async()=>{const {updateTarget}=await import('./services/update-service.js');return updateTarget({version:'99.0.0',channel:'live',url:'../'},location.href,location.href)===null}''')
  assert not errors,errors
- checks.extend(['Same-origin settings and progress isolated','No live legacy migration into sandbox','25 scopes without special URL','Published releases only','Four working type filters','Expand/collapse all','Mobile/desktop no overflow','Live update manifest rejected by sandbox'])
+ checks.extend(['Same-origin settings and progress isolated','No live legacy migration into sandbox','25 scopes without special URL','Published releases only','Four working type filters','Events, features, improvements, fixes order','Single expand/collapse toggle','Mobile/desktop no overflow','Live update manifest rejected by sandbox'])
  c.close()
  # Install both workers on the same origin; sandbox activation must preserve live caches.
  c=b.new_context();q=c.new_page();q.goto(BASE);q.evaluate('navigator.serviceWorker.ready');q.wait_for_function('navigator.serviceWorker.controller!==null');before=q.evaluate('caches.keys()')
