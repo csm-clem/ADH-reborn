@@ -272,3 +272,20 @@ section > :is(h2, h3, h4):first-child {
 .panel > :is(h2, h3, h4):first-child {
   padding-top: 0;
 }
+/* Paysage étroit (568 × 320) : l'en-tête reste sur une ligne pour que l'exercice tienne en hauteur. */
+@media (max-width: 600px) and (orientation: landscape) {
+  :is(.arcade-game, .pilot-game, .gallery-specimen) .game-header.shared-game-hud {
+    grid-template-columns: var(--touch-size) minmax(0, 1fr) auto;
+  }
+  .game-header.shared-game-hud > .hud-heading {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .game-header.shared-game-hud > .icon-button {
+    grid-row: 1;
+  }
+  .game-header.shared-game-hud > .hud-tools {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

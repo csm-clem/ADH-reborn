@@ -44,7 +44,7 @@ export const TIPS = Object.freeze({
     screen: 'pilot',
     anchor: 'position-buttons',
     title: 'Le manche est petit ?',
-    text: 'Répondez avec les boutons de réponse, sous le manche.',
+    text: 'Touchez « Répondre avec des boutons », sous le manche.',
     action: { label: 'Afficher les boutons', selector: '[data-pilot-action="toggle-positions"]' },
   },
 });

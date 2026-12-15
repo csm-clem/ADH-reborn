@@ -1785,3 +1785,34 @@
 .launch-screen.arcade-ready {
   background: var(--launch-arcade-fill);
 }
+
+/* Essai libre (découverte) en paysage court : manche à gauche, compteur et bouton à droite,
+   comme les questions à roue. Tout tient sur une hauteur d'écran (568 × 320 compris). */
+@media (orientation: landscape) and (max-height: 600px) {
+  #main-content.pilot-game:has(.pilot-answer.is-discovery) .game-body {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+  }
+  #main-content.pilot-game:has(.pilot-answer.is-discovery) .question-copy {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  #main-content.pilot-game:has(.pilot-answer.is-discovery) .neck-panel {
+    grid-column: 1;
+    grid-row: 2;
+    height: auto;
+    min-height: 0;
+  }
+  #main-content.pilot-game:has(.pilot-answer.is-discovery) .answer-workspace {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    min-height: 0;
+    align-self: center;
+  }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  .instruction-page .new-exercise-label {
+    display: none;
+  }
+}

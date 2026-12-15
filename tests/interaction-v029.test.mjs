@@ -46,7 +46,7 @@ test('Answer pad is opt-in, keeps the toggle, and does not change the assessed s
   c.coordinatesOpen = true;
   assert.equal(c.positionsVisible, true);
   const markup = c.longPositionButtons();
-  assert.match(markup, /Masquer les boutons de réponse/);
+  assert.match(markup, />Masquer les boutons</);
   assert.ok(!/id="long-position-pad"[^>]* hidden/.test(markup));
   assert.ok(!markup.includes('data-string="1"'));
 });

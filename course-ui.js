@@ -103,8 +103,8 @@ export class CourseController {
         if (e.target.matches?.('.course-position-options')) {
           this.coordinatesOpen = e.target.open;
           e.target.querySelector('summary').textContent = this.coordinatesOpen
-            ? 'Masquer les boutons de réponse'
-            : 'Boutons de réponse';
+            ? 'Masquer les boutons'
+            : 'Répondre avec des boutons';
         }
       },
       true,
@@ -367,7 +367,7 @@ export class CourseController {
       p.quiz?.kind === 'choice'
         ? `<div class="course-choices">${p.quiz.choices.map(o => `<button class="button quiet-button ${passed && o.value === p.quiz.answer ? 'is-answer-correct' : ''} ${this.wrongChoice != null && o.value === this.wrongChoice ? 'is-answer-wrong' : ''}" data-course-action="answer" data-value="${esc(o.value)}" ${passed || this.wrongChoice != null ? 'disabled' : ''}>${esc(o.label)}</button>`).join('')}</div>`
         : p.quiz?.kind === 'position'
-          ? `<details class="course-position-options" ${this.coordinatesOpen ? 'open' : ''}><summary>${this.coordinatesOpen ? 'Masquer les boutons de réponse' : 'Boutons de réponse'}</summary><div class="course-coordinate-buttons" aria-label="Boutons de réponse">${strings
+          ? `<details class="course-position-options" ${this.coordinatesOpen ? 'open' : ''}><summary>${this.coordinatesOpen ? 'Masquer les boutons' : 'Répondre avec des boutons'}</summary><div class="course-coordinate-buttons" aria-label="Boutons de réponse">${strings
               .slice()
               .reverse()
               .map(

@@ -120,7 +120,7 @@ export function achievementContext({
     return [
       ...ids.map(id =>
         done(
-          (modules.get(id).mode === 'name' ? 'Nommer' : 'Retrouver') +
+          (modules.get(id).mode === 'name' ? 'Nommez !' : 'Retrouvez !') +
             ' · exercice final, ' +
             (nat ? 'notes naturelles' : 'toutes les notes'),
           passed(id),
@@ -379,12 +379,12 @@ export function achievementContext({
         return [
           check('Trois exercices différents à 100 % et ≤1 s', xs.length, 3, fallback),
           done(
-            'Au moins un exercice Nommer',
+            'Au moins un exercice « Nommez ! »',
             xs.some(x => x.m.mode === 'name'),
             activity(catalog.activities.find(m => m.mode === 'name').id),
           ),
           done(
-            'Au moins un exercice Retrouver',
+            'Au moins un exercice « Retrouvez ! »',
             xs.some(x => x.m.mode === 'find'),
             activity(catalog.activities.find(m => m.mode === 'find').id),
           ),

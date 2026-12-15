@@ -518,6 +518,8 @@ const pilot = new PilotController({
   setAccidentals: accidentals => appStore.update({ accidentals }),
   setPositionButtons: value => appStore.update({ positionButtons: value }),
   getState: appStore.getState,
+  markGuidance: (id, fields) =>
+    appStore.update({ guidance: markSeen(appStore.getState().guidance, id, fields) }),
   signal: fact => tipSignal(fact),
   showPilot: () => {
     screen = 'pilot';
@@ -886,6 +888,7 @@ function reviewGuidance() {
   if (chosen.has('tip'))
     appStore.update({ guidance: forget(appStore.getState().guidance, ['tip:']) });
   if (chosen.has('tutorial')) {
+    appStore.update({ guidance: forget(appStore.getState().guidance, ['tutorial:']) });
     pilot.data.seenInstructions = [];
     pilot.save();
   }
