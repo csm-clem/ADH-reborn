@@ -976,7 +976,7 @@
   display: flex;
   gap: 14px;
   align-items: center;
-  padding: 18px 4px;
+  padding: 18px 4px 2px;
   cursor: pointer;
   list-style: none;
   font: 700 20px/1.25 var(--font-heading);
@@ -985,6 +985,10 @@
   content: '+';
   margin-left: auto;
   color: var(--muted);
+}
+/* Rythme vertical (charte §5) : l'en-tête d'étape et sa liste ne se touchent pas. */
+.guided-stage > summary + * {
+  margin-block-start: var(--block-gap);
 }
 .guided-stage[open] > summary:after {
   content: '−';

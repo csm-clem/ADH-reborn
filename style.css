@@ -444,6 +444,10 @@ a {
   text-align: left;
   border-radius: 2px;
 }
+/* Le cadre de la liste trace déjà le haut : pas de second trait sous lui. */
+.lesson-list > .lesson-row:first-child {
+  border-top: 0;
+}
 .lesson-row:hover:not(:disabled) {
   background: var(--purple-soft);
 }

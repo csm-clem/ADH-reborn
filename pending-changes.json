@@ -11,6 +11,11 @@
       "id": "block-gap-rythme-vertical-20261215",
       "type": "improvement",
       "text": "Les blocs ne se touchent plus : un écart régulier sépare le bouton de retour du journal et son panneau, ainsi que le rappel d’accordage et la consigne des leçons."
+    },
+    {
+      "id": "level-pages-block-gap-20261215",
+      "type": "improvement",
+      "text": "Pages de niveau : l’en-tête de chaque étape ne touche plus sa liste de chapitres, et le trait en double en haut de la liste disparaît."
     }
   ]
 }

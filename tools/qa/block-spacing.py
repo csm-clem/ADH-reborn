@@ -12,8 +12,9 @@ BASE = os.environ.get('ADH_BASE_URL', 'http://localhost:4173/')
 OUT = Path(os.environ.get('ADH_QA_OUTPUT', 'work/block-spacing'))
 OUT.mkdir(parents=True, exist_ok=True)
 MIN_GAP = 8
-# Lignes de réglages : leur bordure est un trait séparateur, l'écart est dans leur marge intérieure.
-GROUPS = ['.setting-row']
+# Lignes de réglages et de chapitres : leur bordure est un trait séparateur d'une même liste,
+# l'écart est dans leur marge intérieure.
+GROUPS = ['.setting-row', '.lesson-row']
 
 SEED = '''async(theme)=>{const{makeProfile}=await import('./core.js'),{initialState}=await import('./state.js'),{initialPilotStore}=await import('./pilot.js');const raw=JSON.stringify({...initialState(),profile:makeProfile('guitar6'),sound:false,beginnerGuide:true,theme});localStorage.setItem('fretboard-trainer:settings',raw);localStorage.setItem('fretboard-trainer:pilot:stable',JSON.stringify(initialPilotStore()));localStorage.setItem('adh-reborn:state:v1',raw);}'''
 
@@ -75,6 +76,11 @@ with sync_playwright() as p:
                 nav('home')
                 q.locator(f'[data-pilot-action=beta-branch][data-id={branch}]').click()
                 check('branch-' + branch)
+            for route in ['beginner', 'guided']:
+                nav('home')
+                q.locator('[data-pilot-action=beta-branch][data-id=guided]').click()
+                q.locator(f'[data-pilot-action=beta-route][data-id={route}]').click()
+                check('niveau-' + route)
             # Le Niveau 0 est facultatif : la leçon vient après « Je connais déjà les bases ».
             nav('home')
             q.locator('.study-card [data-pilot-action=skip-basics]').click()
