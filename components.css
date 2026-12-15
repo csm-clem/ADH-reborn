@@ -386,17 +386,20 @@ select:focus-visible {
   text-shadow: none;
 }
 
-.change-toolbar,
+.change-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
 .change-filters {
   display: flex;
   flex-wrap: wrap;
   gap: var(--control-gap);
   align-items: center;
+  margin: 16px 0 24px;
 }
-.change-filters {
-  padding-top: 12px;
-}
-.change-filters[hidden],
 .change-release[hidden],
 [data-change-type][hidden] {
   display: none !important;
@@ -405,13 +408,9 @@ select:focus-visible {
   background: var(--ink);
   color: var(--surface);
 }
-.change-count {
-  margin: 10px 0 0;
+.change-installed {
   font-size: 14px;
   color: var(--muted);
-}
-.change-count:empty {
-  display: none;
 }
 .sandbox-label {
   color: var(--brand);

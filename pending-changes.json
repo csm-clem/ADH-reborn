@@ -11,6 +11,11 @@
       "id": "block-gap-rythme-vertical-20261215",
       "type": "improvement",
       "text": "Les blocs ne se touchent plus : un écart régulier sépare le bouton de retour du journal et son panneau, ainsi que le rappel d’accordage et la consigne des leçons."
+    },
+    {
+      "id": "journal-options-ordre-20261215",
+      "type": "improvement",
+      "text": "Le journal des modifications affiche ses filtres sans menu à ouvrir et un seul bouton Tout déplier ou Tout replier ; dans chaque version, les événements, nouveautés, améliorations puis corrections se suivent dans cet ordre."
     }
   ]
 }
