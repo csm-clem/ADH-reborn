@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RELEASE_HISTORY, CHANGE_TYPES, renderChangelog } from '../changelog.js';
+import { RELEASE_HISTORY, CHANGE_TYPES, CHANGE_ORDER, renderChangelog } from '../changelog.js';
 import { RELEASE, releaseLabel } from '../release.js';
 import { readFile } from 'node:fs/promises';
 test('History is unique, newest first, and every entry has a defined category and a report', async () => {
@@ -62,4 +62,19 @@ test('Live version labels always show two components', () => {
   assert.equal(releaseLabel('0.46.0'), 'v0.46');
   assert.equal(releaseLabel('v0.46'), 'v0.46');
   assert.equal(releaseLabel('0.37.0'), 'v0.37');
+});
+
+test('Each release lists events, features, improvements, then fixes', () => {
+  const html = renderChangelog(RELEASE);
+  for (const release of html.split('<details').slice(1)) {
+    const types = [...release.matchAll(/data-change-type="(\w+)"/g)].map(m => m[1]);
+    const ranks = types.map(t => CHANGE_ORDER.indexOf(t));
+    assert.ok(ranks.every(r => r >= 0));
+    assert.deepEqual(
+      ranks,
+      [...ranks].sort((a, b) => a - b),
+    );
+  }
+  assert.match(html, /data-change-action="toggle-all"/);
+  assert.doesNotMatch(html, /change-count|data-change-action="filters"/);
 });

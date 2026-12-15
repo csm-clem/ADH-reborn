@@ -155,10 +155,10 @@ test('Wrong course answers produce another figure and retain a valid reachable t
       if (co.id.startsWith('cs')) assert.equal(changed.quiz.target.string, scope.plan.strings[0]);
     }
 });
-test('Only three branch tiles appear at root; every path is nested and the guided synthesis is visible', () => {
+test('Only two branch tiles appear at root; every path is nested and the guided synthesis is visible', () => {
   const c = controller();
   const root = betaHome(c);
-  assert.equal((root.match(/class="branch-jumbo"/g) || []).length, 3);
+  assert.equal((root.match(/class="branch-jumbo"/g) || []).length, 2);
   assert.doesNotMatch(root, /class="panel route-card"/);
   c.data.navigation = { branch: 'targeted' };
   const directory = betaHome(c);

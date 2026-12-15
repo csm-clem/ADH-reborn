@@ -71,11 +71,13 @@ with sync_playwright() as p:
             nav('settings')
             q.locator('[data-action=accidentals-help]').click()
             check('accidentals-help')
-            for branch in ['beginner', 'guided', 'targeted']:
+            for branch in ['guided', 'targeted']:
                 nav('home')
                 q.locator(f'[data-pilot-action=beta-branch][data-id={branch}]').click()
                 check('branch-' + branch)
+            # Le Niveau 0 est facultatif : la leçon vient après « Je connais déjà les bases ».
             nav('home')
+            q.locator('.study-card [data-pilot-action=skip-basics]').click()
             q.locator('[data-pilot-action=study-next]').click()
             q.wait_for_selector('.lesson-tuning-reminder')
             check('lesson')
@@ -87,6 +89,7 @@ with sync_playwright() as p:
         q.goto(BASE)
         q.evaluate(SEED, 'light')
         q.reload()
+        q.locator('.study-card [data-pilot-action=skip-basics]').click()
         q.locator('[data-pilot-action=study-next]').click()
         q.wait_for_selector('.lesson-tuning-reminder')
         q.wait_for_timeout(300)
