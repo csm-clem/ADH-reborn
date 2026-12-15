@@ -3,6 +3,11 @@
   "title": "Des résultats lumineux et fluides",
   "changes": [
     {
+      "id": "subtitles-trimmed-20261215",
+      "type": "improvement",
+      "text": "Moins de texte superflu : sous-titres et consignes qui répétaient l'écran retirés (Parcours, chapitres, résultats, succès, Arcade, Progrès, Réglages, Explorer), plus de barre du haut sur les onglets, bilan des parcours plus compact et carte « prochaine séance » retirée de Progrès."
+    },
+    {
       "id": "course-instrument-open-pages-removed-20261214",
       "type": "improvement",
       "text": "« Votre instrument » se termine avec la visite animée : les trois anciennes pages « à vide » et leurs mini-manches sont retirées. La case 0 reste expliquée dans la visite et dans « Le diagramme du manche »."

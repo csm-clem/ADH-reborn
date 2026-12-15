@@ -23,7 +23,7 @@ with sync_playwright() as p:
  # Wait for the newly requested disclosure animation before recording a stable scroll position.
  q.wait_for_function("[...document.querySelectorAll('details')].every(d=>d.getAnimations().every(a=>a.playState!=='running'))")
  stage.locator('.lesson-row').first.scroll_into_view_if_needed();stage.locator('.lesson-row').first.focus();q.wait_for_timeout(160);scroll=q.evaluate('scrollY');stage.locator('.lesson-row').first.click();q.go_back();q.wait_for_selector('.guided-stage');q.wait_for_timeout(180);assert q.locator('.guided-stage').last.get_attribute('open') is not None;assert abs(q.evaluate('scrollY')-scroll)<5;checks.append('guided accordion and scroll restored')
- q.locator('[data-action=stats]:visible').first.click();assert q.locator('.study-card').count()==1;assert q.locator('h1').count()==1;assert q.locator('.study-card').bounding_box()['y']<q.locator('.progress-overview').bounding_box()['y'];checks.append('progress begins with next useful step after title')
+ q.locator('[data-action=stats]:visible').first.click();assert q.locator('.study-card').count()==0;assert q.locator('h1').count()==1;checks.append('progress has no next-session card (removed 15 Dec 2026)')
  q.locator('[data-action=settings]:visible').first.click();assert q.locator('.content > .panel').first.get_attribute('class')=='panel debug-panel'
  assert q.locator('h2').all_text_contents()==['Mode débug · réservé à la v0','Instrument','Jeu et son','Sauvegardes et mises à jour','Aide'];assert q.locator('.appearance-panel legend').inner_text()=='Apparence';checks.append('settings grouped, debug still first')
  for theme in ['light','dark','accessible','paper']:

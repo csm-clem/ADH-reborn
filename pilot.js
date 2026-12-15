@@ -369,7 +369,7 @@ export function naturalDiagnostic(profile, mode = 'name') {
     pool,
     focus: pool,
     description:
-      'Toutes les positions naturelles sont vérifiées dans les deux sens, sans son ni indice avant la réponse. Le test peut être interrompu et repris.',
+      'Toutes les positions naturelles, sans son ni indice avant la réponse. Le test peut être interrompu et repris.',
   };
 }
 export function initialPilotStore() {

@@ -128,7 +128,7 @@ export function achievementContext({
         ),
       ),
       check(
-        'Positions vérifiées dans les deux sens',
+        'Positions vérifiées',
         coverage(positions),
         positions.length * 2,
         coverTarget(positions, id),

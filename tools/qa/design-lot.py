@@ -27,7 +27,7 @@ with sync_playwright() as p:
  assert 'E2' in page.locator('.explorer-page [role="status"]').inner_text()
  page.get_by_role('button',name='Activer le son',exact=True).click();assert page.get_by_role('button',name='Couper le son',exact=True).count()==1
  page.screenshot(path=str(out/'explorer-desktop.png'))
- page.get_by_role('button',name='Retour au parcours',exact=True).click()
+ page.get_by_role('button',name='Retour à Progrès',exact=True).click()
  # Real controller result rendering and interaction, with a separate synthetic profile store.
  page.evaluate('''async()=>{const {PilotController}=await import('./pilot-ui.js');const {initialPilotStore}=await import('./pilot.js');const {makeProfile}=await import('./core.js');const {icon}=await import('./ui-icons.js');const state={profile:makeProfile('guitar6'),notation:'international',sound:false};const root=document.createElement('div');root.id='qa-results';document.body.replaceChildren(root);let c;const host={root,getState:()=>state,storage:{readPilot:()=>({value:initialPilotStore(),ok:true}),savePilot:()=>({ok:true})},icon,render:()=>{root.innerHTML=c.render();},playNote(){},stopAudio(){}};c=new PilotController(host);window.designQA=c;const m=c.catalog.activities.find(x=>x.mode==='name');const events=Array.from({length:24},(_,i)=>({target:m.pool[i%m.pool.length],correct:true,mode:'name',ms:800+i*10,aids:[],retry:false}));c.session={id:'qa',activity:m.id,stage:'result',queue:events.map(e=>({target:e.target})),events};c.resultView='summary';c.bind(root);host.showPilot=host.render;host.render();}''')
  page.set_viewport_size({'width':844,'height':390})

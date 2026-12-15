@@ -102,9 +102,6 @@
   margin-inline: 0;
   max-width: none;
 }
-.shell .branch-jumbo {
-  min-height: 145px;
-}
 .study-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -123,15 +120,6 @@
   letter-spacing: 0.06em;
   font-weight: 750;
   margin-bottom: 8px;
-}
-.study-card .last-practice {
-  font-size: 14px;
-  margin-top: 12px;
-  color: var(--muted);
-}
-.study-card .last-practice strong {
-  font-weight: 650;
-  color: var(--ink);
 }
 .catalogue-tabs {
   display: flex;
@@ -315,10 +303,6 @@
 /* Directory: every section stays visible and reachable without selecting a filter. */
 .catalogue-section + .catalogue-section {
   margin-top: 32px;
-}
-.activity-instruction {
-  color: var(--muted);
-  font-size: 15px;
 }
 .shell .chapter-state.state-started {
   border-style: dashed;
