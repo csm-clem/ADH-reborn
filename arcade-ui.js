@@ -23,6 +23,7 @@ import { miniatureNeck, layoutMiniature } from './neck-view.js';
 import { ActiveClock } from './clock.js';
 import { animateArcadeResult, recordSparks } from './result-motion-live.js';
 import { responseTimeMap } from './progress.js';
+import { firstUse } from './tips.js';
 
 const esc = s =>
   String(s).replace(
@@ -336,7 +337,8 @@ export class ArcadeController {
     );
   }
   menu() {
-    return `<div class="page-heading"><div><h1>Arcade</h1><p>Un manche, trois vies. Vos notes passent au défi !</p></div></div><p>Nommez la note indiquée avant la fin du délai. Les cordes et les zones s’ajoutent, le délai raccourcit.</p><p>Bonne réponse : 100 points. Série sans erreur : bonus et vies. Erreur ou temps écoulé : une vie en moins, et la série repart à zéro.</p><p>Pour apprendre sans chronomètre, passez d’abord par le Parcours.</p><div class="arcade-modes">${ARCADE_MODES.map(mode => `<section class="panel"><h2>${labels[mode]}</h2><p>${mode.startsWith('zones') ? 'Deux cordes, cases 0 à 4, puis toutes les cordes et les six zones cumulées.' : 'Une corde grave jusqu’à la case 12, puis les autres cordes et enfin les 24 cases.'}</p><p>${mode.endsWith('chromatic') ? 'Notes naturelles, dièses et bémols dès le début.' : 'Notes naturelles uniquement, sans ♯ ni ♭.'}</p><p>Record : <strong>${this.records[mode]?.score?.toLocaleString('fr-FR') || '—'}</strong></p><button class="button primary" data-arcade-action="start" data-mode="${mode}">Jouer</button></section>`).join('')}</div>`;
+    const first = !Object.keys(this.records).length && !this.host.getData().arcade?.history?.length;
+    return `<div class="page-heading"><div><h1>Arcade</h1><p>Un manche, trois vies. Vos notes passent au défi !</p></div></div><p>Nommez la note indiquée avant la fin du délai. Les cordes et les zones s’ajoutent, le délai raccourcit.</p><p>Bonne réponse : 100 points. Série sans erreur : bonus et vies. Erreur ou temps écoulé : une vie en moins, et la série repart à zéro.</p><p>Pour apprendre sans chronomètre, passez d’abord par le Parcours.</p>${first ? firstUse({ className: 'is-lead', icon: this.host.icon('invader'), title: 'Première partie ?', text: `Commencez par ${labels['zones-natural']} : deux cordes, cases 0 à 4, sans ♯ ni ♭.`, button: '<button class="button primary" data-arcade-action="start" data-mode="zones-natural">Jouer cette partie</button>' }) : ''}<div class="arcade-modes">${ARCADE_MODES.map(mode => `<section class="panel${first && mode === 'zones-natural' ? ' is-suggested' : ''}">${first && mode === 'zones-natural' ? '<p class="first-use-badge">Conseillé pour commencer</p>' : ''}<h2>${labels[mode]}</h2><p>${mode.startsWith('zones') ? 'Deux cordes, cases 0 à 4, puis toutes les cordes et les six zones cumulées.' : 'Une corde grave jusqu’à la case 12, puis les autres cordes et enfin les 24 cases.'}</p><p>${mode.endsWith('chromatic') ? 'Notes naturelles, dièses et bémols dès le début.' : 'Notes naturelles uniquement, sans ♯ ni ♭.'}</p><p>Record : <strong>${this.records[mode]?.score?.toLocaleString('fr-FR') || '—'}</strong></p><button class="button primary" data-arcade-action="start" data-mode="${mode}">Jouer</button></section>`).join('')}</div>`;
   }
   render() {
     if (this.phase === 'result') return this.result();

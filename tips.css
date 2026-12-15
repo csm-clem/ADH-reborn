@@ -1,0 +1,194 @@
+/* Astuces contextuelles (tips.js) et états vides. Couleurs : --guide-* dans tokens.css. */
+.tip-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+}
+.tip-layer > * {
+  pointer-events: auto;
+}
+.tip-hotspot {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.tip-hotspot[hidden],
+.tip-bubble[hidden] {
+  display: none;
+}
+.tip-hotspot span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--guide-dot);
+  box-shadow:
+    0 0 0 2px var(--guide-dot-edge),
+    0 0 0 0 var(--guide-dot-ring);
+  animation: tip-pulse 1.8s ease-out infinite;
+}
+@keyframes tip-pulse {
+  0% {
+    box-shadow:
+      0 0 0 2px var(--guide-dot-edge),
+      0 0 0 0 var(--guide-dot-ring);
+  }
+  70%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--guide-dot-edge),
+      0 0 0 14px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip-hotspot span {
+    animation: none;
+    box-shadow:
+      0 0 0 2px var(--guide-dot-edge),
+      0 0 0 6px var(--guide-dot-ring);
+  }
+}
+.tip-hotspot:focus-visible {
+  outline: 3px solid var(--focus, var(--brand));
+  border-radius: 50%;
+}
+.tip-bubble {
+  position: fixed;
+  box-sizing: border-box;
+  padding: 14px 16px 12px;
+  border-radius: var(--radius-card, 16px);
+  background: var(--guide-bubble);
+  color: var(--guide-bubble-ink);
+  border: var(--guide-border-width) solid var(--guide-bubble-border);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.28);
+  font-size: 0.95rem;
+}
+.tip-bubble::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--tip-arrow-x, 50%) - 8px);
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: inherit;
+  transform: rotate(45deg);
+}
+.tip-bubble[data-side='below']::before {
+  top: -8px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.tip-bubble[data-side='above']::before {
+  bottom: -8px;
+  border-left: 0;
+  border-top: 0;
+}
+.tip-bubble[data-side='left']::before,
+.tip-bubble[data-side='right']::before,
+.tip-bubble[data-side='panel']::before {
+  display: none;
+}
+.tip-kind {
+  margin: 0 0 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--guide-bubble-muted);
+}
+.tip-bubble h2 {
+  margin: 0 28px 4px 0;
+  font: 600 1.05rem/1.3 var(--font-heading);
+  color: inherit;
+}
+.tip-bubble p {
+  color: inherit;
+  margin: 0 0 10px;
+  line-height: 1.45;
+}
+.tip-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+.tip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tip-actions .text-button {
+  color: var(--guide-bubble-muted);
+}
+.term {
+  all: unset;
+  cursor: pointer;
+  text-decoration: underline dotted var(--guide-term-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.term.is-known {
+  text-decoration: none;
+}
+.term:focus-visible {
+  outline: 2px solid var(--guide-term-line);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+/* États vides : l'écran dit lui-même quoi faire. */
+.first-use {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--guide-first-use);
+  border: 1px dashed var(--guide-first-use-edge);
+}
+:root[data-theme='accessible'] .first-use,
+:root[data-theme='paper'] .first-use {
+  border-width: 2px;
+}
+.first-use h2 {
+  margin: 0 0 4px;
+}
+.first-use p {
+  margin: 0 0 12px;
+}
+.first-use-icon svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: var(--guide-first-use-icon);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.first-use-badge {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--guide-badge);
+  color: var(--guide-badge-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+:root[data-theme='accessible'] .first-use-badge,
+:root[data-theme='paper'] .first-use-badge {
+  border: 2px solid currentColor;
+}
+.tips-setting button[aria-pressed='false'] {
+  opacity: 0.85;
+}
