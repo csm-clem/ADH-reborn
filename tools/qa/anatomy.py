@@ -97,7 +97,8 @@ with sync_playwright() as p:
             q.wait_for_timeout(1500)
             state = course(q); page = state['page']
             if page.get('visual') != 'anatomy': break
-            stage_top = lambda: q.locator('.anatomy-stage').evaluate('e => Math.round(e.getBoundingClientRect().top)')
+            # Au pixel près : les tailles de texte en rem donnent des hauteurs fractionnaires (écart < 1 px invisible).
+            stage_top = lambda: q.locator('.anatomy-stage').evaluate('e => e.getBoundingClientRect().top')
             top0 = stage_top()
             if full and page['id'] in ('anatomy-part', 'anatomy-cell-number'):
                 wrong = next(c['value'] for c in page['quiz']['choices'] if c['value'] != page['quiz']['answer'])
@@ -109,7 +110,7 @@ with sync_playwright() as p:
                 assert q.locator('.course-choices .is-answer-wrong').count() == 0
                 page = course(q)['page']
                 assert page['variant'] == 1
-                assert stage_top() == top0, 'une mauvaise réponse ne déplace pas l’animation'
+                assert abs(stage_top() - top0) < 1, 'une mauvaise réponse ne déplace pas l’animation'
             q.screenshot(path=str(OUT / f'{tag}-{page["id"]}.png'))
             assert not fits(q), (page['id'], fits(q))
             assert q.locator('.anatomy-hl').count() >= 1, page['id']

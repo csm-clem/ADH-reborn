@@ -155,9 +155,13 @@ test('Typography: Jost only, text sizes in rem so one base sets the screen (char
     files = (await readdir(root)).filter(f => f.endsWith('.css')),
     tokens = await readFile(new URL('tokens.css', root), 'utf8');
   assert.match(tokens, /--font-body: Jost,/);
-  assert.match(tokens, /@media \(max-width: 700px\) \{\s*:root \{\s*font-size: 17px;/);
-  // Collection cards keep their fixed layout; animation captions keep their validated 16/14 px.
-  const exempt = ['tokens.css', 'achievements.css', 'achievement-skins.css'];
+  assert.match(
+    tokens,
+    /@media \(max-width: 700px\), \(max-height: 500px\) \{\s*:root \{\s*font-size: 17px;/,
+  );
+  // Collection cards keep their fixed layout, wheel labels are sized to their circles (sizes
+  // computed in answer-wheel.js) and animation captions keep their validated 16/14 px.
+  const exempt = ['tokens.css', 'achievements.css', 'achievement-skins.css', 'answer-wheel.css'];
   for (const file of files) {
     const css = (await readFile(new URL(file, root), 'utf8')).replace(/\/\*[^]*?\*\//g, '');
     assert.doesNotMatch(css, /Open Sans/, file);

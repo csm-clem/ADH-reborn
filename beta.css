@@ -2256,6 +2256,12 @@
     min-width: 0;
     padding-inline: 8px;
   }
+  /* Six choix et plus, quatre par ligne : « Corde 7 » tient sur une ligne avec le texte à
+     17 px (sinon deux lignes par bouton et la question déborde en 667 × 375). */
+  .course-content:has(.anatomy:not(.is-tour)) .course-choices:has(> :nth-child(6)) .button {
+    padding-inline: 2px;
+    white-space: nowrap;
+  }
   .course-content:has(.anatomy:not(.is-tour)) .course-feedback,
   .course-content:has(.anatomy:not(.is-tour)) .anatomy-recall {
     grid-row: 4;

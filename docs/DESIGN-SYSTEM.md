@@ -14,8 +14,8 @@ Les anciennes déclarations concurrentes d’apparence des boutons ont été ret
 ## Typographie
 
 - Jost seule, pour les titres (`--font-heading`) et le texte (`--font-body`). Open Sans est abandonnée (charte de Le Compositeur).
-- Texte de base : 17 px sur téléphone (largeur ≤ 700 px), 18 px au-delà, 18 px partout en Inclusif-contrasté. Ces valeurs sont réglées une seule fois, sur `:root`, dans `tokens.css`.
-- Les tailles de texte s'écrivent en `rem` (taille en px ÷ 16), pour suivre cette base. Exceptions : les cartes à collectionner (`achievements.css`, `achievement-skins.css`), dont la mise en page est fixe, et la légende des animations (16 px, 14 px en paysage, validée dans `docs/ANIMATIONS.md`).
+- Texte de base : 17 px sur téléphone, en portrait (largeur ≤ 700 px) comme en paysage (hauteur ≤ 500 px), 18 px au-delà, 18 px partout en Inclusif-contrasté. Ces valeurs sont réglées une seule fois, sur `:root`, dans `tokens.css`.
+- Les tailles de texte s'écrivent en `rem` (taille en px ÷ 16), pour suivre cette base. Exceptions : les cartes à collectionner (`achievements.css`, `achievement-skins.css`), dont la mise en page est fixe, les libellés de la roue de réponse (`answer-wheel.css`), dont la taille suit celle des cercles, et la légende des animations (16 px, 14 px en paysage, validée dans `docs/ANIMATIONS.md`).
 - Une flèche finale (« Commencer la séance → ») est précédée d'une espace insécable, pour ne jamais passer seule à la ligne.
 - `tests/design-system.test.mjs` vérifie la police et l'absence de taille en px hors exceptions.
 

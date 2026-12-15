@@ -70,7 +70,8 @@
   --danger-soft: #4b2b33;
   color-scheme: dark;
 }
-@media (max-width: 700px) {
+/* Téléphone, en portrait comme en paysage : 17 px ; au-delà, 18 px (charte, 15 déc. 2026). */
+@media (max-width: 700px), (max-height: 500px) {
   :root {
     font-size: 17px;
   }
