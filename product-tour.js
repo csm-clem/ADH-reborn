@@ -23,7 +23,15 @@ export const TOUR_STEPS = Object.freeze([
     text: 'Niveau 0 si vous débutez complètement, Progression guidée pas à pas, ou Pratique ciblée pour une zone ou une corde.',
   },
   {
+    // Variante validée le 15 déc. 2026 : dès que l'onglet Explorer existe (fil Explorer).
+    anchors: ['nav-arcade', 'nav-explorer'],
+    requires: 'nav-explorer',
+    title: 'Arcade et Explorer',
+    text: 'Arcade : des parties chronométrées avec trois vies, pour gagner en vitesse. Explorer : touchez le manche pour entendre chaque note, ou choisissez une note pour voir toutes ses positions. Rien n’y est obligatoire.',
+  },
+  {
     anchors: ['nav-arcade'],
+    unless: 'nav-explorer',
     title: 'Arcade',
     text: 'Des parties chronométrées avec trois vies, pour gagner en vitesse. Rien n’y est obligatoire.',
   },
@@ -55,7 +63,12 @@ export function tourDue(entry, { deferredThisLaunch = false } = {}) {
 
 /** The steps whose anchor exists now, in order; a missing anchor skips its step. */
 export function availableSteps(hasAnchor, steps = TOUR_STEPS) {
-  return steps.filter(step => step.anchors.some(hasAnchor));
+  return steps.filter(
+    step =>
+      step.anchors.some(hasAnchor) &&
+      (!step.requires || hasAnchor(step.requires)) &&
+      (!step.unless || !hasAnchor(step.unless)),
+  );
 }
 
 const visible = el => {

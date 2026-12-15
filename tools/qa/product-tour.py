@@ -149,7 +149,7 @@ with sync_playwright() as p:
     page.evaluate("document.querySelector('[data-guide=paths]').removeAttribute('data-guide')")
     page.locator('[data-tour=next]').click()
     page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 2 sur 4"]')
-    assert page.locator('#tour-title').inner_text() == 'Arcade'
+    assert page.locator('#tour-title').inner_text().startswith('Arcade')
     page.keyboard.press('Escape')
     checks.append('ancre absente : étape sautée sans erreur')
     page.close()
