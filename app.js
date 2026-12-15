@@ -1,6 +1,6 @@
 import { RATING_HELP } from './rating.js';
 import { ExplorerController } from './explorer.js';
-import { gameKeyboard, bindInputModality } from './ui-actions.js';
+import { gameKeyboard, bindInputModality, switchControl, setSwitch } from './ui-actions.js';
 import { icon } from './ui-icons.js';
 import { accidentalsArticle } from './spelling-guide.js';
 import { bindDetailsMotion } from './details-motion.js';
@@ -174,7 +174,7 @@ function resetTuningOptions(instrumentId) {
 function settings() {
   const state = appStore.getState();
   return shell(
-    `<div class="page-heading"><div><h1>Réglages</h1><p>Votre instrument, votre jeu, votre confort.</p></div></div>${debugPanel()}<section class="panel"><h2>Instrument</h2><div class="profile-card"><button class="icon-button accent profile-audio" data-action="preview-tuning" aria-label="Écouter mon accordage" title="Écouter mon accordage" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button><div><strong>${esc(state.profile.label)}</strong><small>${state.profile.tuning.map(n => esc(pitchLabel(n, notationFor(state)))).join(' · ')}</small></div></div><button class="text-button" data-action="edit-profile">Changer d’instrument ou d’accordage</button><p class="muted">Les résultats restent associés à chaque configuration.</p><div class="setting-row"><label for="setting-notation">Noms des notes<small>Appliqué à tout le parcours et aux résultats.</small></label><select id="setting-notation"><option value="international" ${state.notation === 'international' ? 'selected' : ''}>C · D · E</option><option value="latin" ${state.notation === 'latin' ? 'selected' : ''}>Do · Ré · Mi</option></select></div>${octaveNotationNote()}<div class="setting-row"><label for="setting-accidentals">Notes altérées<small>Change les noms affichés, sans changer les sons.</small></label><select id="setting-accidentals"><option value="sharp" ${state.accidentals === 'sharp' ? 'selected' : ''}>Dièses ♯</option><option value="flat" ${state.accidentals === 'flat' ? 'selected' : ''}>Bémols ♭</option><option value="mixed" ${state.accidentals === 'mixed' ? 'selected' : ''}>Mixte ♯♭</option></select></div><button class="text-button" data-action="accidentals-help">Dièses, bémols et mode mixte : les comprendre →</button></section><section class="panel"><h2>Jeu et son</h2><button class="button secondary" data-action="fullscreen" aria-pressed="${!!document.fullscreenElement}">${fullscreenContent()}</button><div class="setting-row"><label for="setting-sound">Son de toute l’application<small>${state.sound ? 'Activé' : 'Coupé'} · notes, démonstrations et mélodies.</small></label><button id="setting-sound" class="icon-button sound-toggle" data-action="mute-global" aria-label="${state.sound ? 'Couper' : 'Activer'} tous les sons" aria-pressed="${!state.sound}">${icon(state.sound ? 'sound' : 'mute')}</button></div><div class="setting-row"><label for="setting-voice">Son de l’instrument<small>Automatique ou choisissez votre timbre préféré.</small></label><div class="voice-controls"><select id="setting-voice">${[
+    `<div class="page-heading"><div><h1>Réglages</h1><p>Votre instrument, votre jeu, votre confort.</p></div></div>${debugPanel()}<section class="panel"><h2>Instrument</h2><div class="profile-card"><button class="icon-button accent profile-audio" data-action="preview-tuning" aria-label="Écouter mon accordage" title="Écouter mon accordage" ${!state.sound ? 'disabled' : ''}>${icon('play')}</button><div><strong>${esc(state.profile.label)}</strong><small>${state.profile.tuning.map(n => esc(pitchLabel(n, notationFor(state)))).join(' · ')}</small></div></div><button class="text-button" data-action="edit-profile">Changer d’instrument ou d’accordage</button><p class="muted">Les résultats restent associés à chaque configuration.</p><div class="setting-row"><label for="setting-notation">Noms des notes<small>Appliqué à tout le parcours et aux résultats.</small></label><select id="setting-notation"><option value="international" ${state.notation === 'international' ? 'selected' : ''}>C · D · E</option><option value="latin" ${state.notation === 'latin' ? 'selected' : ''}>Do · Ré · Mi</option></select></div>${octaveNotationNote()}<div class="setting-row"><label for="setting-accidentals">Notes altérées<small>Change les noms affichés, sans changer les sons.</small></label><select id="setting-accidentals"><option value="sharp" ${state.accidentals === 'sharp' ? 'selected' : ''}>Dièses ♯</option><option value="flat" ${state.accidentals === 'flat' ? 'selected' : ''}>Bémols ♭</option><option value="mixed" ${state.accidentals === 'mixed' ? 'selected' : ''}>Mixte ♯♭</option></select></div><button class="text-button" data-action="accidentals-help">Dièses, bémols et mode mixte : les comprendre →</button></section><section class="panel"><h2>Jeu et son</h2><button class="button secondary" data-action="fullscreen" aria-pressed="${!!document.fullscreenElement}">${fullscreenContent()}</button><div class="setting-row"><label for="setting-sound">Son de toute l’application<small>Notes, démonstrations et mélodies.</small></label>${switchControl({ id: 'setting-sound', action: 'mute-global', checked: state.sound })}</div><div class="setting-row"><label for="setting-voice">Son de l’instrument<small>Automatique ou choisissez votre timbre préféré.</small></label><div class="voice-controls"><select id="setting-voice">${[
       ['auto', 'Automatique'],
       ['guitar-acoustic', 'Guitare acoustique'],
       ['guitar-clean', 'Guitare électrique clean'],
@@ -296,11 +296,23 @@ ROOT.addEventListener('click', e => {
       setScreen('arcade');
       arcade.open();
       break;
-    case 'mute-global':
-      setSound(!state.sound);
-      render();
-      document.querySelector('#setting-sound')?.focus({ preventScroll: true });
+    case 'mute-global': {
+      // Réglages : pas de nouveau rendu, la pastille de l'interrupteur glisse sur place.
+      // Ailleurs (Explorer), le bouton change de libellé : nouveau rendu.
+      const sound = !state.sound,
+        toggle = document.querySelector('#setting-sound');
+      setSound(sound);
+      if (!toggle) {
+        render();
+        break;
+      }
+      setSwitch(toggle, sound);
+      for (const b of document.querySelectorAll(
+        '[data-action="preview-tuning"], [data-action="preview-voice"]',
+      ))
+        b.disabled = !sound;
       break;
+    }
     // debug:start (retiré par tools/package.mjs --production)
     case 'debug':
       if (debugAvailable(RELEASE)) {
@@ -775,7 +787,7 @@ ROOT.addEventListener('click', e => {
   const s = appStore.getState();
   const d = openCompactDialog(
     'Réglages',
-    `<div class="compact-settings"><button class="button quiet-button sound-toggle" data-pref="sound" aria-pressed="${!s.sound}">${icon(s.sound ? 'sound' : 'mute')} Son ${s.sound ? 'activé' : 'coupé'}</button><button class="button quiet-button" data-pref="fullscreen">${icon('fullscreen')} Plein écran</button><label>Altérations<select data-pref="accidentals"><option value="sharp">Dièses ♯</option><option value="flat">Bémols ♭</option><option value="mixed">Mixte ♯♭</option></select></label><label>Notes<select data-pref="notation"><option value="international">C · D · E</option><option value="latin">Do · Ré · Mi</option></select></label><label>Thème<select data-pref="theme">${[
+    `<div class="compact-settings"><label>Son${switchControl({ attribute: 'data-pref', action: 'sound', checked: s.sound })}</label><button class="button quiet-button" data-pref="fullscreen">${icon('fullscreen')} Plein écran</button><label>Altérations<select data-pref="accidentals"><option value="sharp">Dièses ♯</option><option value="flat">Bémols ♭</option><option value="mixed">Mixte ♯♭</option></select></label><label>Notes<select data-pref="notation"><option value="international">C · D · E</option><option value="latin">Do · Ré · Mi</option></select></label><label>Thème<select data-pref="theme">${[
       ['light', 'Clair'],
       ['dark', 'Sombre'],
       ['system', 'Système'],
@@ -799,9 +811,7 @@ ROOT.addEventListener('click', e => {
     if (b?.dataset.pref === 'fullscreen') toggleFullscreen();
     if (b?.dataset.pref === 'sound') {
       setSound(!appStore.getState().sound);
-      const muted = !appStore.getState().sound;
-      b.setAttribute('aria-pressed', String(muted));
-      b.innerHTML = `${icon(muted ? 'mute' : 'sound')} Son ${muted ? 'coupé' : 'activé'}`;
+      setSwitch(b, appStore.getState().sound);
       controller === arcade ? arcade.show() : pilot.emit();
     }
   });

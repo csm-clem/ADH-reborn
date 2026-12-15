@@ -18,6 +18,85 @@ export function actionButton({
   if (!/^data-[a-z-]+$/.test(attribute)) throw new TypeError('Invalid action attribute');
   return `<button class="${iconOnly ? 'icon-button' : `button ${variant}`} ${classes}" ${attribute}="${esc(action)}"${label ? ` aria-label="${esc(label)}"` : ''}${pressed === undefined ? '' : ` aria-pressed="${!!pressed}"`}${disabled ? ' disabled' : ''}>${body}</button>`;
 }
+/**
+ * Interrupteur (docs/DESIGN-SYSTEM.md, « Interrupteur ») : préférence durable des Réglages.
+ * L'état est porté par aria-checked ; ON = réglage actif (par exemple son actif).
+ */
+export function switchControl({ id, action, attribute = 'data-action', checked, label }) {
+  if (!/^data-[a-z-]+$/.test(attribute)) throw new TypeError('Invalid action attribute');
+  return `<button type="button" class="switch"${id ? ` id="${esc(id)}"` : ''} role="switch" aria-checked="${!!checked}" ${attribute}="${esc(action)}"${label ? ` aria-label="${esc(label)}"` : ''}><span class="switch-thumb"></span></button>`;
+}
+/** Sets a switch's state without re-rendering, so the thumb slides. */
+export function setSwitch(button, checked) {
+  button?.setAttribute('aria-checked', String(!!checked));
+}
+/**
+ * La pastille d'un interrupteur suit le doigt. Au relâcher, elle se pose du côté le plus proche :
+ * si l'état change, un clic est envoyé au bouton (les gestionnaires existants s'appliquent) ;
+ * le clic natif qui suit un glissement est ignoré. Toucher sans glisser = clic ordinaire.
+ */
+export function bindSwitches(doc = globalThis.document) {
+  let drag = null,
+    swallow = 0,
+    allow = false;
+  const thumbOf = b => b.querySelector('.switch-thumb');
+  const down = e => {
+    const b = e.target.closest?.('.switch');
+    if (!b || b.disabled || e.button > 0 || !thumbOf(b)) return;
+    drag = {
+      b,
+      x: e.clientX,
+      k: b.getBoundingClientRect().width / b.offsetWidth || 1,
+      travel: b.clientWidth - 6 - thumbOf(b).offsetWidth,
+      on: b.getAttribute('aria-checked') === 'true',
+      moved: false,
+      pos: 0,
+    };
+    b.classList.add('is-pressed');
+    b.setPointerCapture?.(e.pointerId);
+  };
+  const move = e => {
+    if (!drag) return;
+    const dx = (e.clientX - drag.x) / drag.k;
+    if (!drag.moved && Math.abs(dx) < 4) return;
+    drag.moved = true;
+    drag.b.classList.add('is-dragging');
+    drag.pos = Math.max(0, Math.min(drag.travel, (drag.on ? drag.travel : 0) + dx));
+    drag.b.style.setProperty('--drag', `${drag.pos}px`);
+  };
+  const up = e => {
+    if (!drag) return;
+    const { b, moved, pos, travel, on } = drag;
+    drag = null;
+    b.classList.remove('is-pressed', 'is-dragging');
+    b.style.removeProperty('--drag');
+    if (!moved || e.type === 'pointercancel') return;
+    swallow = Date.now() + 400;
+    if (pos > travel / 2 !== on) {
+      allow = true;
+      b.click();
+      allow = false;
+    }
+  };
+  const click = e => {
+    if (allow || Date.now() > swallow || !e.target.closest?.('.switch')) return;
+    swallow = 0;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+  doc.addEventListener('pointerdown', down);
+  doc.addEventListener('pointermove', move);
+  doc.addEventListener('pointerup', up);
+  doc.addEventListener('pointercancel', up);
+  doc.addEventListener('click', click, true);
+  return () => {
+    doc.removeEventListener('pointerdown', down);
+    doc.removeEventListener('pointermove', move);
+    doc.removeEventListener('pointerup', up);
+    doc.removeEventListener('pointercancel', up);
+    doc.removeEventListener('click', click, true);
+  };
+}
 /** A single dispatch contract, with adapters for mode-specific state machines. */
 export function dispatchGameControl(
   action,
@@ -81,7 +160,9 @@ export function bindInputModality(doc = globalThis.document) {
   doc.addEventListener('keydown', keyboard, true);
   doc.addEventListener('pointerdown', pointer, true);
   doc.addEventListener('touchstart', touch, { passive: true });
+  const unbindSwitches = bindSwitches(doc);
   return () => {
+    unbindSwitches();
     doc.removeEventListener('keydown', keyboard, true);
     doc.removeEventListener('pointerdown', pointer, true);
     doc.removeEventListener('touchstart', touch, { passive: true });
