@@ -13,6 +13,11 @@
       "text": "Les blocs ne se touchent plus : un écart régulier sépare le bouton de retour du journal et son panneau, ainsi que le rappel d’accordage et la consigne des leçons."
     },
     {
+      "id": "journal-options-ordre-20261215",
+      "type": "improvement",
+      "text": "Le journal des modifications affiche ses filtres sans menu à ouvrir et un seul bouton Tout déplier ou Tout replier ; dans chaque version, les événements, nouveautés, améliorations puis corrections se suivent dans cet ordre."
+    },
+    {
       "id": "product-tour-interface-20261214",
       "type": "feature",
       "text": "Après le premier réglage, une visite de 30 secondes est proposée sur Parcours : les chemins, Arcade, Progrès et Succès, Réglages, puis votre prochaine séance. Elle se termine sur « Commencer ma séance ». « Plus tard » la repropose une seule fois. Dans Réglages, rubrique Aide, « Revoir les explications » la relance. En paysage sur téléphone, la colonne de navigation défile pour atteindre Succès et Réglages."
