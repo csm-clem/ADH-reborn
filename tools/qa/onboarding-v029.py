@@ -6,7 +6,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);c=b.new_context(service_workers='block');page=c.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
  for instrument in ['guitar6','guitar7','guitar8','bass4','bass5','bass6']:
   for w,h in [(320,568),(844,390)]:
-   page.set_viewport_size({'width':w,'height':h});page.goto('http://localhost:4173/');page.evaluate('localStorage.clear()');page.reload();page.locator('#instrument').select_option(instrument);page.locator('#setup-form button[type=submit]').click();page.locator('#notation').select_option('latin');page.locator('#setup-form button[type=submit]').click();page.locator('#tuning-preset').select_option('custom');page.wait_for_timeout(220)
+   page.set_viewport_size({'width':w,'height':h});page.goto('http://localhost:4173/icons/icon.svg');page.evaluate('localStorage.clear()');page.goto('http://localhost:4173/');page.locator('#instrument').select_option(instrument);page.locator('#setup-form button[type=submit]').click();page.locator('#notation').select_option('latin');page.locator('#setup-form button[type=submit]').click();page.locator('#tuning-preset').select_option('custom');page.wait_for_timeout(220)
    for _ in range(12):
     bad=page.evaluate('''()=>[...document.querySelectorAll('.setup-wizard button,.setup-wizard select')].filter(e=>e.checkVisibility()&&e.getBoundingClientRect().width>0).map(e=>{const r=e.getBoundingClientRect();return {label:e.getAttribute('aria-label')||e.textContent,top:r.top,bottom:r.bottom,right:r.right,left:r.left}}).filter(r=>r.top<-.5||r.left<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5)''')
     assert not bad,(instrument,w,bad)
