@@ -110,24 +110,30 @@
 .chapter-overview p {
   margin: 0;
 }
-.chapter-context {
-  font-size: 13px;
-  color: var(--muted);
-}
 .chapter-activities {
   display: grid;
   gap: 10px;
   margin-top: 20px;
 }
+/* Bilan compact : compteur et libellé sur une ligne, prochaine activité collée au bouton. */
 .route-summary {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 12px 24px;
-  align-items: center;
+  gap: 10px;
 }
-.route-summary > div {
+.route-summary .route-count {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.route-summary .route-next {
   display: grid;
-  gap: 4px;
+  gap: 6px;
+  justify-items: start;
+  margin-top: 6px;
+}
+.route-summary .route-next p {
+  margin: 0;
+  font-weight: 700;
 }
 .route-summary strong {
   font: 700 32px var(--font-heading);
@@ -135,13 +141,6 @@
 .route-summary span {
   font-size: 14px;
   color: var(--muted);
-}
-.route-summary progress {
-  grid-column: 1;
-}
-.route-summary .button {
-  grid-column: 2;
-  grid-row: 1/3;
 }
 .guided-stage {
   margin-block: 32px;
@@ -595,14 +594,6 @@
     min-width: 0;
     margin: 0;
   }
-  .route-summary {
-    grid-template-columns: 1fr;
-  }
-  .route-summary .button {
-    grid-column: 1;
-    grid-row: auto;
-    justify-self: start;
-  }
   .route-card {
     padding: 20px;
   }
@@ -906,7 +897,6 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  min-height: 162px;
   padding: 28px 32px;
   width: 100%;
   text-align: left;
@@ -1100,7 +1090,6 @@
     margin: 20px auto;
   }
   .branch-jumbo {
-    min-height: 150px;
     padding: 23px 18px;
     gap: 14px;
     border-radius: 20px;
