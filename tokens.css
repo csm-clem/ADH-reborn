@@ -136,7 +136,8 @@
   --neck-fret: #a48c6e;
   --neck-nut: #f1e1c9;
   --neck-inlay: #b49a77;
-  --note-correct: #85dfc0;
+  /* Même vert que la bonne réponse (Clément, 15 déc.). */
+  --note-correct: #2ecc71;
   --note-wrong: #ffb4b9;
   /* Bonne réponse d'une question : vert franc, qui se détache des choix gris (Clément, 14 déc.). */
   --answer-correct: #2ecc71;
@@ -195,7 +196,7 @@
   --explorer-octave-4: #7b4bb3;
 }
 :root[data-theme='dark'] {
-  --explorer-octave-1: #85dfc0;
+  --explorer-octave-1: #2ecc71;
   --explorer-octave-2: #8cc2ff;
   --explorer-octave-3: #ffad8f;
   --explorer-octave-4: #d0a8ff;
@@ -356,9 +357,12 @@
   --neck-shadow: 0.24;
 }
 
-:root,
-:root[data-theme='dark'] {
+:root {
   --neck-inlay: #645035;
+}
+/* Nacre sur le bois sombre du mode nuit : le brun y était invisible (Clément, 15 déc.). */
+:root[data-theme='dark'] {
+  --neck-inlay: #f3ead8;
 }
 
 /* Shared launch gradients follow the action palette. */
