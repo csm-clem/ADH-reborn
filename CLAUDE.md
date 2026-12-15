@@ -44,14 +44,14 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | `achievement-*.js`, `achievements-ui.js` | Succès et cartes à collectionner |
 | `sound.js`, `octave-music.js`, `melodies.js`, `reward-music.js` | Synthèse et passages musicaux |
 | `onboarding.js`, `beginner-guide.js` | Premier lancement, guide |
-| `guidance.js`, `product-tour.js` | Cœur commun des aides (mémoire `state.guidance.seen`, file unique) ; visite de l'interface (ancres `data-guide`) |
+| `guidance.js`, `product-tour.js`, `tips.js` | Cœur commun des aides (mémoire `state.guidance.seen`, file unique) ; visite de l'interface (ancres `data-guide`) ; astuces contextuelles, termes touchables, états vides |
 | `debug-mode.js`, `bug-report.js`, `api/bug-report.php` | Mode débug (reste en live jusqu'à la V1), signalement |
 | `release.js`, `release-history.js`, `sw.js` | Réécrits par le packaging : ne pas formater, ne pas éditer à la main |
 | `pending-changes.json` | Changements non publiés (voir `AGENTS.md`) |
 | `*.css` | `tokens.css` (variables), `components.css` (états des boutons, source unique), un CSS par écran |
 | `tests/*.test.mjs` | Tests Node (`node:test`), ~284 |
 | `tests/*_test.py` | `environments_test.py`, `deploy_economy_test.py` |
-| `tools/qa/*.py` | Recettes Playwright (44, toutes en CI ; répartition dans `tools/qa/README.md`) |
+| `tools/qa/*.py` | Recettes Playwright (45, toutes en CI ; répartition dans `tools/qa/README.md`) |
 | `tools/package.mjs`, `tools/release.mjs`, `tools/environments.py` | Paquet, release, essais lab |
 | `tools/deploy/` | FTPS o2switch (`ftps.py`, `tls_chain.py`) |
 | `tools/anatomy/` | Dessins d'anatomie : vectorisation (`<id>.py`, `lib.py`, `parts.py`), rastérisation (`raster.py`), page de validation |

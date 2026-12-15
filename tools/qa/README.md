@@ -55,6 +55,7 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
 - `refinement-v028.py` : géométrie du manche sur neuf configurations, roues, réponses rapides,
   progrès.
 - `product-tour.py` : visite de l’interface après le premier réglage (4 formats, clavier, 4 apparences, « Plus tard », relance, joueur existant).
+- `tips.py` : astuces contextuelles (états vides de Progrès, Succès, Arcade ; balise sur ⚙ et sa bulle au clavier ; terme touchable des Succès ; interrupteur « Astuces » ; 4 apparences).
 - `onboarding-v029.py` : six instruments, réglage personnalisé, formats portrait et paysage.
 
 Un contrôle sur iPhone réel reste nécessaire : ces recettes ne le remplacent pas.

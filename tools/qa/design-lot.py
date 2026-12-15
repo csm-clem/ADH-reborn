@@ -22,7 +22,8 @@ with sync_playwright() as p:
  page.evaluate('''async()=>{const {makeProfile}=await import('./core.js');const {initialPilotStore}=await import('./pilot.js');const {PILOT_KEY}=await import('./release.js');const profile=makeProfile('guitar6'),store=initialPilotStore();store.profiles[profile.key]={profile,attempts:[],later:[],arcade:{version:1,records:{},history:[1000,1700,1400,2300].map((score,i)=>({at:Date.now()-(4-i)*86400000,mode:'zones-natural',rules:1,score,longest:[5,12,8,16][i],meanMs:[2300,1800,null,1400][i]}))}};localStorage.setItem(PILOT_KEY,JSON.stringify(store));}''')
  page.reload();page.locator('[data-action="stats"]').first.click();page.locator('.trajectory > details > summary').first.click();assert page.locator('.trajectory svg').count()==3
  page.screenshot(path=str(out/'trajectory-desktop.png'),full_page=True)
- page.get_by_role('button',name='Explorer le manche',exact=True).click()
+ # Sans réponse enregistrée, l'état vide de Progrès propose l'exploration en lien texte.
+ page.locator('[data-action=explorer]').first.click()
  hit=page.locator('.explorer-page [data-lesson-string="0"][data-lesson-fret="0"]');hit.focus();hit.press('Enter')
  assert 'E2' in page.locator('.explorer-page [role="status"]').inner_text()
  page.get_by_role('button',name='Activer le son',exact=True).click();assert page.get_by_role('button',name='Couper le son',exact=True).count()==1

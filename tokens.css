@@ -458,3 +458,68 @@
   --tour-ring-outer: #000;
   --tour-ring-width: 4px;
 }
+
+/* Astuces contextuelles (tips.js) : balise, bulle, terme, états vides, dans les quatre apparences. */
+:root {
+  --guide-dot: var(--brand);
+  --guide-dot-ring: rgb(204 64 37 / 0.35);
+  --guide-dot-edge: #fff;
+  --guide-bubble: #1f2a3d;
+  --guide-bubble-ink: #fff;
+  --guide-bubble-muted: #c9d2e0;
+  --guide-bubble-border: transparent;
+  --guide-border-width: 1px;
+  --guide-term-line: var(--brand);
+  --guide-first-use: var(--surface-soft);
+  --guide-first-use-edge: var(--line);
+  --guide-first-use-icon: var(--brand);
+  --guide-badge: #fdeee6;
+  --guide-badge-ink: #a3321c;
+}
+:root[data-theme='dark'] {
+  /* Bulle claire sur fond sombre pour se détacher. */
+  --guide-dot: #ff9a6e;
+  --guide-dot-ring: rgb(255 154 110 / 0.4);
+  --guide-dot-edge: #1b2230;
+  --guide-bubble: #f8f5ef;
+  --guide-bubble-ink: #1f2a3d;
+  --guide-bubble-muted: #55606f;
+  --guide-term-line: #ff9a6e;
+  --guide-first-use: #283243;
+  --guide-first-use-edge: #46546b;
+  --guide-first-use-icon: #ff9a6e;
+  --guide-badge: #4a2e2a;
+  --guide-badge-ink: #ffd2bf;
+}
+:root[data-theme='accessible'] {
+  --guide-dot: #005a9c;
+  --guide-dot-ring: rgb(0 90 156 / 0.4);
+  --guide-bubble: #fff;
+  --guide-bubble-ink: #000;
+  --guide-bubble-muted: #222;
+  --guide-bubble-border: #000;
+  --guide-border-width: 2px;
+  --guide-term-line: #005a9c;
+  --guide-first-use: #fff;
+  --guide-first-use-edge: #000;
+  --guide-first-use-icon: #005a9c;
+  --guide-badge: #fff;
+  --guide-badge-ink: #000;
+}
+:root[data-theme='paper'] {
+  /* Lu par la forme (hachures, double trait), pas par la couleur. */
+  --guide-dot: repeating-linear-gradient(45deg, #111 0 2px, #fff 2px 4px);
+  --guide-dot-ring: rgb(0 0 0 / 0.3);
+  --guide-dot-edge: #111;
+  --guide-bubble: #fff;
+  --guide-bubble-ink: #111;
+  --guide-bubble-muted: #333;
+  --guide-bubble-border: #111;
+  --guide-border-width: 2px;
+  --guide-term-line: #111;
+  --guide-first-use: #fff;
+  --guide-first-use-edge: #111;
+  --guide-first-use-icon: #111;
+  --guide-badge: #fff;
+  --guide-badge-ink: #111;
+}

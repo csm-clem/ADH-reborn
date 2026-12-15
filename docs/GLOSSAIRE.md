@@ -19,8 +19,8 @@ Ce sont les seuls termes techniques qu'un écran peut afficher sans les explique
 | Dièse ♯, bémol ♭ | Note un demi-ton plus haut (♯) ou plus bas (♭). | Découverte de chaque note altérée (« ♯ = dièse ») ; article des Réglages |
 | Chiffre d'octave | Indique la hauteur : Mi1 est plus grave que Mi2. En Do·Ré·Mi, La3 = 440 Hz. En C·D·E, A4 = 440 Hz. | Cours « Nom, hauteur et octave » ; Réglages |
 | Nommer / Retrouver | Les deux sens d'un exercice : donner le nom d'une position, ou toucher la position d'un nom. | Consigne de chaque exercice |
-| Exercice final | Dernier exercice d'une zone ou d'une corde, qui mélange toutes ses notes. | Succès uniquement (à relire avec l'étape 3) |
-| Récapitulatif | Exercice qui mélange les notes de plusieurs chapitres déjà faits. | Succès uniquement (à relire avec l'étape 3) |
+| Exercice final | Dernier exercice d'une zone ou d'une corde, qui mélange toutes ses notes. | Succès : terme touchable dans les critères des cartes (définition en bulle, depuis le 15 déc. 2026) |
+| Récapitulatif | Exercice qui mélange les notes de plusieurs chapitres déjà faits. | Succès : terme touchable dans les critères des cartes (définition en bulle, depuis le 15 déc. 2026) |
 | Notes apprises | Les notes déjà vues dans les chapitres précédents. | — (langage courant) |
 
 ## Mots retirés de l'interface le 9 déc. 2026

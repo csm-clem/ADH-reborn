@@ -41,6 +41,7 @@ import { standardTreble } from './core.js';
 import { trajectoryView } from './trajectory.js';
 import { searchFeedback } from './discovery-feedback.js';
 import { progressView } from './progress.js';
+import { firstUse, nearMiss } from './tips.js';
 import { catalogMelodies, melodiesForPlan } from './melodies.js';
 import { evaluateAchievements, achievementContext } from './achievement-rules.js';
 import { renderAchievementUnlock } from './achievement-unlock.js';
@@ -390,6 +391,25 @@ export class PilotController {
     return betaHome(this);
   }
   stats() {
+    if (!(this.data.attempts || []).some(a => a.events?.length) && !this.data.evidence?.stats)
+      return (
+        `<div class="page-heading"><div><h1>Votre manche,<br><em>vos notes.</em></h1><p>Toutes les cordes · à vide jusqu’à la case 24</p></div></div>` +
+        firstUse({
+          className: 'is-lead',
+          icon: this.host.icon('chart'),
+          title: 'Votre carte du manche est encore vide',
+          text: 'Chaque réponse colore sa case. Vous verrez ici les notes acquises et celles à revoir.',
+          button: `<button class="button primary" data-pilot-action="study-next">Commencer la séance →</button>`,
+        }) +
+        ((this.data.arcade?.history || []).length
+          ? trajectoryView(this.data.arcade)
+          : firstUse({
+              title: 'Trajectoire',
+              text: 'Terminez une partie d’Arcade pour tracer votre premier point.',
+              button: `<button class="button secondary" data-action="arcade">Aller à l’Arcade</button>`,
+            })) +
+        `<p><button class="text-button" data-action="explorer">Explorer le manche librement →</button></p>`
+      );
     return (
       `<p><button class="button secondary" data-action="explorer">Explorer le manche</button></p>` +
       progressView(this.profile, [], this.data.attempts, this.notation, {
@@ -943,7 +963,10 @@ export class PilotController {
       return;
     }
     if (this.session.stage === 'practice') {
-      if (this.question.mode === 'find') this.answer({ string, fret });
+      if (this.question.mode === 'find') {
+        if (nearMiss(this.question.target, { string, fret })) this.host.signal?.('near-miss');
+        this.answer({ string, fret });
+      }
       return;
     }
     if (this.session.stage === 'motif') {
@@ -1541,7 +1564,7 @@ export class PilotController {
   positionButtons() {
     if (this.session.stage === 'practice' && this.question?.mode === 'name') return '';
     const disabled = this.session.stage === 'discovery' && this.session.discoveryDone;
-    return `<div class="position-toggle-slot"><button class="text-button" data-pilot-action="toggle-positions" aria-expanded="${this.positionsVisible}" aria-controls="position-grid-panel">${this.positionsVisible ? 'Masquer les boutons de réponse' : 'Boutons de réponse'}</button></div><div id="position-grid-panel" class="position-grid-panel" ${this.positionsVisible ? '' : 'hidden'}><div class="position-grid" style="--position-columns:${this.frets.length}"><div class="position-grid-heading" aria-hidden="true"><span></span>${this.frets.map(f => `<span>${f || 'À vide'}</span>`).join('')}</div>${this.stringOrder.map(string => `<div class="position-grid-row"><span class="position-string">${this.profile.tuning.length - string}${this.aids.includes('open-names') ? `<b>${esc(pitchLabel(this.profile.tuning[string] + this.zone.start, this.notation))}</b>` : ''}</span>${this.frets.map(f => `<button ${disabled ? 'disabled' : ''} data-pilot-action="position" data-string="${string}" data-fret="${f}" aria-label="Corde ${this.profile.tuning.length - string}, ${f ? 'case ' + f : 'à vide'}">${f || 'À vide'}</button>`).join('')}</div>`).join('')}</div></div>`;
+    return `<div class="position-toggle-slot"><button class="text-button" data-guide="position-buttons" data-pilot-action="toggle-positions" aria-expanded="${this.positionsVisible}" aria-controls="position-grid-panel">${this.positionsVisible ? 'Masquer les boutons de réponse' : 'Boutons de réponse'}</button></div><div id="position-grid-panel" class="position-grid-panel" ${this.positionsVisible ? '' : 'hidden'}><div class="position-grid" style="--position-columns:${this.frets.length}"><div class="position-grid-heading" aria-hidden="true"><span></span>${this.frets.map(f => `<span>${f || 'À vide'}</span>`).join('')}</div>${this.stringOrder.map(string => `<div class="position-grid-row"><span class="position-string">${this.profile.tuning.length - string}${this.aids.includes('open-names') ? `<b>${esc(pitchLabel(this.profile.tuning[string] + this.zone.start, this.notation))}</b>` : ''}</span>${this.frets.map(f => `<button ${disabled ? 'disabled' : ''} data-pilot-action="position" data-string="${string}" data-fret="${f}" aria-label="Corde ${this.profile.tuning.length - string}, ${f ? 'case ' + f : 'à vide'}">${f || 'À vide'}</button>`).join('')}</div>`).join('')}</div></div>`;
   }
   orientationSuggestion() {
     if (this.scrollNeck)
@@ -1554,7 +1577,7 @@ export class PilotController {
     const string = this.module.strings[0],
       disabled = this.session.stage === 'discovery' && this.session.discoveryDone,
       visible = this.positionsVisible;
-    return `<div class="long-position-controls"><button class="text-button" data-pilot-action="toggle-positions" aria-expanded="${visible}" aria-controls="long-position-pad">${visible ? 'Masquer les boutons de réponse' : 'Boutons de réponse'}</button><div class="long-position-pad" id="long-position-pad" role="group" aria-label="Choisir une case" ${visible ? '' : 'hidden'}>${this.frets.map(f => `<button class="position-pad-button" data-pilot-action="position" data-string="${string}" data-fret="${f}" ${disabled ? 'disabled' : ''}>${f || 'À vide'}</button>`).join('')}</div></div>`;
+    return `<div class="long-position-controls"><button class="text-button" data-guide="position-buttons" data-pilot-action="toggle-positions" aria-expanded="${visible}" aria-controls="long-position-pad">${visible ? 'Masquer les boutons de réponse' : 'Boutons de réponse'}</button><div class="long-position-pad" id="long-position-pad" role="group" aria-label="Choisir une case" ${visible ? '' : 'hidden'}>${this.frets.map(f => `<button class="position-pad-button" data-pilot-action="position" data-string="${string}" data-fret="${f}" ${disabled ? 'disabled' : ''}>${f || 'À vide'}</button>`).join('')}</div></div>`;
   }
   async toggleReward() {
     if (this.rewardPlaying) {

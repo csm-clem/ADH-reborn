@@ -15,6 +15,7 @@ export function initialState() {
     theme: 'light',
     positionButtons: false,
     beginnerGuide: false,
+    tips: true,
     guidance: emptyGuidance(),
     collection: { category: 'all', filter: 'all', layout: 'list', sort: 'path' },
   };
@@ -27,6 +28,7 @@ export function preferences(value) {
     state.theme = value.theme;
   if (['sharp', 'flat', 'mixed'].includes(value.accidentals)) state.accidentals = value.accidentals;
   if (typeof value.beginnerGuide === 'boolean') state.beginnerGuide = value.beginnerGuide;
+  if (typeof value.tips === 'boolean') state.tips = value.tips;
   // Absent from older saves: no aid is due to an existing player (the tour is only offered after
   // a first setup, see app.js).
   state.guidance = guidanceState(value.guidance);
