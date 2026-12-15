@@ -29,7 +29,8 @@ test('Niveau 0 replaces the Grand Débutant branch and sits before Niveau 1', ()
   c.data.navigation = { branch: 'guided', route: 'beginner', chapter: null };
   const level0 = betaHome(c);
   assert.match(level0, /<h1>Niveau 0 : Grand débutant<\/h1>/);
-  assert.match(level0, /Les bases du manche/);
+  // Une seule étape : la liste des cours s’affiche sans intertitre (retrait validé le 15 déc. 2026).
+  assert.doesNotMatch(level0, /guided-stage/);
   assert.equal((level0.match(/data-pilot-action="beta-chapter"/g) || []).length, 4);
 });
 test('Niveau 0 is optional: recommended first, skippable, never counted in Niveau 1', () => {

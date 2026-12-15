@@ -142,6 +142,11 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+/* Une seule tuile (la précision n'est plus affichée) : centrée, largeur bornée. */
+.result-stat-grid:has(> div:only-child) {
+  grid-template-columns: minmax(0, 12rem);
+  justify-content: center;
+}
 .result-stat-grid > div {
   display: flex;
   flex-direction: column;
@@ -650,12 +655,6 @@
   text-wrap: pretty;
   color: var(--ink);
 }
-.unlock-description {
-  font-size: 12px;
-  line-height: 1.4;
-  margin: 0;
-  color: var(--muted);
-}
 .unlock-actions {
   grid-column: 1/-1;
   display: flex;
@@ -767,9 +766,6 @@
     font-size: 9px;
     margin-bottom: 3px;
   }
-  .unlock-description {
-    font-size: 11px;
-  }
 }
 @media (orientation: landscape) and (max-height: 450px) {
   .achievement-unlock {
@@ -785,9 +781,6 @@
   }
   .unlock-event {
     font-size: 9px;
-  }
-  .unlock-description {
-    font-size: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -897,9 +890,6 @@
   .redesigned-result:has(.achievement-unlock) .result-layout {
     gap: 8px;
   }
-}
-:root[data-theme='accessible'] .unlock-description {
-  font-size: 13px;
 }
 :root[data-theme='accessible'] .unlock-event {
   font-size: 11px;

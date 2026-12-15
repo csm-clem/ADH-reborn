@@ -200,7 +200,7 @@ export function betaHome(c) {
   const recommended = nextStudy(c, evidence);
   const row = ch => {
     const state = chapterState(c, ch, evidence);
-    return `<button class="lesson-row ${state.key === 'complete' ? 'is-complete' : ''} ${recommended?.chapter.id === ch.id ? 'is-recommended' : ''}" data-pilot-action="beta-chapter" data-id="${ch.id}"><span class="lesson-symbol ${state.key === 'complete' ? 'complete' : ''}" aria-hidden="true">${state.symbol}</span><span class="lesson-copy"><strong>${esc(ch.title)}</strong><small>${esc(ch.subtitle)}</small></span><span class="chapter-state state-${state.key}">${state.symbol} ${state.label}</span>${recommended?.chapter.id === ch.id ? '<span class="recommended-label">Prochaine séance</span>' : ''}</button>`;
+    return `<button class="lesson-row ${state.key === 'complete' ? 'is-complete' : ''} ${recommended?.chapter.id === ch.id ? 'is-recommended' : ''}" data-pilot-action="beta-chapter" data-id="${ch.id}"><span class="lesson-symbol ${state.key === 'complete' ? 'complete' : ''}" aria-hidden="true">${state.symbol}</span><span class="lesson-copy"><strong>${esc(ch.title)}</strong>${ch.subtitle ? `<small>${esc(ch.subtitle)}</small>` : ''}</span>${state.key === 'new' ? '' : `<span class="chapter-state state-${state.key}">${state.symbol} ${state.label}</span>`}${recommended?.chapter.id === ch.id ? '<span class="recommended-label">Prochaine séance</span>' : ''}</button>`;
   };
   const warning = c.storageError
     ? '<p class="notice" role="alert">Sauvegarde indisponible : exportez vos progrès avant de fermer.</p>'
@@ -237,10 +237,10 @@ export function betaHome(c) {
         ? status(chapter)
           ? `<button class="text-button" data-pilot-action="beta-course" data-id="${chapter.courseId}">Revoir le cours</button>`
           : ''
-        : `<details class="chapter-options"><summary>Choisir une étape</summary><div class="chapter-activities">${chapter.discoveryId ? `<button class="lesson-row" data-pilot-action="start" data-module="${chapter.discoveryId}"><span class="lesson-symbol">◉</span><span class="lesson-copy"><strong>Découvrir les positions de ${esc(noteName(chapter.pitchClass, c.notation))}</strong><small>Touchez, écoutez, repérez.</small></span></button>` : ''}${chapter.activityIds
+        : `<details class="chapter-options"><summary>Choisir une étape</summary><div class="chapter-activities">${chapter.discoveryId ? `<button class="lesson-row" data-pilot-action="start" data-module="${chapter.discoveryId}"><span class="lesson-symbol">◉</span><span class="lesson-copy"><strong>Découvrir les positions de ${esc(noteName(chapter.pitchClass, c.notation))}</strong></span></button>` : ''}${chapter.activityIds
             .map(id => {
               const a = c.resolve(id);
-              return `<button class="lesson-row" data-pilot-action="start" data-module="${id}"><span class="lesson-symbol ${evidence.passed(id) ? 'complete' : ''}">${evidence.passed(id) ? '✓' : '›'}</span><span class="lesson-copy"><strong>${esc(a.subtitle)}</strong><small>${esc(a.mode === 'name' ? 'Regardez la pastille. Choisissez son nom.' : 'Lisez la note. Touchez sa position.')} · ${evidence.passed(id) ? 'Réussi · rejouer' : ''}</small></span></button>`;
+              return `<button class="lesson-row" data-pilot-action="start" data-module="${id}"><span class="lesson-symbol ${evidence.passed(id) ? 'complete' : ''}">${evidence.passed(id) ? '✓' : '›'}</span><span class="lesson-copy"><strong>${esc(a.subtitle)}</strong>${evidence.passed(id) ? '<small>Réussi · rejouer</small>' : ''}</span></button>`;
             })
             .join('')}</div></details>`;
     return (
@@ -252,13 +252,9 @@ export function betaHome(c) {
       ) +
       heading(
         chapter.title,
-        chapter.kind === 'course'
-          ? chapter.goal || 'Une note à la fois.'
-          : chapter.kind === 'opens'
-            ? 'Reconnaître et retrouver vos cordes.'
-            : 'Apprendre ses positions, puis les retrouver parmi les notes apprises.',
+        chapter.kind === 'course' ? chapter.goal || 'Une note à la fois.' : '',
       ) +
-      `<section class="panel chapter-overview"><p class="chapter-context">${esc(scope ? scope.title + ' · ' + scope.subtitle : 'Niveau 0 · Les bases du manche · facultatif')}</p><h2>${resume ? 'Votre séance vous attend' : status(chapter) ? 'Chapitre validé' : 'Votre prochaine étape'}</h2>${activityName ? `<p>${esc(activityName)}</p><p class="activity-instruction">${esc(c.resolve(resume ? saved.activity : next?.id)?.mode === 'name' ? 'Regardez la pastille. Choisissez son nom.' : 'Lisez la note. Touchez sa position.')}</p>` : ''}<p>${chapter.kind === 'course' ? 'Regardez, puis essayez. Sans chronomètre.' : record?.missing?.length ? `${record.missing.length} position${record.missing.length > 1 ? 's' : ''} à confirmer dans les deux sens.` : 'Vos positions ont été vérifiées dans les deux sens.'}</p>${primary}</section>${list}`
+      `<section class="panel chapter-overview">${resume ? '<p class="eyebrow">Votre séance vous attend</p>' : status(chapter) ? '<p class="eyebrow">Chapitre validé</p>' : ''}${activityName ? `<h2>${esc(activityName)}</h2>` : ''}<p>${chapter.kind === 'course' ? 'Sans chronomètre.' : record?.missing?.length ? `${record.missing.length} position${record.missing.length > 1 ? 's' : ''} à valider.` : 'Toutes vos positions sont validées.'}</p>${primary}</section>${list}`
     );
   }
   if (nav.route) {
@@ -293,7 +289,7 @@ export function betaHome(c) {
       ? '<button class="button quiet-button basics-skip" data-pilot-action="skip-basics">Je connais déjà les bases →</button>'
       : '';
     const list = level0
-      ? `<details class="guided-stage" open><summary><span class="stage-number">1</span><span>Les bases du manche<small>${done} / ${chapters.length} cours</small></span></summary><div class="lesson-list">${chapters.map(row).join('')}</div></details>`
+      ? `<div class="lesson-list">${chapters.map(row).join('')}</div>`
       : nav.route === 'guided'
         ? catalog.guided
             .map(
@@ -318,26 +314,22 @@ export function betaHome(c) {
       ) +
       heading(
         title,
-        nav.route === 'guided'
-          ? guidedSubtitle(c)
-          : level0
-            ? 'Facultatif. Quatre cours courts pour découvrir votre instrument.'
-            : scope?.subtitle || 'Votre parcours',
+        nav.route === 'guided' ? '' : level0 ? 'Facultatif.' : scope?.subtitle || 'Votre parcours',
       ) +
-      `<section class="panel route-summary"><div><strong>${done} / ${chapters.length}</strong><span>${level0 ? 'cours terminés' : 'chapitres validés'}</span></div><progress value="${done}" max="${chapters.length}" aria-label="${done} sur ${chapters.length}"></progress>${action}${level0 ? skip : ''}</section>${nav.route === 'guided' ? guidedSummary(c, evidence) : ''}${list}`
+      `<section class="panel route-summary"><div class="route-count"><strong>${done} / ${chapters.length}</strong><span>${level0 ? 'cours terminés' : 'chapitres validés'}</span></div><progress value="${done}" max="${chapters.length}" aria-label="${done} sur ${chapters.length}"></progress><div class="route-next">${action}${level0 ? skip : ''}</div></section>${nav.route === 'guided' ? guidedSummary(c, evidence) : ''}${list}`
     );
   }
   if (nav.branch) {
     let cards, title, text;
     if (nav.branch === 'guided' || nav.branch === 'beginner') {
       title = 'Progression guidée';
-      text = 'Un chemin conseillé, une prochaine étape claire.';
+      text = '';
       const ss = ['z1', 'cs1', 'cs2'].map(id => evidence.scopes.get(id));
       cards =
         tile(
           'beginner',
           'Niveau 0 : Grand débutant',
-          'Facultatif · Les bases du manche, en quatre cours.',
+          'Facultatif · Les bases du manche.',
           BEGINNER_CHAPTERS.filter(status).length,
           BEGINNER_CHAPTERS.length,
           'cours terminés',
@@ -382,7 +374,7 @@ export function betaHome(c) {
   const entries = [
     [
       'guided',
-      'Progression Guidée',
+      'Progression guidée',
       'Suivre le chemin conseillé, à votre rythme.',
       'Votre prochaine étape',
     ],
@@ -395,19 +387,19 @@ export function betaHome(c) {
   ];
   return (
     warning +
-    heading('Parcours', 'Choisissez votre chemin.') +
+    heading('Parcours') +
     studyCard(c, { next: recommended }) +
     `<div class="branch-stack" data-guide="paths">${entries
       .map(([id, title, text, cta]) => {
         const here =
           saved && branchForRoute(saved.originRoute || c.resolve(saved.activity)?.scopeId) === id;
-        return `<button class="branch-jumbo" data-pilot-action="beta-branch" data-id="${id}"><span class="branch-copy"><strong>${title}</strong><span>${text}</span><small>${here ? 'Une séance vous attend' : cta}</small></span><span class="branch-arrow" aria-hidden="true">→</span></button>`;
+        return `<button class="branch-jumbo" data-pilot-action="beta-branch" data-id="${id}"><span class="branch-copy"><strong>${title}</strong><span>${text}</span>${here ? '<small>Une séance vous attend</small>' : ''}</span><span class="branch-arrow" aria-hidden="true">→</span></button>`;
       })
       .join('')}</div>`
   );
 }
 export function guidedSummary(c, evidence) {
-  return `<details class="panel guided-bilan" ${evidence.guidedComplete ? 'open' : ''}><summary><strong>${evidence.guidedComplete ? 'Niveau 1 validé !' : 'Vos notes du Niveau 1'}</strong><span>Voir le détail</span></summary><p>Une position est vérifiée après une bonne première réponse sans aide, dans les deux sens.</p><div class="bilan-scopes">${[
+  return `<details class="panel guided-bilan" ${evidence.guidedComplete ? 'open' : ''}><summary><strong>${evidence.guidedComplete ? 'Niveau 1 validé !' : 'Vos notes du Niveau 1'}</strong><span>Voir le détail</span></summary><p>Une position est vérifiée quand vous la réussissez du premier coup, sans aide, dans Nommer et dans Retrouver.</p><div class="bilan-scopes">${[
     'z1',
     'cs1',
     'cs2',
@@ -527,12 +519,13 @@ export function resumeStudy(c) {
   if (next.review) c.action('beta-review', { dataset: { id: next.review.activity } });
   else startChapter(c, next.chapter.id);
 }
-export function studyCard(c, { progress = false, next = nextStudy(c) } = {}) {
-  if (!next)
-    return progress
-      ? '<section class="panel study-card"><h2>Ce parcours est terminé</h2><p>Retrouvez vos chapitres dans Parcours pour revoir les notes apprises.</p><button class="button quiet-button" data-pilot-action="beta-catalog">Voir mes parcours</button></section>'
-      : '';
-  const previous = (c.data.attempts || []).filter(a => a.passed && a.finished).at(-1),
-    last = previous && c.resolve(previous.activity);
-  return `<section class="panel study-card" aria-label="Votre prochaine séance"${progress ? '' : ' data-guide="study"'}><div><p class="eyebrow">${next.review ? 'Revoir vos notes' : next.resume ? 'Votre séance vous attend' : next.chapter.optional ? 'Niveau 0 · facultatif' : 'Votre prochaine séance'}</p><h2>${esc(next.chapter.title)}</h2><p>${esc(next.activity?.subtitle || next.chapter.subtitle || 'Cours visuel')} · ${esc(routeLabel(c, next.route))}</p>${progress && last ? `<p class="last-practice"><span aria-hidden="true">✓</span> Dernière activité réussie : <strong>${esc(last.title)} · ${esc(last.subtitle || '')}</strong></p>` : ''}</div><button class="button primary" data-pilot-action="study-next">${next.review ? 'Revoir ces notes' : next.resume ? 'Reprendre ma séance' : 'Commencer la séance'} →</button>${next.chapter.optional && basicsOffered(c) ? '<button class="button quiet-button basics-skip" data-pilot-action="skip-basics">Je connais déjà les bases →</button>' : ''}</section>`;
+export function studyCard(c, { next = nextStudy(c) } = {}) {
+  if (!next) return '';
+  return `<section class="panel study-card" aria-label="Votre prochaine séance" data-guide="study"><div><p class="eyebrow">${next.review ? 'Revoir vos notes' : next.resume ? 'Votre séance vous attend' : next.chapter.optional ? 'Niveau 0 · facultatif' : 'Votre prochaine séance'}</p><h2>${esc(next.chapter.title)}</h2>${(() => {
+    const parts = [
+      next.activity?.subtitle || next.chapter.subtitle,
+      next.chapter.optional ? '' : routeLabel(c, next.route),
+    ].filter(Boolean);
+    return parts.length ? `<p>${esc(parts.join(' · '))}</p>` : '';
+  })()}</div><button class="button primary" data-pilot-action="study-next">${next.review ? 'Revoir ces notes' : next.resume ? 'Reprendre ma séance' : 'Commencer la séance'} →</button>${next.chapter.optional && basicsOffered(c) ? '<button class="button quiet-button basics-skip" data-pilot-action="skip-basics">Je connais déjà les bases →</button>' : ''}</section>`;
 }
