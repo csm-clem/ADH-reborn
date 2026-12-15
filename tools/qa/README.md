@@ -55,6 +55,7 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
 - `refinement-v028.py` : géométrie du manche sur neuf configurations, roues, réponses rapides,
   progrès.
 - `product-tour.py` : visite de l’interface après le premier réglage (4 formats, clavier, 4 apparences, « Plus tard », relance, joueur existant).
+- `accessibility-criteria.py` : critère V1-13, cibles de 44 px (étoiles et record du résultat, résumés des Réglages) et étoiles contrastées à 3:1, pleines ou en contour, dans les 4 apparences.
 - `tips.py` : astuces contextuelles (états vides de Progrès, Succès, Arcade ; balise sur ⚙ et sa bulle au clavier ; terme touchable des Succès ; interrupteur « Astuces » ; 4 apparences).
 - `onboarding-v029.py` : six instruments, réglage personnalisé, formats portrait et paysage.
 - `explorer.py` : onglet Explorer, page tenue sur une hauteur d'écran (6 formats, 4 apparences),

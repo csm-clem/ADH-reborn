@@ -6,19 +6,23 @@ BASE=os.environ.get('ADH_BASE_URL','http://localhost:4173/')
 errors=[];checks=[]
 SEED='''async({instrument,activity})=>{
  const {makeProfile}=await import('./core.js'),{initialState}=await import('./state.js'),{STATE_KEY,PILOT_KEY}=await import('./release.js'),{initialPilotStore}=await import('./pilot.js'),{betaCatalog}=await import('./beta-catalog.js');
- const profile=makeProfile(instrument),catalog=betaCatalog(profile),store=initialPilotStore(),a=activity?catalog.activities.find(a=>a.id===activity)||catalog.discoveries.find(a=>a.id===activity):null,ch=a?catalog.chapters.find(c=>c.activityIds.includes(a.id)||c.discoveryId===a.id):null;
+ const profile=makeProfile(instrument),catalog=betaCatalog(profile),store=initialPilotStore();
+ // Premier chapitre fusionné (critère V1-11) : l'ancien identifiant mène au chapitre « E et F ».
+ const old=activity&&!catalog.activities.some(a=>a.id===activity)&&!catalog.discoveries.some(a=>a.id===activity)&&activity.match(/^(.*?)(?:note|mix)-(\\d+)(-find|-discover)?$/),merged=old&&catalog.discoveries.find(d=>d.pitchClasses?.[0]===+old[2]&&d.id.startsWith(old[1]+'note-'));
+ if(merged)activity=old[3]==='-discover'?merged.id:old[1]+'mix-'+merged.pitchClasses[1]+(old[3]||'');
+ const a=activity?catalog.activities.find(a=>a.id===activity)||catalog.discoveries.find(a=>a.id===activity):null,ch=a?catalog.chapters.find(c=>c.activityIds.includes(a.id)||c.discoveryId===a.id):null;
  store.profiles[profile.key]={profile,attempts:[],later:[],session:null,discoveredModules:activity?.endsWith('-discover')?[]:catalog.discoveries.map(d=>d.baseId).concat('opens'),seenInstructions:['name','name-pitch','find','mix-intro','motif','explore',...catalog.discoveries.map(d=>'family-'+(d.scopeId!=='z1'?d.scopeId+'-':'')+d.pitchClass),...catalog.scopes.flatMap(s=>s.plan.modules.map(m=>'melody-'+m.id))],navigation:{route:a?.scopeId||null,chapter:ch?.id||null}};
- localStorage.setItem(STATE_KEY,JSON.stringify({...initialState(),profile,beginnerGuide:true,sound:false}));localStorage.setItem(PILOT_KEY,JSON.stringify(store));return profile.key;
+ localStorage.setItem(STATE_KEY,JSON.stringify({...initialState(),profile,beginnerGuide:true,sound:false}));localStorage.setItem(PILOT_KEY,JSON.stringify(store));return activity;
 }'''
 def snap(page):return page.evaluate("()=>Object.values(JSON.parse(localStorage.getItem('fretboard-trainer:pilot:stable')).profiles)[0]")
 def current_activity(activity):
  return re.sub(r'(^|-)note-(\d+)(?![\d])',r'\1mix-\2',activity) if activity and not activity.endswith('-discover') else activity
 def seed(page,instrument='guitar6',activity=None):
  activity=current_activity(activity)
- page.goto(BASE);page.evaluate(SEED,{'instrument':instrument,'activity':activity});page.reload();page.wait_for_timeout(130)
+ page.goto(BASE);activity=page.evaluate(SEED,{'instrument':instrument,'activity':activity});page.reload();page.wait_for_timeout(130);return activity
 def launch(page,activity,instrument='guitar6'):
  activity=current_activity(activity)
- seed(page,instrument,activity);page.locator('.chapter-options summary').click();page.locator(f'[data-pilot-action="start"][data-module="{activity}"]').click()
+ activity=seed(page,instrument,activity);page.locator('.chapter-options summary').click();page.locator(f'[data-pilot-action="start"][data-module="{activity}"]').click()
  for _ in range(5):
   if not page.locator('[data-pilot-action="help-next"]').count():break
   page.locator('[data-pilot-action="help-next"]').click()
@@ -112,7 +116,7 @@ with sync_playwright() as p:
  page.locator('[data-action=settings]:visible').first.click();page.locator('[data-action=debug]').click()
  assert 'Simulation active' in page.locator('body').inner_text()
  page.locator('[data-action=home]:visible').first.click()
- page.locator('[data-pilot-action=beta-branch][data-id=guided]').click();page.locator('[data-pilot-action=beta-route][data-id=guided]').click();assert '42 / 42' in page.locator('.route-summary').inner_text()
+ page.locator('[data-pilot-action=beta-branch][data-id=guided]').click();page.locator('[data-pilot-action=beta-route][data-id=guided]').click();assert '40 / 40' in page.locator('.route-summary').inner_text()
  assert page.evaluate("localStorage.getItem('fretboard-trainer:pilot:stable')")==before
  page.locator('[data-action=settings]:visible').first.click();page.locator('[data-action=debug]').click()
  assert page.evaluate("localStorage.getItem('fretboard-trainer:pilot:stable')")==before

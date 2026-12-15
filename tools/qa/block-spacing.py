@@ -1,7 +1,8 @@
 """Rythme vertical : deux blocs frères ne se touchent jamais (--block-gap, charte §5).
 
 Mesure, sur les écrans principaux et dans les 4 apparences, l'écart entre deux frères empilés
-dont l'un au moins est encadré (fond ou bordure). Échoue sous 8 px. Vérifie aussi que la
+dont l'un au moins est encadré (fond ou bordure), pointeur hors des blocs. Échoue sous 8 px,
+chevauchement compris. Vérifie aussi que la
 première leçon tient sur une hauteur d'écran de téléphone, en vertical et en horizontal.
 """
 from pathlib import Path
@@ -36,7 +37,7 @@ DETECT = '''(groups)=>{
    if(groups.some(g=>a.matches(g)||b.matches(g)))continue;
    const A=a.getBoundingClientRect(),B=b.getBoundingClientRect();
    if(Math.min(A.right,B.right)-Math.max(A.left,B.left)<8||A.height<16||B.height<16)continue;
-   const gap=B.top-A.bottom;if(gap>=0&&gap<GAP)out.push({gap:Math.round(gap),a:name(a),b:name(b)});}
+   const gap=B.top-A.bottom;if(gap<GAP)out.push({gap:Math.round(gap),a:name(a),b:name(b)});}
  }
  return out;}'''.replace('GAP', str(MIN_GAP))
 
@@ -61,6 +62,8 @@ with sync_playwright() as p:
             def check(label):
                 global screens
                 screens += 1
+                # Le pointeur reste sur le bouton cliqué : un survol (translateY) masquait un écart nul.
+                q.mouse.move(0, 0)
                 q.wait_for_timeout(250)
                 for hit in q.evaluate(DETECT, GROUPS):
                     failures.append({'theme': theme, 'size': f'{w}x{h}', 'screen': label, **hit})

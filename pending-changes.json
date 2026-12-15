@@ -28,6 +28,11 @@
       "text": "Les blocs ne se touchent plus : un écart régulier sépare le rappel d’accordage et la consigne des leçons."
     },
     {
+      "id": "block-gap-cartes-niveau-20261215",
+      "type": "bug",
+      "text": "Progression guidée : les cartes Niveau 0 et Niveau 1 ne se touchent plus."
+    },
+    {
       "id": "journal-options-ordre-20261215",
       "type": "improvement",
       "text": "Le journal des modifications affiche ses filtres sans menu à ouvrir et un seul bouton Tout déplier ou Tout replier ; dans chaque version, les événements, nouveautés, améliorations puis corrections se suivent dans cet ordre."
@@ -66,6 +71,16 @@
       "id": "jost-texte-17-18-20261215",
       "type": "improvement",
       "text": "Nouvelle police : Jost pour tout le texte, à la place d’Open Sans. Texte à 17 px sur téléphone et 18 px sur ordinateur, qui suit une taille unique ; les flèches des boutons ne passent plus seules à la ligne."
+    },
+    {
+      "id": "premier-chapitre-fusionne-20261215",
+      "type": "improvement",
+      "text": "Parcours par corde et zones II à VI : le premier chapitre, dont toutes les réponses étaient le même nom de note, est fusionné avec le suivant (« Les notes E et F »). Chaque séance demande désormais au moins deux noms différents, sans jamais plus de deux fois de suite le même."
+    },
+    {
+      "id": "cibles-etoiles-44px-20261215",
+      "type": "improvement",
+      "text": "Résultat : les étoiles gagnées sont plus foncées et pleines, les étoiles manquantes en contour, lisibles dans les 4 apparences. Les étoiles, « Nouveau record » et « Utiliser le clavier » (Réglages) se touchent plus facilement (44 px)."
     }
   ]
 }

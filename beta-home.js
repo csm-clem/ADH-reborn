@@ -237,7 +237,7 @@ export function betaHome(c) {
         ? status(chapter)
           ? `<button class="text-button" data-pilot-action="beta-course" data-id="${chapter.courseId}">Revoir le cours</button>`
           : ''
-        : `<details class="chapter-options"><summary>Choisir une étape</summary><div class="chapter-activities">${chapter.discoveryId ? `<button class="lesson-row" data-pilot-action="start" data-module="${chapter.discoveryId}"><span class="lesson-symbol">◉</span><span class="lesson-copy"><strong>Découvrir les positions de ${esc(noteName(chapter.pitchClass, c.notation))}</strong></span></button>` : ''}${chapter.activityIds
+        : `<details class="chapter-options"><summary>Choisir une étape</summary><div class="chapter-activities">${chapter.discoveryId ? `<button class="lesson-row" data-pilot-action="start" data-module="${chapter.discoveryId}"><span class="lesson-symbol">◉</span><span class="lesson-copy"><strong>Découvrir les positions de ${esc((chapter.pitchClasses || [chapter.pitchClass]).map(pc => noteName(pc, c.notation)).join(' et '))}</strong></span></button>` : ''}${chapter.activityIds
             .map(id => {
               const a = c.resolve(id);
               return `<button class="lesson-row" data-pilot-action="start" data-module="${id}"><span class="lesson-symbol ${evidence.passed(id) ? 'complete' : ''}">${evidence.passed(id) ? '✓' : '›'}</span><span class="lesson-copy"><strong>${esc(a.subtitle)}</strong>${evidence.passed(id) ? '<small>Réussi · rejouer</small>' : ''}</span></button>`;
