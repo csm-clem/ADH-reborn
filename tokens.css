@@ -186,6 +186,33 @@
   --shadow: none;
 }
 
+/* Explorer, « Où est… ? » : une couleur par octave. Le nom avec son octave porte l'information,
+   la couleur ne fait que la doubler (lisible en niveaux de gris). */
+:root {
+  --explorer-octave-1: #168552;
+  --explorer-octave-2: #2f6fb3;
+  --explorer-octave-3: #b5523b;
+  --explorer-octave-4: #7b4bb3;
+}
+:root[data-theme='dark'] {
+  --explorer-octave-1: #85dfc0;
+  --explorer-octave-2: #8cc2ff;
+  --explorer-octave-3: #ffad8f;
+  --explorer-octave-4: #d0a8ff;
+}
+:root[data-theme='accessible'] {
+  --explorer-octave-1: #005a9c;
+  --explorer-octave-2: #9f4200;
+  --explorer-octave-3: #00704a;
+  --explorer-octave-4: #6a1b9a;
+}
+:root[data-theme='paper'] {
+  --explorer-octave-1: #111;
+  --explorer-octave-2: #4a4a4a;
+  --explorer-octave-3: #111;
+  --explorer-octave-4: #4a4a4a;
+}
+
 /* Semantic feedback and chrome tokens, including the empty progress track. */
 :root {
   --progress-empty: #e5e9ef;
