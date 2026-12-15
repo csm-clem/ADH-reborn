@@ -30,7 +30,7 @@ export function chosenLabel(event, profile, notation) {
   return p
     ? `${pitchLabel(p.midi, notation)} · corde ${profile.tuning.length - p.string}, ${p.fret ? 'case ' + p.fret : 'à vide'}`
     : event.mode === 'name' && Number.isInteger(event.firstAnswer)
-      ? `${event.answerKind === 'pitch' ? pitchLabel(event.firstAnswer, notation) : noteName(event.firstAnswer, notation)} (nom choisi)`
+      ? `${event.answerKind === 'pitch' ? pitchLabel(event.firstAnswer, notation) : noteName(event.firstAnswer, notation)}`
       : 'Réponse indisponible';
 }
 export function mistakeGraphic(event, profile, notation) {

@@ -3,6 +3,11 @@
   "title": "Prochaine publication",
   "changes": [
     {
+      "id": "subtitles-trimmed-20261215",
+      "type": "improvement",
+      "text": "Moins de texte superflu : sous-titres et consignes qui répétaient l'écran retirés (Parcours, chapitres, résultats, succès, Arcade, Progrès, Réglages, Explorer), plus de barre du haut sur les onglets, bilan des parcours plus compact et carte « prochaine séance » retirée de Progrès."
+    },
+    {
       "id": "niveau-zero-grand-debutant-20261215",
       "type": "improvement",
       "text": "Le parcours Grand Débutant devient le « Niveau 0 : Grand débutant », facultatif, dans la Progression guidée, avec son étape 1 « Les bases du manche ». Il est proposé en premier aux nouveaux joueurs, avec « Je connais déjà les bases » pour passer directement au Niveau 1. La fenêtre « Les bases » du premier lancement est retirée."
@@ -10,7 +15,12 @@
     {
       "id": "block-gap-rythme-vertical-20261215",
       "type": "improvement",
-      "text": "Les blocs ne se touchent plus : un écart régulier sépare le bouton de retour du journal et son panneau, ainsi que le rappel d’accordage et la consigne des leçons."
+      "text": "Les blocs ne se touchent plus : un écart régulier sépare le rappel d’accordage et la consigne des leçons."
+    },
+    {
+      "id": "journal-options-ordre-20261215",
+      "type": "improvement",
+      "text": "Le journal des modifications affiche ses filtres sans menu à ouvrir et un seul bouton Tout déplier ou Tout replier ; dans chaque version, les événements, nouveautés, améliorations puis corrections se suivent dans cet ordre."
     },
     {
       "id": "level-pages-block-gap-20261215",
