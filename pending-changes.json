@@ -15,7 +15,7 @@
     {
       "id": "block-gap-rythme-vertical-20261215",
       "type": "improvement",
-      "text": "Les blocs ne se touchent plus : un écart régulier sépare le bouton de retour du journal et son panneau, ainsi que le rappel d’accordage et la consigne des leçons."
+      "text": "Les blocs ne se touchent plus : un écart régulier sépare le rappel d’accordage et la consigne des leçons."
     },
     {
       "id": "journal-options-ordre-20261215",
