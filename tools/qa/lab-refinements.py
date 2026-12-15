@@ -21,7 +21,7 @@ with sync_playwright() as p:
  swipe();assert nav()=={'branch':None,'route':None,'chapter':None};checks.append('branch to root')
  swipe();assert nav()=={'branch':None,'route':None,'chapter':None};checks.append('root unchanged')
  swipe(dx=-200);assert nav()['branch']=='targeted';checks.append('left swipe follows forward history')
- q.locator('[data-action=settings]:visible').first.click();assert q.locator('.content > .panel').first.get_attribute('class')=='panel debug-panel';checks.append('debug first panel')
+ q.locator('[data-action=settings]:visible').first.click();assert q.locator('.sgroup').last.locator('#setting-debug[role=switch]').count()==1;checks.append('debug switch, last settings group')
  q.screenshot(path='work/sandbox/debug-first-mobile.png',full_page=True)
  h['launch'](q,'note-4-find');assert q.locator('.pilot-game').count()
  # Real native gesture in the header exits to the existing chapter.

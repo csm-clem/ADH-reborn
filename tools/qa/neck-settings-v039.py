@@ -21,15 +21,14 @@ with sync_playwright() as p:
   if w==390:assert metrics['scrollable'],metrics
   checks.append({'neck':w,**metrics});q.screenshot(path=str(out/f'neck-{w}.png'))
  q.locator('[data-pilot-action=exit]').click();q.locator('[data-action=settings]:visible').first.click()
- sections=q.locator('.settings-separated')
- assert sections.count()==2
- for section in sections.all():
-  rows=section.locator(':scope > .settings-item');assert rows.count()>=3
+ lists=q.locator('.slist')
+ assert lists.count()>=6
+ for section in lists.all():
+  rows=section.locator(':scope > .srow');assert rows.count()>=1
   assert rows.first.evaluate('e=>getComputedStyle(e).borderTopStyle')=='none'
   for row in rows.all()[1:]:assert row.evaluate('e=>getComputedStyle(e).borderTopStyle')=='solid'
- checks.append('separators between setting groups, never under headings')
- button=q.locator('[data-action=fullscreen]');button.hover()
- fill=button.evaluate('e=>getComputedStyle(e).backgroundImage')
+ checks.append('separators between setting rows, never under group titles')
+ assert q.locator('#setting-fullscreen[role=switch]').count()==1;checks.append('fullscreen is a switch in Settings')
  # Secondary appearance stays shared. Check the primary gradient on the help install action.
  colors=q.evaluate('''()=>{const s=getComputedStyle(document.documentElement);return ['--button_gradient_top_color','--button_gradient_bottom_color','--button-hover-top','--button-hover-bottom'].map(k=>s.getPropertyValue(k).trim())}''')
  assert colors==['#f8a744','#e94647','#57abcf','#202980'],colors

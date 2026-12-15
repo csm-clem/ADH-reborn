@@ -180,15 +180,6 @@
 .shell .help-panel {
   max-width: 1100px;
 }
-.shell .appearance-panel legend {
-  font-size: 1.4375rem;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  margin-bottom: 14px;
-}
-.shell .appearance-panel .theme-choices {
-  margin: 0;
-}
 .shell .help-panel h3 {
   font-size: 1.1875rem;
   margin: 26px 0 12px;
@@ -205,29 +196,6 @@
   min-height: 44px;
   box-sizing: border-box;
   padding-block: 10px;
-}
-.shell .setting-row label small,
-.shell .theme-choice small {
-  color: var(--muted);
-}
-@media (min-width: 900px) {
-  .shell .settings-content {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    align-items: start;
-  }
-  .shell .settings-content > .page-heading,
-  .shell .settings-content > .debug-panel,
-  .shell .settings-content > .appearance-panel {
-    grid-column: 1/-1;
-  }
-  .shell .settings-content > .panel {
-    margin: 0;
-  }
-  .shell .theme-choices {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 700px) {
   .shell .beta-back {
@@ -287,20 +255,6 @@
   }
 }
 
-@media (min-width: 900px) and (max-width: 1200px) {
-  .settings-content .setting-row:has(.voice-controls) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-  .settings-content .voice-controls {
-    width: 100%;
-  }
-  .settings-content .voice-controls select {
-    max-width: none;
-  }
-}
-
 .shell .route-summary strong {
   font-size: 1.75rem;
 }
@@ -340,11 +294,6 @@
 }
 .shell .mobile-nav button.active {
   border-radius: 0;
-}
-.shell .settings-separated > .settings-item + .settings-item {
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-  margin-top: 16px;
 }
 .page-swipe-track {
   will-change: transform;

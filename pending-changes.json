@@ -81,6 +81,11 @@
       "id": "cibles-etoiles-44px-20261215",
       "type": "improvement",
       "text": "Résultat : les étoiles gagnées sont plus foncées et pleines, les étoiles manquantes en contour, lisibles dans les 4 apparences. Les étoiles, « Nouveau record » et « Utiliser le clavier » (Réglages) se touchent plus facilement (44 px)."
+    },
+    {
+      "id": "reglages-liste-unique-20261215",
+      "type": "improvement",
+      "text": "Réglages plus courts : une seule liste groupée, des interrupteurs (son, astuces, plein écran), des pastilles pour les noms des notes et les altérations, et les actions rares dans une fenêtre."
     }
   ]
 }

@@ -135,6 +135,7 @@ with sync_playwright() as p:
 
     # 4. Relance depuis Réglages › Aide, directement sur l'étape 1.
     page.locator('[data-action=settings]:visible').click()
+    page.locator('[data-sheet=review]').click()
     page.locator('[data-action=review-guidance]').click()
     page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 1 sur 4"]')
     page.locator('[data-tour=skip]').click()
@@ -143,6 +144,7 @@ with sync_playwright() as p:
 
     # 5. Élément visé absent : étape sautée.
     page.locator('[data-action=settings]:visible').click()
+    page.locator('[data-sheet=review]').click()
     page.locator('[data-action=review-guidance]').click()
     page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 1 sur 4"]')
     page.evaluate(

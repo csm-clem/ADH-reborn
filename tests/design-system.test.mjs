@@ -140,7 +140,7 @@ test('Switches: one shared component for durable settings, state in aria-checked
   // Settings: the global sound is a switch (ON = sound on) and its hint no longer repeats the state.
   assert.match(
     app,
-    /switchControl\(\{ id: 'setting-sound', action: 'mute-global', checked: state\.sound \}\)/,
+    /switchRow\(\{\s*id: 'setting-sound',\s*action: 'mute-global',\s*checked: state\.sound,/,
   );
   assert.doesNotMatch(app, /'Activé' : 'Coupé'/);
   assert.doesNotMatch(app, /Son \$\{muted \? 'coupé' : 'activé'\}/);
@@ -170,4 +170,25 @@ test('Typography: Jost only, text sizes in rem so one base sets the screen (char
       if (!selectors.includes('anatomy'))
         assert.doesNotMatch(body, /font-size:\s*[\d.]+px/, `${file}: ${selectors.trim()}`);
   }
+});
+test('Segmented choice: one radio group, one tab stop, state in aria-checked', async () => {
+  const { segmentedControl } = await import('../ui-actions.js');
+  const html = segmentedControl({
+    action: 'set-accidentals',
+    label: 'Notes altérées',
+    value: 'flat',
+    options: [
+      ['sharp', '♯', 'Dièses'],
+      ['flat', '♭', 'Bémols'],
+    ],
+  });
+  assert.match(html, /role="radiogroup" aria-label="Notes altérées"/);
+  assert.equal(html.match(/tabindex="0"/g).length, 1);
+  assert.match(
+    html,
+    /aria-checked="true" tabindex="0" data-action="set-accidentals" data-value="flat"/,
+  );
+  assert.match(html, /aria-label="Dièses"/);
+  const css = await readFile(new URL('../components.css', import.meta.url), 'utf8');
+  assert.match(css, /\.seg \[role='radio'\]\[aria-checked='true'\]/);
 });

@@ -31,7 +31,8 @@ with sync_playwright() as p:
  assert 0<scroll['mid']<scroll['end'],scroll
  q.locator('[data-arcade-action=menu]').click()
  q.locator('.mobile-nav [data-action=settings]').click()
- assert q.locator('#reset-instrument').count()==1
+ q.locator('[data-sheet=reset]').click()
+ assert q.locator('#sheet-reset #reset-instrument').is_visible()
  q.locator('#reset-tuning').select_option('all')
  q.locator('[data-action=reset-instrument]').click()
  dialog=q.locator('.reset-progress-dialog');assert dialog.locator('[data-reset-confirm]').is_disabled()

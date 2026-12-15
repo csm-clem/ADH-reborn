@@ -18,12 +18,13 @@ with sync_playwright() as p:
  assert q.evaluate('qaInput.session.events.every(e=>e.correct)')
  q.close();q=c.new_page();q.on('pageerror',lambda e:errors.append(str(e)))
  h['seed'](q,'guitar6','z2-note-4-discover');q.set_viewport_size({'width':1440,'height':900});q.reload();q.locator('.sidebar [data-action=settings]').click()
- assert q.locator('[data-action=choose-import] svg').count()==1
- assert q.locator('label[for=reset-instrument]').evaluate('e=>e.classList.contains("visually-hidden")')
- q.locator('#setting-accidentals').select_option('mixed');assert q.locator('#setting-accidentals').input_value()=='mixed'
- q.locator('[data-action=accidentals-help]').click();assert q.locator('.spelling-article h1').count()==1;q.screenshot(path=str(out/'article.png'),full_page=True)
+ assert q.locator('#sheet-import [data-action=choose-import] svg').count()==1
+ q.locator('[data-action=set-accidentals][data-value=mixed]').click();assert q.locator('[data-action=set-accidentals][data-value=mixed]').get_attribute('aria-checked')=='true'
+ assert q.evaluate('document.activeElement.dataset.value')=='mixed'
+ q.keyboard.press('ArrowLeft');assert q.locator('[data-action=set-accidentals][data-value=flat]').get_attribute('aria-checked')=='true';q.keyboard.press('ArrowRight')
+ q.locator('[data-sheet=accidentals]').click();q.locator('#sheet-accidentals [data-action=accidentals-help]').click();assert q.locator('.spelling-article h1').count()==1;q.screenshot(path=str(out/'article.png'),full_page=True)
  q.locator('.spelling-article [data-action=settings]').first.click();q.screenshot(path=str(out/'settings.png'),full_page=True)
- h['seed'](q,'guitar6','z2-mix-9');q.locator('.sidebar [data-action=settings]').click();q.locator('#setting-accidentals').select_option('mixed');q.locator('.sidebar .nav-item[data-action=home]').click();q.locator('.chapter-options summary').click();q.locator('[data-pilot-action=start][data-module=z2-mix-9]').click();q.wait_for_selector('.pilot-count',state='detached')
+ h['seed'](q,'guitar6','z2-mix-9');q.locator('.sidebar [data-action=settings]').click();q.locator('[data-action=set-accidentals][data-value=mixed]').click();q.locator('.sidebar .nav-item[data-action=home]').click();q.locator('.chapter-options summary').click();q.locator('[data-pilot-action=start][data-module=z2-mix-9]').click();q.wait_for_selector('.pilot-count',state='detached')
  q.locator('[data-pilot-action=game-settings]').click()
  spelling=q.locator('dialog[open] [data-pref=accidentals]');assert spelling.input_value()=='mixed'
  for expected in ['sharp','flat','mixed']:
