@@ -11,6 +11,13 @@ Le point d’entrée unique est `ui.css`. Il déclare l’ordre des couches avan
 
 Les anciennes déclarations concurrentes d’apparence des boutons ont été retirées. Les couleurs principales des vues ont été reliées aux variables communes. Les fichiers historiques ne sont pas entièrement réécrits ; leur disposition reste en place pour limiter les régressions.
 
+## Rythme vertical
+
+- Dans une page (`.content`), deux blocs frères gardent au moins `--block-gap` (16 px, `--space-4`). Les marges verticales fusionnent : un écart déjà plus grand reste tel quel.
+- Un bouton posé seul entre deux blocs se comporte en bloc (`.content > .button`), sinon sa marge ne fusionnerait pas.
+- Une mise en page ajustée à l’écran (leçon, exercice) applique l’écart elle-même ; sur écran court (hauteur ≤ 600 px), elle peut descendre à `--space-2` pour tenir sur une hauteur.
+- `tools/qa/block-spacing.py` échoue si deux frères, dont l’un est encadré (fond ou bordure), sont à moins de 8 px, dans les 4 apparences.
+
 ## Actions
 
 ```html

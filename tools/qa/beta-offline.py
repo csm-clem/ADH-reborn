@@ -33,7 +33,7 @@ with sync_playwright() as p:
  assert page.locator('[data-module="cs1-mix-4-find"]').count()==1
  page.locator('.mobile-location [data-pilot-action=beta-route]').click()
  page.locator('.mobile-location [data-pilot-action=beta-branch]').click();page.locator('.mobile-location [data-pilot-action=beta-catalog]').click()
- page.locator('[data-pilot-action=beta-branch][data-id=beginner]').click();page.locator('[data-pilot-action=beta-route][data-id=beginner]').click()
+ page.locator('[data-pilot-action=beta-branch][data-id=guided]').click();page.locator('[data-pilot-action=beta-route][data-id=beginner]').click()
  page.locator('[data-pilot-action=beta-chapter][data-id=gd-01]').click()
  assert page.locator('.course-page').count(),'Single-activity course opens directly offline'
  assert page.locator('.course-page').count()==1

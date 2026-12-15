@@ -159,31 +159,6 @@ export function betaCourses(profile, catalog, notation = 'international') {
       ),
     },
   ]);
-  elementPages.push(
-    {
-      id: 'open',
-      title: 'À vide : sans appuyer',
-      text: 'La corde est libre. Le zéro signifie « à vide ».',
-      visual: 'open-comparison',
-      points: [p, pressed],
-    },
-    {
-      id: 'open-check',
-      title: 'Quelle corde est jouée à vide ?',
-      text: 'Choisissez le bon dessin.',
-      visual: 'open-choice',
-      points: [pressed, p],
-      quiz: choice('right', [option('left', 'À gauche'), option('right', 'À droite')]),
-    },
-    {
-      id: 'pressed-check',
-      title: 'Où le doigt appuie-t-il ?',
-      text: 'Trouvez la note appuyée.',
-      visual: 'open-choice',
-      points: [p, pressed],
-      quiz: choice('right', [option('left', 'À gauche'), option('right', 'À droite')]),
-    },
-  );
   const drawn = hasAnatomy(profile.instrumentId);
   add(
     'gd-01',
@@ -191,7 +166,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
     drawn
       ? 'Reconnaître le corps, la tête, le manche, les cordes, les cases, les frettes, le sillet et les repères de touche.'
       : 'Reconnaître le manche, les cordes, les cases, les frettes et le sillet.',
-    drawn ? [...anatomyPages(profile.instrumentId), ...elementPages.slice(-3)] : elementPages,
+    drawn ? anatomyPages(profile.instrumentId) : elementPages,
   );
   const coordinates = [
     at(profile, 0, 0),
@@ -662,10 +637,6 @@ export function coursePage(course, record) {
   p.variant = variant;
   // La visite de la basse garde sa consigne : rien ne bouge autour de l'animation.
   if (p.visual !== 'anatomy') p.text = 'Un autre exemple. À vous de repérer !';
-  if (p.visual === 'open-choice' && variant % 2) {
-    p.points.reverse();
-    p.quiz.answer = p.quiz.answer === 'left' ? 'right' : 'left';
-  }
   if (p.quiz.kind === 'position') {
     const t = p.quiz.target,
       zone = p.zone || course.zone || { start: 0, end: course.id.startsWith('cs') ? 12 : 4 };

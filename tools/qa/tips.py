@@ -23,7 +23,7 @@ SEED = """async({theme,tips})=>{
  const profile=makeProfile('guitar6'),store=initialPilotStore();
  store.profiles[profile.key]={profile,attempts:[],later:[],session:null,discoveredModules:[],
   seenInstructions:[],navigation:{route:null,chapter:null}};
- localStorage.setItem(STATE_KEY,JSON.stringify({...initialState(),profile,beginnerGuide:true,sound:false,theme,tips}));
+ localStorage.setItem(STATE_KEY,JSON.stringify({...initialState(),profile,sound:false,theme,tips}));
  localStorage.setItem(PILOT_KEY,JSON.stringify(store));
 }"""
 
@@ -53,12 +53,35 @@ def seen(page, tip_id):
     )
 
 
-def start_exercise(page):
-    page.evaluate("document.querySelector('[data-pilot-action=\"study-next\"]').click()")
-    page.wait_for_timeout(500)
-    if page.locator('[data-pilot-action="help-next"]').count():
+# Lancement d'un exercice réel (depuis le Niveau 0, la première séance est la visite animée).
+H = {}
+exec(Path('tools/qa/beta-browser.py').read_text().split('with sync_playwright()')[0], H)
+
+
+def open_exercise(browser, theme='light', tips=True):
+    ctx = browser.new_context(service_workers='block', viewport={'width': 390, 'height': 844})
+    page = ctx.new_page()
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    H['BASE'] = BASE + '?tips-preview'
+    module = H['current_activity']('note-4-find')
+    H['seed'](page, 'guitar6', module)
+    page.evaluate(
+        "async o=>{const {STATE_KEY}=await import('./release.js');"
+        "const s=JSON.parse(localStorage.getItem(STATE_KEY));"
+        "localStorage.setItem(STATE_KEY,JSON.stringify({...s,...o,sound:false}))}",
+        {'theme': theme, 'tips': tips},
+    )
+    page.reload()
+    page.locator('.chapter-options summary').click()
+    page.locator(f'[data-pilot-action="start"][data-module="{module}"]').click()
+    for _ in range(5):
+        if not page.locator('[data-pilot-action="help-next"]').count():
+            break
         page.locator('[data-pilot-action="help-next"]').click()
+        page.wait_for_timeout(150)
     page.wait_for_selector('[data-pilot-action="game-settings"]')
+    return ctx, page, errors
 
 
 with sync_playwright() as p:
@@ -100,8 +123,7 @@ with sync_playwright() as p:
         ctx.close()
 
         # 3. Balise sur ⚙ dans l'exercice, ouverte au clavier, « Compris » s'en souvient.
-        ctx, page, errors = open_app(browser, theme, url='?tips-preview')
-        start_exercise(page)
+        ctx, page, errors = open_exercise(browser, theme)
         dot = page.locator('.tip-hotspot:not([hidden])')
         dot.wait_for()
         settings = page.locator('[data-pilot-action="game-settings"]').bounding_box()
@@ -136,11 +158,12 @@ with sync_playwright() as p:
     assert page.evaluate('document.activeElement.id') == 'setting-tips'
     page.evaluate("document.querySelector('#setting-tips').scrollIntoView({block:'center'})")
     page.screenshot(path=str(OUT / 'reglages-astuces-coupees.png'))
-    page.reload()
-    page.wait_for_selector('[data-action="arcade"]', state='attached')
-    page.evaluate("document.querySelector('[data-action=\"home\"]')?.click()")
-    page.wait_for_timeout(300)
-    start_exercise(page)
+    assert page.evaluate(
+        "async()=>{const {STATE_KEY}=await import('./release.js');"
+        "return JSON.parse(localStorage.getItem(STATE_KEY)).tips}"
+    ) is False
+    ctx.close()
+    ctx, page, errors = open_exercise(browser, tips=False)
     page.wait_for_timeout(800)
     assert page.locator('.tip-hotspot:not([hidden])').count() == 0, 'astuces coupées'
     assert not errors, errors

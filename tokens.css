@@ -350,6 +350,7 @@
   --action-gap: var(--space-3);
   --field-action-gap: var(--space-4);
   --section-gap: var(--space-5);
+  --block-gap: var(--space-4);
   --panel-padding: var(--space-5);
   --game-gap: var(--space-2);
   --result-gap: var(--space-5);
