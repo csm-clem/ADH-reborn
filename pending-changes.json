@@ -26,6 +26,11 @@
       "id": "journal-options-ordre-20261215",
       "type": "improvement",
       "text": "Le journal des modifications affiche ses filtres sans menu à ouvrir et un seul bouton Tout déplier ou Tout replier ; dans chaque version, les événements, nouveautés, améliorations puis corrections se suivent dans cet ordre."
+    },
+    {
+      "id": "level-pages-block-gap-20261215",
+      "type": "improvement",
+      "text": "Pages de niveau : le trait en double en haut de chaque liste de chapitres disparaît."
     }
   ]
 }
