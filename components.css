@@ -152,6 +152,7 @@
   font-family: var(--font-heading);
 }
 input:not([type='checkbox']):not([type='file']),
+textarea,
 select {
   background: var(--surface);
   color: var(--ink);
@@ -454,7 +455,7 @@ label.srow-label {
   color: var(--ink);
 }
 .sheet::backdrop {
-  background: rgb(0 0 0 / 0.4);
+  background: var(--dialog-veil);
 }
 .sheet-head {
   display: flex;
@@ -478,6 +479,19 @@ label.srow-label {
 .sheet-body > .button,
 .sheet-body > .button-row {
   justify-self: start;
+}
+textarea:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 4px;
+}
+/* Message d'état dans une fenêtre : vert = réussi (avec ✓, lisible en Papier), rouge réservé à
+   l'erreur (charte : « aucun autre texte en rouge »). */
+.notice.is-success {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-field);
+  background: var(--success-soft);
+  color: var(--success);
 }
 .sheet-body fieldset {
   display: grid;

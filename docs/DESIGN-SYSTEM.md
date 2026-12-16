@@ -122,6 +122,12 @@ Budget des astuces automatiques (table `TIP_BUDGET`) : 1 par écran, 3 par séan
 deux, rien dans la séance de la visite ; trois fermetures rapides = silence de 7 jours. Réglages ›
 Aide : interrupteur « Astuces » (voir « Interrupteur »), activé par défaut.
 
+## Fenêtres (validé le 17 décembre 2026)
+
+- Une fenêtre s’ouvre avec `dialog.sheet` (`components.css`) : titre `.sheet-head h2`, fermeture par l’icône ✕, Échap ou un toucher hors de la fenêtre. Pas de surtitre en capitales espacées (la charte les réserve aux titres de chapitre).
+- Toutes les fenêtres, anciennes comprises (`.guide-dialog`, `.compact-game-dialog`, `.collection-dialog`), prennent l’arrondi `--radius-card` et le voile `--dialog-veil`, défini dans `tokens.css` pour chaque apparence. Aucune couleur de voile en dur.
+- Message de réussite : `.notice.is-success` (vert `--success` sur `--success-soft`, avec ✓). Le rouge reste réservé à l’erreur.
+
 ## Modes d’apparence des animations
 
 Les visites animées prennent leurs couleurs dans `tokens.css` (`--anatomy-*`), mode par mode : surbrillance, liseré, titre, fond de scène, filtre de l’instrument (gris en Papier). Règle et seuils : `docs/ANIMATIONS.md`, section « Modes d’apparence ».
