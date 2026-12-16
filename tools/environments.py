@@ -4,6 +4,9 @@ import argparse,hashlib,json,re,shutil,zipfile,urllib.request,urllib.error,subpr
 ROOT=Path(__file__).resolve().parent.parent
 TYPES={'feature','improvement','bug','event'}
 BUILD_RE=re.compile(r'b[0-9]{6,}-[a-f0-9]{8,40}')
+# Only these server scripts are published; any other file under api/ stays out of archives.
+SERVER_FILES={'api/bug-report.php'}
+def published(name):return PurePosixPath(name).parts[0]!='api' or name in SERVER_FILES
 def semver(v):
  if not re.fullmatch(r'\d+\.\d+\.\d+',v or ''):raise ValueError('Version invalide : trois nombres requis')
  return tuple(map(int,v.split('.')))
@@ -75,7 +78,7 @@ def files_from_zip(archive):
    p=PurePosixPath(name)
    if p.is_absolute() or '..' in p.parts or '\\' in name or not p.parts or name in result:raise ValueError('Chemin d’archive interdit')
    if name.endswith('/'):continue
-   if p.parts[0]=='api':continue
+   if not published(name):continue
    result[name]=z.read(name)
   return result
 
@@ -127,7 +130,7 @@ def make_sandbox(source,number,commit,ledger,pending,output,iteration=None):
  if len({c['id'] for c in changes})!=len(changes):raise ValueError('Changements en double')
  for c in changes:
   if c['type'] not in TYPES or not c['text'].strip() or not re.fullmatch('[a-z0-9-]+',c['id']):raise ValueError('Changement candidat invalide')
- files={p.relative_to(source).as_posix():p.read_bytes() for p in Path(source).rglob('*') if p.is_file() and p.relative_to(source).parts[0]!='api'}
+ files={p.relative_to(source).as_posix():p.read_bytes() for p in Path(source).rglob('*') if p.is_file() and published(p.relative_to(source).as_posix())}
  candidate={'schema':1,'build_id':build,'lab_version':trial,'iteration':iteration,'source_commit':commit,'target_release':target,'title':pending['title'],'base_live_digest':digest(ledger),'base_live_version':ledger['live_version'],'changes':changes}
  files=environment(files,'sandbox',target,trial,build,ledger)
  files['candidate.json']=json.dumps(candidate,ensure_ascii=True,indent=2).encode()
