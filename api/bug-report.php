@@ -36,7 +36,8 @@ if (!is_array($config)) respond(422, ['error'=>'Configuration invalide.']);
 $lines=[];
 foreach (['release'=>'Version','instrument'=>'Instrument','tuning'=>'Accordage','theme'=>'Thème','viewport'=>'Écran','standalone'=>'PWA installée'] as $key=>$label) $lines[]=$label.' : '.str_replace(["\r","\n"], ' ', field($config,$key,300));
 // Limit attempts per IP, outside the web root, without saving messages or plain IP addresses.
-$directory=sys_get_temp_dir().'/dft-report-'.substr(hash('sha256',__DIR__),0,16);
+// One shared limit for the lab, its archived trials and the live: each copy has its own __DIR__.
+$directory=sys_get_temp_dir().'/dft-bug-report';
 if (!is_dir($directory) && !@mkdir($directory,0700,true) && !is_dir($directory)) respond(503,['error'=>'L’envoi est temporairement indisponible. Votre texte est conservé.']);
 $path=$directory.'/'.hash('sha256',$_SERVER['REMOTE_ADDR'] ?? 'unknown').'.json';
 $lock=@fopen($path,'c+');
@@ -46,9 +47,11 @@ $timestamps=array_values(array_filter($timestamps,fn($t)=>is_int($t)&&$t>time()-
 if (count($timestamps)>=3) { flock($lock,LOCK_UN);fclose($lock);header('Retry-After: 900');respond(429,['error'=>'Trois essais en 15 minutes maximum. Réessayez plus tard ; votre texte est conservé.']); }
 $timestamps[]=time();ftruncate($lock,0);rewind($lock);fwrite($lock,json_encode($timestamps));fflush($lock);flock($lock,LOCK_UN);fclose($lock);
 session_write_close();
-$body="Signalement depuis Daily Fretboard Trainer\n\n".$message."\n\nConfiguration jointe :\n".implode("\n",$lines)."\n\nAucune sauvegarde ni historique de jeu n’est joint.\n";
+$update=json_decode((string)@file_get_contents(dirname(__DIR__).'/update.json'),true);
+$lab=is_array($update) && ($update['channel'] ?? '')==='sandbox';
+$body="Signalement depuis Daily Fretboard Trainer".($lab?' (bac à sable)':'')."\n\n".$message."\n\nConfiguration jointe :\n".implode("\n",$lines)."\n\nAucune sauvegarde ni historique de jeu n’est joint.\n";
 $headers=['From'=>'Daily Fretboard Trainer <noreply@lecompositeur.com>', 'Content-Type'=>'text/plain; charset=UTF-8', 'MIME-Version'=>'1.0'];
 if ($reply!=='') $headers['Reply-To']=$reply;
-try { $sent=mail('clement@lecompositeur.com','=?UTF-8?B?'.base64_encode('DFT : bug signalé').'?=',$body,$headers); } catch (Throwable $e) { $sent=false; }
+try { $sent=mail('clement@lecompositeur.com','=?UTF-8?B?'.base64_encode(($lab?'DFT lab':'DFT').' : bug signalé').'?=',$body,$headers); } catch (Throwable $e) { $sent=false; }
 if (!$sent) respond(503,['error'=>'Le serveur n’a pas accepté le message. Réessayez plus tard ; votre texte est conservé.']);
 respond(200,['ok'=>true]);

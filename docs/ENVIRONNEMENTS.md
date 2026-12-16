@@ -31,7 +31,7 @@ Le mécanisme PWA conserve trois nombres pour la comparaison et les caches : une
 - Le bac à sable ne migre jamais les anciennes clés du live ni `adh-reborn:state:v1`. Un import manuel reste possible, après la confirmation déjà prévue dans l’application.
 - Les caches des workers sont distincts par environnement et par portée d’URL. Les manifestes d’installation nomment explicitement le bac à sable.
 - Le sandbox ne recherche pas de manifeste de mise à jour parent et refuse un manifeste live. Le live refuse un manifeste sandbox.
-- Les API PHP restent exclues des transferts automatiques. Lors de l’ajout futur des comptes, du paiement et du stockage serveur, leurs environnements et données de test devront également être séparés avant activation dans le bac à sable.
+- Seul `api/bug-report.php` (signalements) est publié côté serveur, dans chaque essai et au live ; tout autre fichier de `api/` reste exclu des archives et `ftps.py` refuse tout autre script. Les signalements du bac à sable arrivent avec l’objet « DFT lab ». Chaque essai publié vérifie que le script répond (jeton, puis erreur de validation sans envoi de courriel). Lors de l’ajout futur des comptes, du paiement et du stockage serveur, leurs environnements et données de test devront également être séparés avant activation dans le bac à sable.
 
 ## Publier un essai approuvé
 

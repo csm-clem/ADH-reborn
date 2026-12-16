@@ -97,6 +97,17 @@ class EnvironmentTests(unittest.TestCase):
  def test_live_release_has_two_visible_parts_and_no_trial_suffix(self):
   self.assertEqual(normalize_release('v0.46'),'0.46.0')
   with self.assertRaises(ValueError):normalize_release('0.46.10')
+ def test_only_the_bug_report_script_is_published_server_side(self):
+  (self.source/'api').mkdir();(self.source/'api/bug-report.php').write_text('<?php echo 1;');(self.source/'api/other.php').write_text('<?php echo 2;')
+  archive,meta=self.build();f=files_from_zip(archive)
+  self.assertIn('api/bug-report.php',f);self.assertNotIn('api/other.php',f)
+  ftp=FTP();deploy(ftp,archive,meta,'sandbox')
+  self.assertIn('lab/api/bug-report.php',ftp.files);self.assertIn('lab/builds/'+meta['build_id']+'/api/bug-report.php',ftp.files)
+  live,_=promote(archive,meta,self.ledger,'0.38.0','Release','PUBLIER '+meta['build_id'],self.root/'live')
+  self.assertIn('api/bug-report.php',files_from_zip(live))
+  forged=self.root/'forged.zip';files=files_from_zip(archive);files['evil.php']=b'<?php';archive_files(files,forged)
+  import hashlib;forged_meta={**meta,'sha256':hashlib.sha256(forged.read_bytes()).hexdigest()}
+  with self.assertRaisesRegex(ValueError,'interdit'):deploy(FTP(),forged,forged_meta,'sandbox')
  def test_live_workflow_has_no_push_trigger(self):
   text=(ROOT/'.github/workflows/deploy-dft.yml').read_text();self.assertIn('workflow_dispatch:',text);self.assertNotIn('\n  push:',text)
 if __name__=='__main__':unittest.main()

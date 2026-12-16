@@ -3,7 +3,7 @@ import argparse,ftplib,os,zipfile,json,hashlib,io,re,sys,html,time
 from pathlib import Path,PurePosixPath
 from tls_chain import verified_context
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from environments import files_from_zip,BUILD_RE,semver,lab_version,release_name
+from environments import files_from_zip,BUILD_RE,semver,lab_version,release_name,SERVER_FILES
 ALLOWED={'.js','.css','.html','.json','.svg','.png','.webp','.ttf','.woff','.woff2','.webmanifest','.txt'}
 def prefixes(meta,channel):
  if meta.get('channel')!=channel:raise ValueError('Canal de l’archive incorrect')
@@ -80,7 +80,7 @@ def deploy(ftp,archive,meta,channel,force_full=False):
  targets=prefixes(meta,channel)
  if hashlib.sha256(Path(archive).read_bytes()).hexdigest()!=meta['sha256']:raise ValueError('Archive invalide')
  files=files_from_zip(archive)
- if any(PurePosixPath(n).suffix.lower()not in ALLOWED for n in files):raise ValueError('Type de fichier interdit')
+ if any(PurePosixPath(n).suffix.lower()not in ALLOWED and n not in SERVER_FILES for n in files):raise ValueError('Type de fichier interdit')
  update=json.loads(files['update.json'])
  if update['version']!=meta['update_version'] or update.get('channel')!=channel:raise ValueError('Mise à jour incohérente')
  release=files['release.js'].decode()
@@ -123,7 +123,7 @@ def deploy(ftp,archive,meta,channel,force_full=False):
   upload(ftp,'lab','versions.json',json.dumps(history,indent=2).encode());upload(ftp,'lab','versions.html',page.encode())
   root(ftp)
   if read_remote(ftp,'update.json')!=before:raise ValueError('Le manifeste live a changé pendant le transfert')
- print(f'DFT {channel} : {len(files)} fichiers statiques par copie, TLS strict. API exclue, aucune suppression. Live inchangé.' if channel=='sandbox' else f'DFT live {meta["version"]} : {len(files)} fichiers statiques promus, TLS strict, aucune suppression.')
+ print(f'DFT {channel} : {len(files)} fichiers statiques par copie, TLS strict. script de signalement seul côté serveur, aucune suppression. Live inchangé.' if channel=='sandbox' else f'DFT live {meta["version"]} : {len(files)} fichiers statiques promus, TLS strict, aucune suppression.')
 def main():
  p=argparse.ArgumentParser();p.add_argument('--channel',choices=['sandbox','live'],required=True);p.add_argument('--archive',required=True);mode=p.add_mutually_exclusive_group();mode.add_argument('--verify-reuse',action='store_true');mode.add_argument('--full',action='store_true');a=p.parse_args();archive=Path(a.archive);meta=json.loads(archive.with_suffix('.json').read_text())
  host=os.environ['DFT_FTP_HOST'];assert host=='gout.o2switch.net','Hôte inattendu';ftp=ftplib.FTP_TLS(context=verified_context(host),timeout=60)
