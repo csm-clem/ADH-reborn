@@ -111,6 +111,11 @@
       "id": "signalement-hors-ligne-francais-20261216",
       "type": "bug",
       "text": "Signaler un bug sans connexion affiche « Connexion indisponible. Votre texte est conservé. » au lieu d’un message technique en anglais."
+    },
+    {
+      "id": "bug-report-endpoint-published-20261216",
+      "type": "bug",
+      "text": "Signaler un problème : votre message est réellement transmis, le script du serveur est maintenant publié avec l’application."
     }
   ]
 }

@@ -70,6 +70,25 @@ jobs:
           assert get('update.json')['version']==os.environ['DFT_LIVE_BEFORE']
           print('Bac à sable, essai archivé et version live inchangée vérifiés.')
           PY
+      - name: Vérifier le script des signalements (sans envoyer de courriel)
+        run: |
+          python - <<'PY'
+          import urllib.request,urllib.error,http.cookiejar,json,os
+          base='https://media.lecompositeur.com/DFT/'
+          for path in ['lab/','lab/builds/'+os.environ['DFT_BUILD']+'/']:
+              url=base+path+'api/bug-report.php'
+              opener=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+              token=json.load(opener.open(url,timeout=45))['token']
+              assert len(token)==64,'Jeton absent : '+url
+              # Description trop courte : le script doit répondre 422 avant tout envoi.
+              body=json.dumps({'description':'test','replyTo':'','website':'','configuration':{}}).encode()
+              request=urllib.request.Request(url,data=body,headers={'Content-Type':'application/json','X-DFT-Token':token})
+              try:opener.open(request,timeout=45);raise AssertionError('Message trop court accepté : '+url)
+              except urllib.error.HTTPError as e:
+                  answer=json.loads(e.read())
+                  assert e.code==422 and 'au moins 10' in answer['error'],(url,e.code,answer)
+          print('Script des signalements publié et en service (bac à sable et essai archivé).')
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
