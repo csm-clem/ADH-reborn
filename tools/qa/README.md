@@ -51,6 +51,8 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
 - `octave-wheel.py` : roue Do · Ré · Mi avec octaves négatives, libellés contenus, cibles
   distinctes, en 390×844, 320×568, 844×390 et 1280×720.
 - `game-controls.py` : commandes des deux vrais modes de jeu.
+- `open-string-hit.py` : la zone à toucher des cordes à vide déborde sur le premier quart de la case 1
+  (exercice, leçon, Explorer ; 320×568, 390×844, 844×390), vrai toucher à droite du sillet dans la leçon.
 - `card-skins*.py` : cartes à collectionner (thèmes, dispositions, toucher, hors ligne).
 - `refinement-v028.py` : géométrie du manche sur neuf configurations, roues, réponses rapides,
   progrès.

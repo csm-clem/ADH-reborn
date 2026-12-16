@@ -160,6 +160,7 @@ jobs:
           python tools/qa/card-skins-layouts.py
           python tools/qa/card-skins-themes.py
           python tools/qa/card-skins-touch.py
+          python tools/qa/open-string-hit.py
           python tools/qa/design-lot.py
           python tools/qa/explorer.py
           python tools/qa/result-share.py
