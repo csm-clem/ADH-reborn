@@ -121,6 +121,11 @@
       "id": "interrupteur-couleurs-marque-20261216",
       "type": "improvement",
       "text": "Interrupteurs aux couleurs de la marque : orange quand le réglage est activé, blanc à pastille ardoise quand il est coupé, bien distinct d’un interrupteur indisponible ; bordure de survol plus fine."
+    },
+    {
+      "id": "fenetres-charte-signalement-20261216",
+      "type": "improvement",
+      "text": "Fenêtre « Signaler un bug » aux couleurs de l’application : même cadre que les autres fenêtres, confirmation en vert, bouton « Envoyer ». Toutes les fenêtres partagent désormais le même voile et le même arrondi."
     }
   ]
 }
