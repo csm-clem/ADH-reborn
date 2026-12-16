@@ -1,13 +1,66 @@
+/* Règles repliées : une simple pastille ; dépliées : une mesure de lecture confortable. */
+.content > details.arcade-rules.panel {
+  width: fit-content;
+  max-width: min(100%, 46rem);
+  padding: 0 var(--space-4);
+}
+.content > details.arcade-rules.panel[open] {
+  width: auto;
+  padding-bottom: var(--space-2);
+}
+.arcade-rules p {
+  margin-block: 0 var(--space-3);
+}
+/* Cartes de mode : 4, 2 ou 1 colonne selon la place (jamais de carte orpheline),
+   lignes partagées (titre, texte, pied) pour aligner Record et Jouer. */
 .arcade-modes {
+  container-type: inline-size;
+}
+.arcade-mode-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  grid-template-columns: 1fr;
+  grid-auto-rows: auto;
   gap: var(--space-4);
-  margin-block: var(--space-5);
+}
+@container (min-width: 520px) {
+  .arcade-mode-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@container (min-width: 960px) {
+  .arcade-mode-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 .arcade-modes h2 {
   font-size: 1.3rem;
+  grid-row: 2;
+  margin: 0;
 }
 .arcade-modes .panel {
+  margin: 0;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-content: start;
+}
+.arcade-modes .first-use-badge {
+  grid-row: 1;
+  justify-self: start;
+}
+.arcade-mode-text {
+  grid-row: 3;
+  margin: var(--space-3) 0 var(--space-4);
+}
+.arcade-mode-foot {
+  grid-row: 4;
+  align-self: end;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+.arcade-mode-foot p {
   margin: 0;
 }
 .arcade-entry {

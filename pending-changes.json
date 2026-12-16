@@ -121,6 +121,11 @@
       "id": "interrupteur-couleurs-marque-20261216",
       "type": "improvement",
       "text": "Interrupteurs aux couleurs de la marque : orange quand le réglage est activé, blanc à pastille ardoise quand il est coupé, bien distinct d’un interrupteur indisponible ; bordure de survol plus fine."
+    },
+    {
+      "id": "arcade-cartes-alignees-20261217",
+      "type": "improvement",
+      "text": "Arcade : les règles du jeu repliées tiennent dans une pastille, et les quatre modes s’affichent en 4, 2 ou 1 colonne avec Record et Jouer alignés en bas de chaque carte."
     }
   ]
 }
