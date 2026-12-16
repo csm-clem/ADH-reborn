@@ -45,6 +45,7 @@ if (CHANNEL === 'sandbox') document.title = 'DFT · Bac à sable · ' + DISPLAY_
 appStore.initialize();
 audioService.configure({ getState: appStore.getState });
 const { unlockAudio, stopAudio, playNote, playSequence, playArrangement } = audioService;
+let persistence = 'pending';
 let screen = 'home',
   installPrompt = null,
   updates = null,
@@ -102,8 +103,17 @@ function octaveNotationNote() {
   return `<p data-octave-note>${pitchLabel(40, 'latin')} en Do · Ré · Mi = ${pitchLabel(40, 'international')} en C · D · E : même son, autre chiffre. Changer de notation ne change ni les sons, ni les cases, ni vos progrès.${link}</p>`;
 }
 // debug:start (retiré par tools/package.mjs --production)
+const PERSISTENCE_LABELS = {
+  pending: 'en cours de vérification',
+  granted: 'oui',
+  denied: 'non',
+  unsupported: 'non pris en charge par ce navigateur',
+};
 function debugPanel() {
   if (!debugAvailable(RELEASE)) return '';
+  const installed =
+    globalThis.matchMedia?.('(display-mode: standalone)').matches ||
+    globalThis.navigator?.standalone === true;
   return settingsGroup(
     'Mode débug',
     switchRow({
@@ -113,6 +123,7 @@ function debugPanel() {
       label: 'Simuler un parcours à 100 %',
       hint: 'Réservé à la v0. Vos vrais résultats restent conservés.',
     }),
+    `<p class="slist-note" data-storage-persistence="${persistence}">Stockage persistant : ${PERSISTENCE_LABELS[persistence]} · ${installed ? 'application installée' : 'navigateur'}</p>`,
   );
 }
 // debug:end
@@ -922,6 +933,11 @@ bindInputModality(document);
 bindDetailsMotion(document.body);
 arcade.bind(ROOT);
 explorer.bind();
+// Demande au navigateur de ne pas effacer les progrès (DATA-01, Safari iOS).
+storageService.requestPersistence().then(result => {
+  persistence = result;
+  if (screen === 'settings') render();
+});
 bindNeckKeyboard(ROOT);
 bindProgress(ROOT);
 onboarding.bind(ROOT);

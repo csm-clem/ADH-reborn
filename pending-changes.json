@@ -91,6 +91,11 @@
       "id": "reglages-en-jeu-liste-20261215",
       "type": "improvement",
       "text": "Réglages pendant une partie (⚙) : la même présentation que la page Réglages, avec des interrupteurs pour le son et le plein écran, des pastilles pour les noms des notes et les altérations, et le choix de l’apparence dans la même fenêtre."
+    },
+    {
+      "id": "storage-persist-20261216",
+      "type": "improvement",
+      "text": "Vos progrès sont mieux protégés : l’application demande au navigateur de ne pas effacer ses données (utile surtout sur iPhone)."
     }
   ]
 }
