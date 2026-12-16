@@ -50,8 +50,9 @@ session_write_close();
 $update=json_decode((string)@file_get_contents(dirname(__DIR__).'/update.json'),true);
 $lab=is_array($update) && ($update['channel'] ?? '')==='sandbox';
 $body="Signalement depuis Daily Fretboard Trainer".($lab?' (bac à sable)':'')."\n\n".$message."\n\nConfiguration jointe :\n".implode("\n",$lines)."\n\nAucune sauvegarde ni historique de jeu n’est joint.\n";
+// Envelope sender on the domain (SPF/DMARC alignment); noreply@ forwards bounces to Clément in cPanel.
 $headers=['From'=>'Daily Fretboard Trainer <noreply@lecompositeur.com>', 'Content-Type'=>'text/plain; charset=UTF-8', 'MIME-Version'=>'1.0'];
 if ($reply!=='') $headers['Reply-To']=$reply;
-try { $sent=mail('clement@lecompositeur.com','=?UTF-8?B?'.base64_encode(($lab?'DFT lab':'DFT').' : bug signalé').'?=',$body,$headers); } catch (Throwable $e) { $sent=false; }
+try { $sent=mail('clement@lecompositeur.com','=?UTF-8?B?'.base64_encode(($lab?'DFT lab':'DFT').' : bug signalé').'?=',$body,$headers,'-fnoreply@lecompositeur.com'); } catch (Throwable $e) { $sent=false; }
 if (!$sent) respond(503,['error'=>'Le serveur n’a pas accepté le message. Réessayez plus tard ; votre texte est conservé.']);
 respond(200,['ok'=>true]);
