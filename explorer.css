@@ -168,3 +168,11 @@
   max-height: none;
   min-height: 0;
 }
+/* Cibles de 44 px (V1-13) : sous 440 px de large, huit pastilles ne tiennent pas sur une ligne ;
+   elles passent sur deux rangées de quatre. */
+@media (max-width: 440px) {
+  .explorer-chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(44px, 1fr));
+  }
+}

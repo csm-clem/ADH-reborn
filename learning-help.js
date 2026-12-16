@@ -34,8 +34,7 @@ export function introductionFor(
     if (module.kind === 'opens') {
       key = 'explore';
       title = 'Vos cordes à vide';
-      text =
-        'Touchez chaque corde à vide, juste avant le sillet : son nom s’affiche et elle sonne.';
+      text = 'Touchez chaque corde à vide, juste avant le sillet. Son nom s’affiche et elle sonne.';
     } else {
       key =
         'family-' +

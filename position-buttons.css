@@ -68,3 +68,21 @@
   padding: 6px 2px;
   line-height: 1.25;
 }
+/* Cibles de 44 px jusqu'à 320 px de large (V1-13) : colonne des cordes et espaces resserrés. */
+@media (max-width: 360px) {
+  .position-grid-heading,
+  .position-grid-row {
+    grid-template-columns: 30px repeat(5, minmax(44px, 1fr));
+    gap: 4px;
+  }
+  .position-grid-row::before {
+    left: 34px;
+  }
+}
+@media (max-width: 360px) {
+  .position-grid-row button {
+    padding: 0 2px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+}

@@ -7,12 +7,8 @@ export function ratingAdvice(events) {
     autonomous = es.every(
       e => !e.aids?.length && e.timingInterpretable !== false && Number.isFinite(e.ms) && e.ms >= 0,
     );
-  if (errors)
-    return 'Pour 5 étoiles : terminez sans erreur, sans aide, avec un temps moyen de 1 seconde ou moins.';
-  if (!autonomous)
-    return 'Pour 5 étoiles : confirmez toutes les réponses sans aide, avec des temps valides et une moyenne de 1 seconde ou moins.';
+  if (errors) return 'Pour 5 étoiles : aucune erreur, aucune aide, 1 seconde en moyenne au plus.';
+  if (!autonomous) return 'Pour 5 étoiles : répondez sans aide, 1 seconde en moyenne au plus.';
   const mean = es.reduce((s, e) => s + e.ms, 0) / es.length;
-  return mean > 1000
-    ? 'Pour 5 étoiles : gardez le sans-faute et atteignez un temps moyen de 1 seconde ou moins.'
-    : '';
+  return mean > 1000 ? 'Pour 5 étoiles : gardez le sans-faute, 1 seconde en moyenne au plus.' : '';
 }

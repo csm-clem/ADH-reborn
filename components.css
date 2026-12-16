@@ -428,7 +428,7 @@ label.srow-label {
 }
 @media (max-width: 420px) {
   .seg [role='radio'] {
-    min-width: 40px;
+    min-width: 44px;
     font-size: 0.9375rem;
   }
 }

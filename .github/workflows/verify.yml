@@ -139,6 +139,7 @@ jobs:
           python tools/qa/product-tour.py
           python tools/qa/tips.py
           python tools/qa/accessibility-criteria.py
+          python tools/qa/screen-sweep.py
           python tools/qa/ux-next.py
           python tools/qa/neck-settings-v039.py
           python tools/qa/round-wheel-v039.py

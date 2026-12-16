@@ -26,7 +26,7 @@ export const TIPS = Object.freeze({
     anchor: '[data-pilot-action="game-settings"]',
     label: 'astuce sur les dièses et les bémols',
     title: 'Dièses ou bémols ?',
-    text: 'Ici, dans Altérations, choisissez des noms en dièses ♯, en bémols ♭, ou les deux.',
+    text: 'Dans Altérations, choisissez dièses ♯, bémols ♭ ou les deux.',
   },
   'tip:explorer': {
     v: 1,
@@ -36,7 +36,7 @@ export const TIPS = Object.freeze({
     anchor: '[data-guide="nav-explorer"]',
     label: 'astuce sur l’onglet Explorer',
     title: 'Explorer le manche',
-    text: 'Toutes les cases, sans score : touchez une position pour lire sa note et l’entendre.',
+    text: 'Sans score : touchez une position pour lire sa note et l’entendre.',
   },
   'tip:position-buttons': {
     v: 1,
