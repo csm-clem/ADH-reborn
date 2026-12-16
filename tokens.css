@@ -580,3 +580,43 @@
   --guide-badge: #fff;
   --guide-badge-ink: #111;
 }
+
+/* Interrupteur (charte Le Compositeur, validé le 16 déc. 2026) : activé = couleur ON de la
+   marque, coupé = blanc cerclé à pastille ardoise (comme l'icône au repos, pour ne pas se
+   confondre avec le gris du désactivé). --switch-gap = écart des doubles bordures. */
+:root {
+  --switch-on: #f06b46;
+  --switch-on-thumb: #fff;
+  --switch-off: #fff;
+  --switch-off-line: rgb(51 60 78 / 0.35);
+  --switch-off-thumb: #333c4e;
+  --switch-gap: var(--surface);
+  --switch-press: inset 0 3px 10px rgb(20 24 32 / 0.5), inset 0 1px 2px rgb(20 24 32 / 0.35);
+  --switch-disabled: #eceef1;
+  --switch-disabled-line: #dcdfe4;
+  --switch-disabled-thumb: #b3b8c0;
+}
+:root[data-theme='dark'] {
+  --switch-off: #333c4e;
+  --switch-off-line: rgb(255 255 255 / 0.4);
+  --switch-off-thumb: #fff;
+  --switch-disabled: #2a3242;
+  --switch-disabled-line: #3a4456;
+  --switch-disabled-thumb: #4a5466;
+}
+:root[data-theme='accessible'] {
+  --switch-on: #111827;
+  --switch-off-line: #111827;
+  --switch-off-thumb: #111827;
+  --switch-disabled: #e4e7eb;
+  --switch-disabled-line: #9ca3af;
+  --switch-disabled-thumb: #9ca3af;
+}
+:root[data-theme='paper'] {
+  --switch-on: #111;
+  --switch-off-line: #222;
+  --switch-off-thumb: #222;
+  --switch-disabled: #e8e8e8;
+  --switch-disabled-line: #bdbdbd;
+  --switch-disabled-thumb: #a8a8a8;
+}
