@@ -75,16 +75,16 @@ Quel contrôle pour quel besoin :
 
 Le libellé de la ligne (`<label for>`) bascule l’interrupteur ; le texte secondaire ne répète pas l’état (pas de « Activé · » ni « Coupé · »). Markup : `switchControl()` de `ui-actions.js` ; pour changer l’état sans nouveau rendu (la pastille glisse), `setSwitch()`.
 
-| État | Interrupteur |
+| État | Interrupteur (charte Le Compositeur, validé le 16 décembre 2026) |
 |---|---|
-| OFF | Piste grise (`--ink` 16 % sur `--surface`), bordure 1 px `--muted`, pastille à gauche |
-| ON | Piste et bordure `--purple`, pastille à droite |
-| Survol | Bordure `--ink`, **uniquement à la souris** |
-| Appui | Piste à 97 % (`--press-scale-pill`), ombre intérieure, bordure `--ink` ; la pastille gonfle de 32 % en loupe translucide (inspiré d’iOS 26) |
-| Focus clavier | Anneau 3 px décalé de 3 px |
-| Désactivé | Même gris en ON et en OFF (`--disabled-*`) : la position de la pastille porte l’état |
+| OFF | Piste blanche `--switch-off`, filet 1 px `--switch-off-line` (ardoise à 35 %), pastille ardoise `--switch-off-thumb` à gauche : comme l’icône au repos. Une piste grise à pastille blanche se confondrait avec le désactivé |
+| ON | Piste et bordure `--switch-on` (couleur ON de la marque, #f06b46), pastille blanche à droite |
+| Survol | Double bordure : 2 px `--switch-gap` + 1 px de la couleur de l’état, **uniquement à la souris** |
+| Appui | Piste à 97 % (`--press-scale-pill`), ombre intérieure `--switch-press` ; la pastille gonfle de 32 % en loupe translucide (inspiré d’iOS 26) |
+| Focus clavier | Double bordure : 2 px `--switch-gap` + 3 px de la couleur de l’état |
+| Désactivé | Un seul gris en ON et en OFF (`--switch-disabled*`), pastille grise sans ombre : la position porte l’état |
 
-Mesures : piste 64 × 28 px, pastille en capsule 36 × 22 px, zone de toucher étendue à 72 × 46 px. La pastille glisse en 300 ms avec un léger rebond ; elle suit le doigt quand on la fait glisser (`bindSwitches()`, branché par `bindInputModality`). Mouvement réduit : ni glissement ni enfoncement. En Studio nuit, la pastille est claire en OFF et sombre en ON. Aucun jeton dédié : tout vient des jetons existants, dans les quatre apparences.
+Mesures : piste 64 × 28 px, pastille en capsule 36 × 22 px, zone de toucher étendue à 72 × 46 px. La pastille glisse en 300 ms avec un léger rebond ; elle suit le doigt quand on la fait glisser (`bindSwitches()`, branché par `bindInputModality`). Mouvement réduit : ni glissement ni enfoncement. Jetons `--switch-*` de `tokens.css`, définis dans les quatre apparences : Studio nuit, coupé = piste `#333c4e`, filet blanc à 40 %, pastille blanche ; Contrasté et Papier, activé en noir, coupé en blanc cerclé de noir. Limite connue : `#f06b46` sur blanc fait 3,0:1, le minimum exact pour un composant.
 
 ## Liste de réglages et choix en pastilles (validés le 15 décembre 2026)
 

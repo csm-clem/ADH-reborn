@@ -65,6 +65,7 @@ jobs:
           npm start > /tmp/dft-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:4173/ && break || sleep 1; done
           ADH_QA_OUTPUT=work/ci python tools/qa/anatomy.py
+          ADH_QA_OUTPUT=work/ci python tools/qa/no-dead-end.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -94,6 +95,7 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:4173/ && break || sleep 1; done
           ADH_QA_OUTPUT=work/ci python tools/qa/beta-browser.py
           python tools/qa/full-curriculum.py
+          ADH_QA_OUTPUT=work/ci python tools/qa/niveau-zero.py
           python tools/qa/course-curriculum.py
           python tools/qa/gameplay-ux.py
           python tools/qa/octave-wheel.py
@@ -139,6 +141,7 @@ jobs:
           python tools/qa/product-tour.py
           python tools/qa/tips.py
           python tools/qa/accessibility-criteria.py
+          python tools/qa/screen-sweep.py
           python tools/qa/ux-next.py
           python tools/qa/neck-settings-v039.py
           python tools/qa/round-wheel-v039.py

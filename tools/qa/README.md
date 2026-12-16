@@ -29,8 +29,8 @@ pour masquer une divergence). Puis trois jobs parallèles, chacun limité à 30 
 
 | Job | Recettes |
 | --- | --- |
-| `instrument-tour` | `anatomy.py` |
-| `courses-and-game` | `beta-browser.py`, `full-curriculum.py`, `course-curriculum.py`, `gameplay-ux.py`, `octave-wheel.py` |
+| `instrument-tour` | `anatomy.py`, `no-dead-end.py` |
+| `courses-and-game` | `beta-browser.py`, `full-curriculum.py`, `niveau-zero.py`, `course-curriculum.py`, `gameplay-ux.py`, `octave-wheel.py` |
 | `beta-and-production` | toutes les autres, puis `beta-offline.py` sur `dist/`, `card-skins-offline.py` et `production-smoke.py` |
 
 `sandbox-dft.yml` ne rejoue que `sandbox.py` et `sandbox-update.py`, qui vérifient l’essai
@@ -56,6 +56,17 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
   progrès.
 - `product-tour.py` : visite de l’interface après le premier réglage (4 formats, clavier, 4 apparences, « Plus tard », relance, joueur existant).
 - `accessibility-criteria.py` : critère V1-13, cibles de 44 px (étoiles et record du résultat, résumés des Réglages) et étoiles contrastées à 3:1, pleines ou en contour, dans les 4 apparences.
+- `screen-sweep.py` : critère V1-13, 11 écrans (onglets, question, boutons de position, résultat, pause, fenêtre) × 4 apparences × 320×568, 390×844, 844×390, animations réduites : cibles de 44 px, 0 défilement horizontal, 0 animation de plus de 200 ms, Tab avec anneau et sans piège, Échap ; manche lisible en paysage, alerte de sauvegarde sous le jeu.
+- `full-curriculum.py` : critère V1-11, un chapitre de chaque type (cordes à vide, note, corde
+  seule, corde 0–24, paire de cordes, plage mixte, dernier chapitre du manche 24 cases) joué par
+  les commandes visibles jusqu'à « terminé », plus le cours le plus long, sur les 6 instruments,
+  0 erreur JavaScript. Trois navigateurs en parallèle (`QA_WORKERS`), ≈ 3 min.
+- `no-dead-end.py` : critère V1-11, aucun écran sans issue. 14 types d'écran, guitare 6 et
+  basse 4, 390×844 et 844×390 : au moins une commande touchable (rien ne la recouvre) et un retour
+  vérifié (bouton, Échap ou retour du navigateur). Rapport `no-dead-end.json`, ≈ 4 min.
+- `niveau-zero.py` : critère V1-11, Niveau 0 facultatif : passé depuis l'accueil, Niveau 1 joué
+  jusqu'au résultat sans lui, puis Niveau 0 repris et une leçon terminée.
+- `play_support.py` (pas une recette) : jouer une séance, une découverte ou un cours jusqu'au bout.
 - `tips.py` : astuces contextuelles (états vides de Progrès, Succès, Arcade ; balise sur ⚙ et sa bulle au clavier ; terme touchable des Succès ; interrupteur « Astuces » ; 4 apparences).
 - `onboarding-v029.py` : six instruments, réglage personnalisé, formats portrait et paysage.
 - `explorer.py` : onglet Explorer, page tenue sur une hauteur d'écran (6 formats, 4 apparences),

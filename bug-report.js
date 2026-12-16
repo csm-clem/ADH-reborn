@@ -133,7 +133,10 @@ export class BugReportController {
       this.error =
         error.name === 'AbortError'
           ? 'Le serveur met trop de temps à répondre. Votre texte est conservé.'
-          : error.message || 'Connexion indisponible. Votre texte est conservé.';
+          : // fetch hors ligne lève une TypeError au message du navigateur, en anglais (« Failed to fetch »).
+            error instanceof TypeError || !error.message
+            ? 'Connexion indisponible. Votre texte est conservé.'
+            : error.message;
     } finally {
       clearTimeout(timeout);
       if (epoch === this.epoch) {

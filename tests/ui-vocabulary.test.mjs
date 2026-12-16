@@ -56,3 +56,99 @@ test('Le texte affiché respecte le lexique et le vouvoiement', () => {
       });
   assert.deepEqual(found, []);
 });
+
+// Longueur des textes (docs/ECRITURE.md, règles 3 et 5 ; critère V1-13, csm-clem/dft-roadmap#13) :
+// une consigne (phrase à l'impératif) tient en 12 mots au plus, et une phrase affichée pendant le jeu
+// en 14 mots au plus. Les fragments `${…}` comptent pour un mot. Hors périmètre : les pages de cours
+// (beta-courses.js) et le guide des altérations des Réglages (spelling-guide.js), textes d'explication.
+const GAME = new Set([
+  'pilot-ui.js',
+  'pilot.js',
+  'learning-help.js',
+  'exercise-tutorial.js',
+  'arcade-ui.js',
+  'arcade-rules.js',
+  'discovery-feedback.js',
+  'game-hud.js',
+  'tips.js',
+]);
+const words = s => s.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+// Verbe en -ez à l'impératif : pas « vous avez », « vous la réussissez », ni « chez » ou « assez ».
+const imperative = s =>
+  /(?<!vous (?:(?:la|le|les|l’|en|y|me|nous) ?)?|\p{L})(?!chez|assez)\p{L}+ez(?!\p{L})/iu.test(s);
+const sentencesOf = file => {
+  let src = source(file);
+  for (let k = 0; k < 6; k++) src = src.replace(/\$\{[^{}`]*\}/g, 'X');
+  // Gabarits imbriqués : chaque morceau entre deux accents graves est lu, quelle que soit sa parité.
+  const pieces = [
+    ...(src.match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g) || []).map(l => l.slice(1, -1)),
+    ...src.split('`').slice(1),
+  ];
+  return pieces
+    .flatMap(l => l.replace(/<[^>]*>/g, '\n').split('\n'))
+    .flatMap(seg => seg.split(/(?<=[.!?])\s+/))
+    .map(s => s.trim())
+    .filter(
+      s =>
+        /\p{Lu}/u.test(s[0] || '') &&
+        /\p{Ll}{3,} \p{L}/u.test(s) &&
+        !/[{}]|=>|[=!]==|\b(const|return|this)\b|\w\.\w+\(/.test(s),
+    );
+};
+const textLengthIssues = files =>
+  files.flatMap(file =>
+    sentencesOf(file)
+      .filter(s => (imperative(s) && words(s) > 12) || (GAME.has(file) && words(s) > 14))
+      .map(s => `${file} (${words(s)} mots) : « ${s} »`),
+  );
+
+test('Consignes en 12 mots au plus, phrases en jeu en 14 mots au plus', () => {
+  const files = readdirSync(new URL('..', import.meta.url)).filter(
+    f =>
+      f.endsWith('.js') &&
+      !HISTORY.has(f) &&
+      !['beta-courses.js', 'spelling-guide.js', 'debug-mode.js', 'component-gallery.js'].includes(
+        f,
+      ),
+  );
+  assert.deepEqual(textLengthIssues(files), []);
+});
+
+test('Les consignes générées pour chaque exercice des 6 instruments restent courtes', async () => {
+  const { INSTRUMENTS, makeProfile } = await import('../core.js');
+  const { pilotPlan } = await import('../pilot.js');
+  const { introductionFor } = await import('../learning-help.js');
+  const questions = [{ mode: 'name' }, { mode: 'name', answerKind: 'pitch' }, { mode: 'find' }];
+  const found = new Set();
+  for (const { id } of INSTRUMENTS)
+    for (const notation of ['international', 'latin']) {
+      const profile = makeProfile(id);
+      for (const m of pilotPlan(profile).modules) {
+        const calls = [
+          ['discovery', null, []],
+          ...questions.flatMap(q => [
+            ['practice', q, []],
+            ['practice', q, ['mix-intro']],
+          ]),
+          ['motif', null, [], null],
+          ['motif', null, [], {}],
+        ];
+        for (const [stage, q, seen, melody] of calls) {
+          const help = introductionFor(
+            m,
+            stage,
+            q,
+            seen,
+            '',
+            melody ?? null,
+            notation,
+            profile.tuning.length,
+          );
+          for (const s of help ? help.text.split(/(?<=[.!?])\s+/) : [])
+            if (words(s) > 14 || (imperative(s) && words(s) > 12))
+              found.add(`${id} ${m.id} : « ${s} »`);
+        }
+      }
+    }
+  assert.deepEqual([...found], []);
+});

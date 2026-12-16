@@ -428,7 +428,7 @@ label.srow-label {
 }
 @media (max-width: 420px) {
   .seg [role='radio'] {
-    min-width: 40px;
+    min-width: 44px;
     font-size: 0.9375rem;
   }
 }
@@ -839,12 +839,14 @@ select:focus-visible {
   }
 }
 
-/* Interrupteur (role="switch", aria-checked) : préférence durable des Réglages, validé le
-   15 déc. 2026 (« Interrupteur » dans docs/DESIGN-SYSTEM.md). Forme inspirée d'iOS 26 : piste
-   large, pastille en capsule. Bordure 1 px comme les boutons ronds. Survol = bordure seule
-   (souris) ; appui = piste à 97 % + pastille qui gonfle en loupe ; focus = anneau ; désactivé =
-   gris identique en ON et en OFF (la position de la pastille porte l'état). Glisser au doigt :
-   bindSwitches() dans ui-actions.js. --switch-slow ralentit la planche interne. */
+/* Interrupteur (role="switch", aria-checked) : préférence durable des Réglages (« Interrupteur »
+   dans docs/DESIGN-SYSTEM.md). Forme inspirée d'iOS 26 (validée le 15 déc. 2026), couleurs et
+   états de la charte Le Compositeur (validés le 16 déc. 2026) : activé = couleur ON, coupé =
+   blanc cerclé à pastille ardoise ; survol = double bordure 2 + 1 px (souris) ; focus = double
+   bordure 2 + 3 px ; appui = piste à 97 %, ombre intérieure, pastille qui gonfle en loupe ;
+   désactivé = un seul gris en ON et en OFF (la position porte l'état). Couleurs : --switch-*
+   de tokens.css. Glisser au doigt : bindSwitches() dans ui-actions.js. --switch-slow ralentit
+   la planche interne. */
 .switch {
   --switch-w: 64px;
   --switch-h: 28px;
@@ -853,22 +855,24 @@ select:focus-visible {
   --travel: calc(var(--switch-w) - 2px - 6px - var(--thumb-w));
   --slow: var(--switch-slow, 1);
   --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --switch-state: var(--switch-off-thumb);
+  --switch-thumb: var(--switch-off-thumb);
   position: relative;
   flex-shrink: 0;
   width: var(--switch-w);
   height: var(--switch-h);
   padding: 0;
-  border: 1px solid var(--muted);
+  border: 1px solid var(--switch-off-line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 16%, var(--surface));
+  background: var(--switch-off);
   cursor: pointer;
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color calc(var(--motion-press-out) * 1.6 * var(--slow)) ease-out,
-    border-color calc(var(--motion-press-out) * var(--slow)) ease-out,
-    box-shadow calc(var(--motion-press-out) * var(--slow)) ease-out,
-    transform calc(var(--motion-press-out) * var(--slow)) ease-out;
+    background-color calc(200ms * var(--slow)) ease-out,
+    border-color calc(200ms * var(--slow)) ease-out,
+    box-shadow calc(120ms * var(--slow)) ease-out,
+    transform calc(80ms * var(--slow)) ease-out;
 }
 /* Zone de toucher de 44 px au moins, sans grossir le dessin. */
 .switch::before {
@@ -884,10 +888,8 @@ select:focus-visible {
   height: var(--thumb-h);
   margin-top: calc(var(--thumb-h) / -2);
   border-radius: 999px;
-  background: var(--surface);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.22),
-    0 2px 6px rgb(0 0 0 / 0.12);
+  background: var(--switch-thumb);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.18);
   transform: translateX(var(--drag, 0px)) scale(1);
   transform-origin: center;
   transition:
@@ -897,36 +899,41 @@ select:focus-visible {
     box-shadow calc(180ms * var(--slow)) ease-out;
 }
 .switch[aria-checked='true'] {
-  background: var(--purple);
-  border-color: var(--purple);
+  --switch-state: var(--switch-on);
+  --switch-thumb: var(--switch-on-thumb);
+  background: var(--switch-on);
+  border-color: var(--switch-on);
 }
 .switch[aria-checked='true'] .switch-thumb {
   transform: translateX(var(--drag, var(--travel))) scale(1);
 }
 @media (hover: hover) and (pointer: fine) {
-  .switch:hover:not(:disabled) {
-    border-color: var(--ink);
+  .switch:hover:not(:disabled):not(:active) {
+    box-shadow:
+      0 0 0 2px var(--switch-gap),
+      0 0 0 3px var(--switch-state);
   }
 }
 .switch[data-demo-state='hover']:not(:disabled) {
-  border-color: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--switch-gap),
+    0 0 0 3px var(--switch-state);
 }
 /* Appui : la piste s'enfonce (97 %), la pastille gonfle en loupe translucide et s'étire. */
 .switch:active:not(:disabled),
 .switch.is-pressed:not(:disabled),
 .switch[data-demo-state='active']:not(:disabled) {
   transform: scale(var(--press-scale-pill));
-  border-color: var(--ink);
-  box-shadow: var(--press-shadow);
+  box-shadow: var(--switch-press);
   transition-duration: calc(var(--motion-press-in) * var(--slow));
 }
 .switch:active:not(:disabled) .switch-thumb,
 .switch.is-pressed:not(:disabled) .switch-thumb,
 .switch[data-demo-state='active']:not(:disabled) .switch-thumb {
   --lens: 1.32;
-  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  background: color-mix(in srgb, var(--switch-thumb) 62%, transparent);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--surface) 85%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--switch-thumb) 85%, transparent),
     0 3px 10px rgb(0 0 0 / 0.22);
   transform: translateX(var(--drag, 0px)) scale(var(--lens));
 }
@@ -940,17 +947,20 @@ select:focus-visible {
 }
 .switch:focus-visible,
 .switch[data-demo-state='focus'] {
-  outline: 3px solid var(--purple);
-  outline-offset: 3px;
+  outline: 0;
+  box-shadow:
+    0 0 0 2px var(--switch-gap),
+    0 0 0 5px var(--switch-state);
 }
 .switch:disabled,
 .switch[aria-checked='true']:disabled {
-  background: var(--disabled-fill);
-  border-color: transparent;
+  background: var(--switch-disabled);
+  border-color: var(--switch-disabled-line);
+  box-shadow: none;
   cursor: not-allowed;
 }
 .switch:disabled .switch-thumb {
-  background: color-mix(in srgb, var(--disabled-ink) 45%, var(--disabled-fill));
+  background: var(--switch-disabled-thumb);
   box-shadow: none;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -962,17 +972,4 @@ select:focus-visible {
   .switch.is-pressed {
     transform: none;
   }
-}
-/* Studio nuit : pastille claire sur piste OFF sombre, sombre sur piste ON pêche. */
-:root[data-theme='dark'] .switch:not(:disabled):not([aria-checked='true']) .switch-thumb {
-  background: var(--ink);
-}
-:root[data-theme='dark']
-  .switch:not(:disabled):not([aria-checked='true']):is(
-    :active,
-    .is-pressed,
-    [data-demo-state='active']
-  )
-  .switch-thumb {
-  background: color-mix(in srgb, var(--ink) 62%, transparent);
 }

@@ -1802,7 +1802,7 @@
     padding-block: 4px;
   }
   #main-content.pilot-game .pilot-answer > .text-button {
-    min-height: 40px;
+    min-height: 44px;
   }
 }
 #main-content.pilot-game {
@@ -2287,5 +2287,19 @@
   .course-navigation .anatomy-next:not([hidden]),
   .anatomy-recall {
     animation: none;
+  }
+}
+
+/* Paysage court, « Retrouver » (V1-13, 16 déc. 2026) : le manche prend la hauteur libre au lieu de
+   104 px empilés (cases de 7 px de haut à 844×390). Le reste : en-tête, consigne et deux boutons. */
+@media (orientation: landscape) and (max-height: 600px) {
+  #main-content.pilot-game.is-touch.is-practice {
+    --neck-target: clamp(104px, calc(100dvh - 205px), 260px);
+  }
+  #main-content.pilot-game.is-touch.is-practice .game-body {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  #main-content.pilot-game.is-touch.is-practice:has(> .notice) {
+    --neck-target: clamp(104px, calc(100dvh - 250px), 260px);
   }
 }
