@@ -309,7 +309,7 @@ export function correction(profile, q, value, notation = 'international') {
   ) {
     const midi = profile.tuning[value.string] + value.fret;
     if (midi % 12 === target.midi % 12 && q.allowedFrets && !q.allowedFrets.includes(value.fret))
-      return `Le nom est juste, mais cette consigne demande une corde à vide, sans appuyer sur une case.`;
+      return `Le nom est juste. Jouez-la à vide, sans appuyer sur une case.`;
     if (midi % 12 === target.midi % 12)
       return `C’est bien ${name}, mais la consigne précise ${spot}. Le même nom peut se retrouver ailleurs.`;
     if (value.string !== target.string)
@@ -319,7 +319,7 @@ export function correction(profile, q, value, notation = 'international') {
   const pc = Number.isInteger(value) ? value : null;
   if (pc !== null && [1, 11].includes((pc - (target.midi % 12) + 12) % 12))
     return `${name} se trouve ${spot}. Retenez sa position pour la prochaine fois.`;
-  return `La réponse est ${name}, ${spot}. La corde à vide donne ${noteName(profile.tuning[target.string], notation)} : comptez les cases à partir d’elle, puis essayez sans compter.`;
+  return `La réponse est ${name}, ${spot}. La corde à vide donne ${noteName(profile.tuning[target.string], notation)}. Comptez les cases depuis elle, puis essayez sans compter.`;
 }
 export function parseNoteAnswer(text) {
   const value = String(text)

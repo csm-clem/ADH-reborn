@@ -56,6 +56,7 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
   progrès.
 - `product-tour.py` : visite de l’interface après le premier réglage (4 formats, clavier, 4 apparences, « Plus tard », relance, joueur existant).
 - `accessibility-criteria.py` : critère V1-13, cibles de 44 px (étoiles et record du résultat, résumés des Réglages) et étoiles contrastées à 3:1, pleines ou en contour, dans les 4 apparences.
+- `screen-sweep.py` : critère V1-13, 11 écrans (onglets, question, boutons de position, résultat, pause, fenêtre) × 4 apparences × 320×568, 390×844, 844×390, animations réduites : cibles de 44 px, 0 défilement horizontal, 0 animation de plus de 200 ms, Tab avec anneau et sans piège, Échap ; manche lisible en paysage, alerte de sauvegarde sous le jeu.
 - `full-curriculum.py` : critère V1-11, un chapitre de chaque type (cordes à vide, note, corde
   seule, corde 0–24, paire de cordes, plage mixte, dernier chapitre du manche 24 cases) joué par
   les commandes visibles jusqu'à « terminé », plus le cours le plus long, sur les 6 instruments,

@@ -321,12 +321,11 @@
   margin: 0;
   height: 4px;
 }
+/* Alerte de sauvegarde : sous le jeu, dans le flux (V1-13, 16 déc. 2026). En surimpression en
+   haut, elle cachait Retour, Son, Réglages et Pause. */
 .pilot-game > .notice {
-  position: absolute;
-  top: 60px;
-  left: 8px;
-  right: 8px;
-  z-index: 9;
+  grid-row: 4;
+  margin: 0;
   font-size: 0.75rem;
 }
 .pilot-game .game-body {

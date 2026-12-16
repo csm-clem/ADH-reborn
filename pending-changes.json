@@ -93,6 +93,26 @@
       "text": "Réglages pendant une partie (⚙) : la même présentation que la page Réglages, avec des interrupteurs pour le son et le plein écran, des pastilles pour les noms des notes et les altérations, et le choix de l’apparence dans la même fenêtre."
     },
     {
+      "id": "accessibilite-v1-13-cibles-20261216",
+      "type": "improvement",
+      "text": "Accessibilité : toutes les commandes font au moins 44 px (pastilles d’Explorer sur deux rangées sur téléphone, choix des Réglages, boutons de position sur petit écran, barre de défilement de Progrès) ; en paysage, le manche de « Retrouver » occupe enfin la hauteur libre."
+    },
+    {
+      "id": "alerte-sauvegarde-en-jeu-20261216",
+      "type": "bug",
+      "text": "L’alerte « Sauvegarde indisponible » s’affiche sous le jeu au lieu de cacher les boutons Retour, Son, Réglages et Pause."
+    },
+    {
+      "id": "consignes-courtes-20261216",
+      "type": "improvement",
+      "text": "Consignes plus courtes : 12 mots au plus, et moins de 15 mots par phrase pendant le jeu."
+    },
+    {
+      "id": "signalement-hors-ligne-francais-20261216",
+      "type": "bug",
+      "text": "Signaler un bug sans connexion affiche « Connexion indisponible. Votre texte est conservé. » au lieu d’un message technique en anglais."
+    },
+    {
       "id": "bug-report-endpoint-published-20261216",
       "type": "bug",
       "text": "Signaler un problème : votre message est réellement transmis, le script du serveur est maintenant publié avec l’application."
