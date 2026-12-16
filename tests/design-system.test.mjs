@@ -118,12 +118,22 @@ test('Switches: one shared component for durable settings, state in aria-checked
   assert.match(html, /role="switch"/);
   assert.match(html, /aria-checked="true"/);
   assert.doesNotMatch(html, /aria-pressed/);
-  // Same grammar as the buttons: pill press, 1 px border, one grey when disabled.
+  // Same grammar as the buttons: pill press, 1 px border, one grey when disabled; brand colours
+  // (charte, 16 Dec 2026): ON = --switch-on, OFF = white ring with a slate thumb, hover 2 + 1 px.
   assert.match(
     css,
     /\.switch:active:not\(:disabled\)[^{]*\{[^}]*transform: scale\(var\(--press-scale-pill\)\)/,
   );
-  assert.match(css, /\.switch \{[^}]*border: 1px solid var\(--muted\)/);
+  assert.match(css, /\.switch \{[^}]*border: 1px solid var\(--switch-off-line\)/);
+  assert.match(css, /\.switch\[aria-checked='true'\] \{[^}]*background: var\(--switch-on\)/);
+  assert.match(css, /0 0 0 2px var\(--switch-gap\),\s*0 0 0 3px var\(--switch-state\)/);
+  const tokens = await readFile(new URL('tokens.css', root), 'utf8');
+  for (const theme of ['dark', 'accessible', 'paper'])
+    assert.match(
+      tokens,
+      new RegExp(`:root\\[data-theme='${theme}'\\] \\{[^}]*--switch-off-thumb:`),
+      theme,
+    );
   assert.match(css, /\.switch\[aria-checked='true'\]:disabled/);
   const outside = css.replace(
     /@media \(hover: hover\) and \(pointer: fine\) \{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g,
