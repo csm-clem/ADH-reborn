@@ -88,14 +88,15 @@ with sync_playwright() as p:
                 q.locator('[data-pilot-action=beta-branch][data-id=guided]').click()
                 q.locator(f'[data-pilot-action=beta-route][data-id={route}]').click()
                 check('niveau-' + route)
-            # Le Niveau 0 est facultatif : la leçon vient après « Je connais déjà les bases ».
+            # Le Niveau 0 est facultatif : après « Je connais déjà les bases », l'exercice des cordes à vide
+            # s'ouvre sur son encart de découverte (plus d'écran plein, V1-09).
             nav('home')
             q.locator('.study-card [data-pilot-action=skip-basics]').click()
             q.locator('[data-pilot-action=study-next]').click()
-            q.wait_for_selector('.lesson-tuning-reminder')
+            q.wait_for_selector('.exercise-tutorial.kind-discovery')
             check('lesson')
             c.close()
-    # La leçon tient sur une hauteur d'écran de téléphone, en vertical et en horizontal.
+    # L'encart de découverte tient sur une hauteur d'écran de téléphone, en vertical et en horizontal.
     for w, h in [(390, 844), (360, 640), (844, 390), (740, 360)]:
         c = b.new_context(viewport={'width': w, 'height': h}, service_workers='block')
         q = c.new_page()
@@ -104,7 +105,7 @@ with sync_playwright() as p:
         q.reload()
         q.locator('.study-card [data-pilot-action=skip-basics]').click()
         q.locator('[data-pilot-action=study-next]').click()
-        q.wait_for_selector('.lesson-tuning-reminder')
+        q.wait_for_selector('.exercise-tutorial.kind-discovery')
         q.wait_for_timeout(300)
         over = q.evaluate('document.documentElement.scrollHeight-innerHeight')
         if over > 0:

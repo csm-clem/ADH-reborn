@@ -29,11 +29,15 @@ def tick(page, ms=40):
 
 
 def dismiss_help(page):
-    for _ in range(4):
-        if not page.locator('[data-pilot-action="help-next"]').count():
+    """Ferme consignes, tutoriels et encarts de découverte (« Passer », « C'est parti », « Compris »)."""
+    for _ in range(6):
+        aid = page.locator(
+            '[data-pilot-action="help-next"],[data-pilot-action="tutorial-skip"],[data-pilot-action="tutorial-go"]'
+        ).locator('visible=true')
+        if not aid.count():
             break
-        page.locator('[data-pilot-action="help-next"]').click()
-        tick(page)
+        aid.first.click()
+        tick(page, 120)
     if page.locator('.pilot-count').count():
         if getattr(page, 'fast_clock', False):
             tick(page, 2500)

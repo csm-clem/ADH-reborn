@@ -122,6 +122,27 @@ Budget des astuces automatiques (table `TIP_BUDGET`) : 1 par écran, 3 par séan
 deux, rien dans la séance de la visite ; trois fermetures rapides = silence de 7 jours. Réglages ›
 Aide : interrupteur « Astuces » (voir « Interrupteur »), activé par défaut.
 
+## Tutoriel avant exercice (validé le 17 décembre 2026)
+
+Module `exercise-tutorial.js` / `exercise-tutorial.css`, couche posée sur le vrai écran d'exercice
+(trou de lumière, doigt, bulle placée dans la plus grande zone libre). Couleurs `--guide-*`. Un
+tutoriel par geste, mémorisé pour toute l'appli dans `guidance.seen['tutorial:<clé>']` ; « Passer »
+le marque vu ; le bouton « ? » de l'en-tête le rejoue sans chronomètre.
+
+- **Nommez !** (`name`, `name-pitch`) : démonstration, essai facultatif, « C'est parti ».
+- **Retrouvez !** (`find`, couvre `find-evaluation`) : consigne, toucher en deux étapes, essai
+  facultatif ; la bonne position s'affiche après deux erreurs.
+- **Jouez la suite !** (`motif`, toutes les mélodies) : suite d'exemple sur les cordes à vide
+  (jamais la vraie mélodie), deux bonnes notes, une fausse, retour au début. Lancement : lumière sur
+  « Écouter l'exemple en rythme », ou sur le bouton du son s'il est coupé. Pas d'essai.
+- **Ça se corse !** (`mix-intro`) : une seule carte.
+- **Découverte** : plus d'écran plein. Encart « Cache-cache » non bloquant sur le manche ; première
+  note trouvée = chiffre d'octave ; deuxième position de même hauteur = « même son, deux
+  positions », une fois par instrument (`seenInstructions` « same-sound »).
+- Barre de progression façon « stories » : un seul dégradé sur toute la largeur.
+- Manche des exercices : facteur de hauteur 1,35 (`neckGeometry`, `gameplay`). En paysage court,
+  l'écran de mélodie met le manche à gauche sur toute la hauteur, consigne et suite à droite.
+
 ## Fenêtres (validé le 17 décembre 2026)
 
 - Une fenêtre s’ouvre avec `dialog.sheet` (`components.css`) : titre `.sheet-head h2`, fermeture par l’icône ✕, Échap ou un toucher hors de la fenêtre. Pas de surtitre en capitales espacées (la charte les réserve aux titres de chapitre).

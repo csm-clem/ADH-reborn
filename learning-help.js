@@ -25,12 +25,17 @@ export function introductionFor(
   let key,
     title,
     text,
+    brief,
+    briefDetail,
+    advanced = false,
     kind = 'neck';
   if (stage === 'discovery') {
     if (module.kind === 'opens') {
       key = 'explore';
       title = 'Vos cordes à vide';
       text = 'Touchez chaque corde à vide, juste avant le sillet. Son nom s’affiche et elle sonne.';
+      brief = 'Vos cordes à vide vous attendent, juste avant le sillet.';
+      briefDetail = 'Touchez-en une : elle dit son nom et sonne.';
     } else {
       key =
         'family-' +
@@ -46,14 +51,24 @@ export function introductionFor(
             ? `${n} (${n.replace('♭', ' bémol')}) : une case en dessous de ${noteName(module.pitchClass + 1, notation)}. `
             : '';
       text = `${accidental}Touchez les ${count} positions de ${n} : chacune sonne. Le chiffre indique l’octave.`;
+      brief = `Les ${n} se cachent à ${count} endroits. Trouvez-les tous !`;
+      // Le chiffre d'octave est dit au 2e temps, sur la première note trouvée.
+      briefDetail = accidental.trim() || undefined;
       const heights = new Set(module.focus.map(p => p.midi));
       if (module.focus.length === 1) {
         const p = module.focus[0];
         text = `${registers} : corde ${stringCount - p.string}, ${p.fret ? 'case ' + p.fret : 'à vide'}. Touchez cette position.`;
-      } else if (module.strings?.length === 1)
+        brief = `Un seul ${n} ici : ${registers}. À vous de le trouver !`;
+        briefDetail = `${accidental}Indice : corde ${stringCount - p.string}.`;
+      } else if (module.strings?.length === 1) {
         text = `Sur cette corde : ${registers}. Même nom, une octave plus haut.`;
-      else if (heights.size === 1)
+        brief = `Sur cette corde, ${n} apparaît ${heights.size} fois : ${registers}.`;
+        briefDetail = 'Même nom, une octave plus haut.';
+      } else if (heights.size === 1) {
         text = `${registers} se joue à ${module.focus.length} positions : le même son à plusieurs endroits.`;
+        brief = `${registers} se cache à ${module.focus.length} endroits… avec le même son !`;
+        briefDetail = 'Trouvez-les tous.';
+      }
       if (
         module.pitchClass === 11 &&
         module.scopeId === 'z1' &&
@@ -61,6 +76,7 @@ export function introductionFor(
         module.focus.some(p => p.midi === 59 && p.fret === 0)
       )
         key += '-unison-v2';
+      // « Même son, deux positions » : expliqué en encarts pendant la recherche (17 déc.).
       kind = 'family';
     }
   } else if (stage === 'practice') {
@@ -85,17 +101,21 @@ export function introductionFor(
       key = 'mix-intro';
       title = 'Vos notes se mélangent';
       text = `Les ${noteName(module.pitchClass, notation)} rejoignent les notes déjà apprises. Retrouvez-les dans le désordre.`;
+      brief = `Les ${noteName(module.pitchClass, notation)} s’invitent parmi les notes déjà apprises.`;
       kind = 'mix';
     }
   } else if (stage === 'motif') {
-    key = melody ? 'melody-' + module.baseId : 'motif';
+    // Une seule présentation pour toutes les mélodies : le titre est sous la suite.
+    key = 'motif';
     title = melody ? 'Jouez la mélodie' : 'Une petite suite';
     kind = 'motif';
     text = melody
       ? 'Touchez les notes dans l’ordre, de gauche à droite. Une erreur, et la suite repart du début.'
       : 'Touchez les notes dans l’ordre. Une erreur, et la suite repart du début.';
   }
-  return key && !seen.includes(key) ? { key, title, text, kind } : null;
+  return key && !seen.includes(key)
+    ? { key, title, text, brief, briefDetail, advanced, kind }
+    : null;
 }
 export function helpGraphic(help, module, profile, notation = 'international') {
   const all = DEMO_RULES.points(module, { question: module.demoQuestion, kind: help.kind }),
