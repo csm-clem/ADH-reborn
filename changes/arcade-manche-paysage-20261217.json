@@ -1,0 +1,4 @@
+{
+  "type": "bug",
+  "text": "Arcade en paysage sur téléphone : le manche prend toute la hauteur sous l’en-tête (220 px au lieu de 70) et la roue de réponse tient entière, même sur un petit écran."
+}

@@ -300,9 +300,21 @@ section > :is(h2, h3, h4):first-child {
   color: var(--ink);
 }
 @media (orientation: landscape) and (max-height: 550px) {
+  /* Roue à la hauteur restante sous la barre de temps (108 px), manche sur toute la hauteur.
+     La double roue garde 218 px : en dessous, ses boutons de 44 px se chevauchent. */
+  .arcade-game {
+    --arcade-wheel: clamp(170px, calc(100dvh - 108px), 260px);
+  }
+  .arcade-game:has(.dual-wheel) {
+    --arcade-wheel: clamp(218px, calc(100dvh - 108px), 260px);
+  }
+  .arcade-game .arcade-scope {
+    max-width: calc(100% - var(--arcade-wheel) - 16px);
+    line-height: 1.4;
+  }
   .arcade-playfield {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 218px;
+    grid-template-columns: minmax(0, 1fr) var(--arcade-wheel);
     grid-template-rows: auto 1fr;
     align-items: center;
     gap: 4px 16px;
@@ -310,7 +322,8 @@ section > :is(h2, h3, h4):first-child {
   .arcade-neck-frame {
     grid-column: 1;
     grid-row: 1;
-    height: 100px;
+    height: auto;
+    align-self: stretch;
   }
   .arcade-feedback {
     grid-column: 1;
@@ -320,13 +333,15 @@ section > :is(h2, h3, h4):first-child {
   .arcade-response {
     grid-column: 2;
     grid-row: 1/3;
-    --wheel-size: 218px;
+    /* La roue remonte à côté de la ligne du palier, dont le texte s'arrête avant elle. */
+    margin-top: calc(-1.4 * 0.7rem - 3px);
+    --wheel-size: var(--arcade-wheel);
   }
   .arcade-game {
     min-height: 100dvh;
   }
   .arcade-response .answer-wheel {
-    width: 218px;
+    width: var(--wheel-size);
   }
 }
 #arcade-statistics .arcade-stats dd {

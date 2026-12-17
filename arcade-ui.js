@@ -423,13 +423,23 @@ export class ArcadeController {
     const rings = [[0, 2, 4, 5, 7, 9, 11], ...(scope.chromatic ? [[1, 3, 6, 8, 10]] : [])];
     const controls = `<button class="icon-button" data-arcade-action="mute" aria-label="${this.state.sound ? 'Couper' : 'Activer'} le son" aria-pressed="${!this.state.sound}">${this.host.icon(this.state.sound ? 'sound' : 'mute')}</button><button class="icon-button" data-arcade-action="fullscreen" aria-label="Plein écran">${this.host.icon('fullscreen')}</button><button class="icon-button" data-arcade-action="pause" aria-label="Pause">${this.host.icon('pause')}</button>`;
     // A single complete neck stays mounted; only its viewport scrolls between questions.
-    const height =
-      globalThis.innerWidth > globalThis.innerHeight && globalThis.innerHeight <= 550
-        ? 70
-        : Math.min(180, Math.max(85, (globalThis.innerHeight || 844) * 0.19));
+    // Paysage court : le manche occupe toute la hauteur sous l'en-tête, et ses cases
+    // s'élargissent d'autant tant qu'une zone de 5 cases tient dans la colonne.
+    const vw = globalThis.innerWidth || 390,
+      vh = globalThis.innerHeight || 844,
+      shortLandscape = vw > vh && vh <= 550;
+    const height = shortLandscape
+      ? Math.min(220, Math.max(70, vh - 170))
+      : Math.min(180, Math.max(85, vh * 0.19));
+    const neckColumn =
+      vw - 32 - Math.min(260, Math.max(scope.chromatic ? 218 : 170, vh - 108)) - 16;
+    const scale = shortLandscape
+      ? Math.max(1200, Math.min((1200 * height) / 120, (neckColumn * 0.9 - 40) / 0.2063))
+      : 0;
     const minFretWidth = 40;
     const neck = miniatureNeck(this.profile, {
       height,
+      scale,
       minFretWidth,
       realistic: true,
       id: 'arcade-neck',
@@ -551,6 +561,7 @@ export class ArcadeController {
     return scrollingNeckGeometry(this.profile.tuning.length, 24, {
       height: Number(svg.dataset.neckHeight),
       realistic: true,
+      physicalScale: Number(svg.dataset.neckPhysical) || 1200,
     });
   }
   result() {
