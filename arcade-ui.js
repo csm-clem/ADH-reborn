@@ -19,7 +19,7 @@ import {
 } from './arcade-rules.js';
 import { wheelChoices } from './answer-wheel.js';
 import { noteName, notationFor, scrollingNeckGeometry } from './core.js';
-import { miniatureNeck, layoutMiniature } from './neck-view.js';
+import { miniatureNeck, layoutMiniature, noteTagSVG } from './neck-view.js';
 import { ActiveClock } from './clock.js';
 import { animateArcadeResult, recordSparks } from './result-motion-live.js';
 import { responseTimeMap } from './progress.js';
@@ -45,6 +45,7 @@ export class ArcadeController {
     this.serial = 0;
     this.frame = 0;
     this.paused = false;
+    this.effects = [];
   }
   get state() {
     return this.host.getState();
@@ -136,7 +137,10 @@ export class ArcadeController {
     if (this.phase === 'correction') {
       if (elapsed >= 600) {
         if (this.run.finished) this.finish();
-        else this.next();
+        else {
+          this.addEffect({ correct: true, target: this.target, neck: 'reveal' });
+          this.next();
+        }
       }
       return;
     }
@@ -157,6 +161,62 @@ export class ArcadeController {
     if (this.phase === 'question')
       for (const b of this.host.root.querySelectorAll('[data-arcade-answer]')) b.disabled = false;
   }
+  // Même grammaire que « Nommez ! » (pilot-ui.js) : la pastille répondue laisse un écho qui
+  // s'élargit et s'efface, sans bloquer la question suivante. Une erreur reste 500 ms à l'écran.
+  addEffect({ correct, target, value = null, neck = correct ? 'correct' : null }) {
+    const effect = {
+      id: 'arcade-echo-' + (this.effectId = (this.effectId || 0) + 1),
+      at: performance.now(),
+      delay: correct || neck === 'reveal' ? 0 : 500,
+      correct,
+      target,
+      value,
+      neck,
+    };
+    this.effects = this.effects.filter(e => performance.now() - e.at < e.delay + 560);
+    this.effects.push(effect);
+    setTimeout(() => {
+      this.effects = this.effects.filter(e => e.id !== effect.id);
+      globalThis.document
+        ?.querySelectorAll(`[data-echo-id="${effect.id}"]`)
+        .forEach(e => e.remove());
+    }, effect.delay + 560);
+  }
+  liveEffects() {
+    return this.effects.filter(e => performance.now() - e.at < e.delay + 560);
+  }
+  effectStyle(e) {
+    return `animation-delay:${e.delay - (performance.now() - e.at)}ms`;
+  }
+  wrongEchoStyle(e) {
+    const age = performance.now() - e.at;
+    return `--echo-age:${-age}ms;--echo-delay:${e.delay - age}ms`;
+  }
+  neckEchoes(g, r) {
+    return this.liveEffects()
+      .filter(e => e.neck && g.centers[e.target.fret] !== undefined)
+      .map(e => {
+        const p = e.target,
+          x = g.centers[p.fret],
+          y = g.ys[p.string],
+          style = this.effectStyle(e);
+        return `<g class="answer-echo" data-echo-id="${e.id}"><circle class="echo-dot tone-correct" data-animation-owned cx="${x}" cy="${y}" r="${r * 1.13}" fill="var(--note-correct)" style="${style}"/>${e.neck === 'correct' ? `<text class="feedback-symbol echo-symbol" data-animation-owned style="${style}" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${r * 1.3}" fill="var(--on-note)">✓</text>` : `<g class="echo-label" data-animation-owned style="${style}">${noteTagSVG(p, g, this.notation)}</g>`}</g>`;
+      })
+      .join('');
+  }
+  wheelEchoes(n, x, y) {
+    return this.liveEffects()
+      .filter(e => e.neck !== 'reveal')
+      .flatMap(e =>
+        [e.target.midi % 12 === n ? '' : null, !e.correct && e.value === n ? 'wrong' : null]
+          .filter(c => c !== null)
+          .map(
+            c =>
+              `<span aria-hidden="true" data-animation-owned class="wheel-echo ${c}" data-echo-id="${e.id}" style="left:${x}%;top:${y}%;${c ? this.wrongEchoStyle(e) : this.effectStyle(e)}">${esc(noteName(n, this.notation))}</span>`,
+          ),
+      )
+      .join('');
+  }
   answer(value, serial) {
     if (
       !this.playing ||
@@ -174,6 +234,7 @@ export class ArcadeController {
     this.phase = 'resolved';
     const bonus = resolveArcade(this.run, this.target, outcome, Math.min(ms, this.duration));
     if (correct) this.host.playNote(this.target.midi);
+    this.addEffect({ correct, target: this.target, value: timeout ? null : Number(value) });
     if (bonus.points || bonus.lives) {
       this.popup = { id: this.serial, points: bonus.points, lives: bonus.lives };
       this.host.playBonus(bonus.lives);
@@ -241,6 +302,7 @@ export class ArcadeController {
     this.phase = 'menu';
     this.paused = false;
     this.serial++;
+    this.effects = [];
   }
   bind(root) {
     const gestures = new Map();
@@ -371,7 +433,15 @@ export class ArcadeController {
       minFretWidth,
       realistic: true,
       id: 'arcade-neck',
-      points: [{ ...this.target, color: correcting ? 'var(--note-correct)' : 'var(--brand)' }],
+      points: [
+        {
+          ...this.target,
+          color: correcting ? 'var(--note-correct)' : 'var(--brand)',
+          key: 'arcade-point-' + this.serial,
+          className: 'pilot-marker',
+        },
+      ],
+      overlay: (g, r) => this.neckEchoes(g, r),
       startFret: 0,
       lastFret: 24,
       scrollable: true,
@@ -386,7 +456,7 @@ export class ArcadeController {
     )
       .map(
         ({ n, x, y }) =>
-          `<button data-arcade-answer="${n}" data-note="${n}" data-question="${this.serial}" style="left:${x}%;top:${y}%" ${correcting || this.paused || ['ready', 'transition'].includes(this.phase) ? 'disabled' : ''}>${esc(noteName(n, this.notation))}</button>`,
+          `<button data-arcade-answer="${n}" data-note="${n}" data-question="${this.serial}" style="left:${x}%;top:${y}%" ${correcting || this.paused || ['ready', 'transition'].includes(this.phase) ? 'disabled' : ''}>${esc(noteName(n, this.notation))}</button>${this.wheelEchoes(n, x, y)}`,
       )
       .join(
         '',

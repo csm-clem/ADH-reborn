@@ -42,6 +42,7 @@ Les anciennes déclarations concurrentes d’apparence des boutons ont été ret
 - `on-dark` et `accent` sont des variantes explicites de bouton-icône.
 - Hover, appui, focus clavier et désactivation sont définis une seule fois.
 - Les réponses musicales de la roue sont un composant de jeu distinct : leur cercle et leurs corrections rouge/verte ne sont pas des variantes de navigation.
+- Écho des réponses (Clément, 17 déc. 2026), commun à la roue de « Nommez ! », à celle de l'Arcade et aux boutons de position de « Retrouvez ! » : bonne réponse = anneau vert qui s'élargit et s'efface (560 ms) ; erreur = anneau rouge sur la réponse donnée, secousse sèche de 420 ms (charte, « Réponse à une question »), tenue 500 ms, puis le même écho ; la bonne réponse s'entoure de vert à côté. Sur un bouton de position, l'écho est un anneau sans texte : le libellé du bouton n'est jamais doublé. Le survol de ces boutons ne s'applique qu'à la souris (`@media (hover: hover) and (pointer: fine)`), sinon il reste collé au doigt. Rouge d'erreur `--note-wrong` : 4,5:1 sur un bouton, 3:1 sur le bois du manche, dans les quatre apparences (`tests/answer-motion.test.mjs`, recette `tools/qa/answer-motion.py`).
 
 ## États des boutons (nomenclature validée le 12 décembre 2026)
 
