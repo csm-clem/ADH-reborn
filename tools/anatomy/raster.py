@@ -8,6 +8,7 @@ toute retouche de instruments/<id>-anatomy.svg :
 
 Chromium (Playwright) dessine le SVG en entier, puis l'encode en WebP avec transparence.
 """
+
 import base64, os, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright

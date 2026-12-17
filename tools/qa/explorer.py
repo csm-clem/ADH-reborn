@@ -1,4 +1,5 @@
 """Explorer : onglet, une hauteur d'écran, « Où est… ? », Noms, défilement, retour du navigateur."""
+
 from pathlib import Path
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
@@ -19,13 +20,17 @@ class Quiet(SimpleHTTPRequestHandler):
 server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
 Thread(target=server.serve_forever, daemon=True).start()
 base = os.environ.get('ADH_BASE_URL') or f'http://127.0.0.1:{server.server_port}/'
-SEED = '''async(theme)=>{const {makeProfile}=await import('./core.js');const {initialState}=await import('./state.js');const {STATE_KEY}=await import('./release.js');localStorage.setItem(STATE_KEY,JSON.stringify({...initialState(),profile:makeProfile('guitar6'),notation:'latin',sound:false,beginnerGuide:false,theme}));}'''
+SEED = """async(theme)=>{const {makeProfile}=await import('./core.js');const {initialState}=await import('./state.js');const {STATE_KEY}=await import('./release.js');localStorage.setItem(STATE_KEY,JSON.stringify({...initialState(),profile:makeProfile('guitar6'),notation:'latin',sound:false,beginnerGuide:false,theme}));}"""
 SIZES = [(390, 844), (360, 640), (320, 568), (844, 390), (667, 375), (1280, 800)]
 THEMES = ['light', 'dark', 'accessible', 'paper']
 errors = []
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN', '/usr/bin/chromium'), headless=True, args=['--no-sandbox'])
+    browser = p.chromium.launch(
+        executable_path=os.environ.get('CHROMIUM_BIN', '/usr/bin/chromium'),
+        headless=True,
+        args=['--no-sandbox'],
+    )
     for i, (w, h) in enumerate(SIZES):
         theme = THEMES[i % len(THEMES)]
         context = browser.new_context(service_workers='block', viewport={'width': w, 'height': h})
@@ -39,18 +44,24 @@ with sync_playwright() as p:
         tab.click()
         page.locator('.explorer-page').wait_for()
         assert tab.get_attribute('aria-current') == 'page', 'onglet Explorer actif'
-        assert page.locator('.explorer-page [data-action="home"]').count() == 0, 'plus de bouton retour'
+        assert page.locator('.explorer-page [data-action="home"]').count() == 0, (
+            'plus de bouton retour'
+        )
         # Une note : toutes ses positions, jusqu'à la case 24.
         page.locator('[data-explorer-note="0"]').click()
-        assert page.locator('.explorer-neck .neck-point').count() == 12, 'Do : 12 positions sur 6 cordes'
+        assert page.locator('.explorer-neck .neck-point').count() == 12, (
+            'Do : 12 positions sur 6 cordes'
+        )
         assert '12 positions' in page.locator('.explorer-out').inner_text()
         # Une case touchée.
         hit = page.locator('.explorer-neck [data-lesson-string="5"][data-lesson-fret="0"]')
         hit.focus()
         hit.press('Enter')
-        assert 'Mi3' in page.locator('.explorer-out').inner_text(), page.locator('.explorer-out').inner_text()
+        assert 'Mi3' in page.locator('.explorer-out').inner_text(), page.locator(
+            '.explorer-out'
+        ).inner_text()
         # Tout tient sur une hauteur d'écran.
-        m = page.evaluate('''()=>{const v=document.querySelector('.explorer-neck'),svg=v.querySelector('svg'),b=v.getBoundingClientRect();
+        m = page.evaluate("""()=>{const v=document.querySelector('.explorer-neck'),svg=v.querySelector('svg'),b=v.getBoundingClientRect();
           const cells=[...svg.querySelectorAll('[data-lesson-string="0"]')];
           const shown=cells.filter(g=>{const r=g.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1}).map(g=>+g.dataset.lessonFret);
           // Case 1 cède son premier quart à la corde à vide (open-string-hit.py) : mesurée à partir de la case 2.
@@ -58,7 +69,7 @@ with sync_playwright() as p:
           const ys=[...svg.querySelectorAll('.neck-string')].map(r=>{const q=r.getBoundingClientRect();return q.top+q.height/2}).sort((a,b)=>a-b);
           const rows=ys.slice(1).map((y,i)=>y-ys[i]);
           return {doc:document.scrollingElement.scrollHeight,vh:innerHeight,last:Math.max(...shown),minW:Math.min(...widths),minRow:Math.min(...rows),
-            scrolls:v.scrollWidth>v.clientWidth,touch:getComputedStyle(v).touchAction,end:v.dataset.scrollEnd}}''')
+            scrolls:v.scrollWidth>v.clientWidth,touch:getComputedStyle(v).touchAction,end:v.dataset.scrollEnd}}""")
         assert m['doc'] <= m['vh'] + 1, f'{w}x{h} : page {m["doc"]} px pour {m["vh"]} px'
         assert m['last'] >= 5, f'{w}x{h} : cases 0 à {m["last"]} visibles'
         assert m['minW'] >= 43.5, f'{w}x{h} : case de {m["minW"]} px'
@@ -96,4 +107,6 @@ with sync_playwright() as p:
 
 server.shutdown()
 assert not errors, errors
-print('explorer: onglet, une hauteur d\'écran (6 formats, 4 apparences), Où est, Noms, défilement, retour du navigateur')
+print(
+    "explorer: onglet, une hauteur d'écran (6 formats, 4 apparences), Où est, Noms, défilement, retour du navigateur"
+)

@@ -7,11 +7,18 @@ Réglages : tools/anatomy/guitar6.json. Méthode : docs/ANIMATIONS.md (Vectorisa
 La photo sert à mesurer ; le vernis est un dégradé lisse calé sur elle, l'accastillage est
 dessiné en formes nettes (tools/anatomy/parts.py).
 """
+
 import json, math, sys
 from pathlib import Path
 import numpy as np
 import cv2
-from scipy.ndimage import binary_fill_holes, distance_transform_edt, gaussian_filter, map_coordinates, minimum_filter
+from scipy.ndimage import (
+    binary_fill_holes,
+    distance_transform_edt,
+    gaussian_filter,
+    map_coordinates,
+    minimum_filter,
+)
 import lib
 import parts
 
@@ -27,7 +34,12 @@ def dbg(name, img):
         a = img.astype(np.float32)
         if a.max() <= 1.0:
             a = a * 255
-        cv2.imwrite(str(DEBUG / f'{name}.png'), cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR) if a.ndim == 3 else np.clip(a, 0, 255).astype(np.uint8))
+        cv2.imwrite(
+            str(DEBUG / f'{name}.png'),
+            cv2.cvtColor(np.clip(a, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+            if a.ndim == 3
+            else np.clip(a, 0, 255).astype(np.uint8),
+        )
 
 
 def disk(r):
@@ -44,7 +56,9 @@ nm = CFG['neck_measure']
 (at, bt), (ab, bb) = lib.edge_lines(alpha, *nm['x'], *nm['y'])
 angle = math.degrees((math.atan(at) + math.atan(ab)) / 2)
 cx = (nm['x'][0] + nm['x'][1]) / 2
-rgb, alpha = lib.rotate(rgb, alpha, angle, (cx, float(np.polyval([(at + ab) / 2, (bt + bb) / 2], cx))))
+rgb, alpha = lib.rotate(
+    rgb, alpha, angle, (cx, float(np.polyval([(at + ab) / 2, (bt + bb) / 2], cx)))
+)
 (at, bt), (ab, bb) = lib.edge_lines(alpha, *nm['x'], *nm['y'])
 top = lambda x: at * x + bt
 bot = lambda x: ab * x + bb
@@ -55,7 +69,10 @@ SAT, VAL = hsv[..., 1] / 255, hsv[..., 2]
 flat = lib.flatten(rgb, alpha)
 if '--photo' in sys.argv:  # photo redressée, pour la page de validation du dessin
     from PIL import Image
-    Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA').save(sys.argv[sys.argv.index('--photo') + 1], quality=88)
+
+    Image.fromarray(np.dstack([np.clip(rgb, 0, 255), alpha * 255]).astype(np.uint8), 'RGBA').save(
+        sys.argv[sys.argv.index('--photo') + 1], quality=88
+    )
 print(f'redressement {angle:+.3f}°, manche haut {at:.5f}x+{bt:.2f}, bas {ab:.5f}x+{bb:.2f}')
 
 # ---------------------------------------------------------------- 2. mesures
@@ -70,13 +87,25 @@ bright = [x for x, p in seg if p > max(q for _, q in seg) - 30]
 nut = [min(bright) - 0.5, max(bright) + 0.5]
 fs = CFG['fretboard_start_search']
 # Bout de touche côté corps : première colonne de la bande du manche qui n'est plus la plaque.
-fb_start = next(x for x in range(fs[0], fs[1]) if np.median(SAT[int(top(x)) + 4 : int(bot(x)) - 4, x]) > 0.45)
+fb_start = next(
+    x for x in range(fs[0], fs[1]) if np.median(SAT[int(top(x)) + 4 : int(bot(x)) - 4, x]) > 0.45
+)
 
 Hp = lib.highpass(lib.luminance(flat))
 sc = CFG['strings']
-rng = lambda spans: np.concatenate([np.arange(a, b, 1.0) for a, b in spans]) if spans else np.array([])
+rng = lambda spans: (
+    np.concatenate([np.arange(a, b, 1.0) for a, b in spans]) if spans else np.array([])
+)
 strings = [
-    lib.fit_string(Hp, sc['xa'], sc['xb'], sc['ya'][0] + sc['ya'][1] * i, sc['yb'][0] + sc['yb'][1] * i, rng(sc['bright']), rng(sc['dark']))
+    lib.fit_string(
+        Hp,
+        sc['xa'],
+        sc['xb'],
+        sc['ya'][0] + sc['ya'][1] * i,
+        sc['yb'][0] + sc['yb'][1] * i,
+        rng(sc['bright']),
+        rng(sc['dark']),
+    )
     for i in range(sc['count'])
 ]
 
@@ -90,15 +119,30 @@ yn_ = np.polyval(np.polyfit(ii, [a * xn_ + b for a, b in strings], 1), ii)
 # sous la grave, au sillet comme sur toute la touche (ligne médiane des cordes = celle du manche).
 mid = lambda x: (at + ab) / 2 * x + (bt + bb) / 2
 yb_, yn_ = yb_ + mid(xb_) - yb_.mean(), yn_ + mid(xn_) - yn_.mean()
-print('cordes : écart aux pontets', [round(float(a * xb_ + b - y), 2) for (a, b), y in zip(strings, yb_)], 'au sillet', [round(float(a * xn_ + b - y), 2) for (a, b), y in zip(strings, yn_)])
+print(
+    'cordes : écart aux pontets',
+    [round(float(a * xb_ + b - y), 2) for (a, b), y in zip(strings, yb_)],
+    'au sillet',
+    [round(float(a * xn_ + b - y), 2) for (a, b), y in zip(strings, yn_)],
+)
 string_lines = [((n - p) / (xn_ - xb_), p - (n - p) / (xn_ - xb_) * xb_) for p, n in zip(yb_, yn_)]
 
 # Cordes effacées de la photo (inpainting) avant de relever le reste : elles creusent les bords.
 smask = np.zeros((H, W), np.uint8)
 for a, b in strings:
-    cv2.line(smask, (0, int(round(b * 16))), (W * 16, int(round((a * W + b) * 16))), 255, 3, cv2.LINE_AA, shift=4)
+    cv2.line(
+        smask,
+        (0, int(round(b * 16))),
+        (W * 16, int(round((a * W + b) * 16))),
+        255,
+        3,
+        cv2.LINE_AA,
+        shift=4,
+    )
 smask = (smask > 0) & (alpha > 0.5)
-clean = cv2.inpaint(np.clip(flat, 0, 255).astype(np.uint8), smask.astype(np.uint8), 4, cv2.INPAINT_TELEA).astype(np.float32)
+clean = cv2.inpaint(
+    np.clip(flat, 0, 255).astype(np.uint8), smask.astype(np.uint8), 4, cv2.INPAINT_TELEA
+).astype(np.float32)
 Lc = lib.luminance(clean)
 
 # Repères de touche : taches sombres rondes sur la touche.
@@ -114,9 +158,20 @@ for m, st in lib.blobs(dark, 60):
     ys_, xs_ = np.nonzero(m)
     inl.append([float(xs_.mean()), float(ys_.mean())])
 inl.sort()
-fret_of = lambda x: next(k for k in range(1, len(frets) + 1) if frets[k - 1] < x) if x < frets[0] else 1
+fret_of = lambda x: (
+    next(k for k in range(1, len(frets) + 1) if frets[k - 1] < x) if x < frets[0] else 1
+)
 inlays = [[x, y, CFG['inlays']['radius'], fret_of(x)] for x, y in inl]
-print('frettes', len(frets), 'sillet', nut, 'bout de touche', fb_start, 'repères', [(round(x), round(y), k) for x, y, r, k in inlays])
+print(
+    'frettes',
+    len(frets),
+    'sillet',
+    nut,
+    'bout de touche',
+    fb_start,
+    'repères',
+    [(round(x), round(y), k) for x, y, r, k in inlays],
+)
 
 # ---------------------------------------------------------------- 3. masques
 YY, XX = np.mgrid[0:H, 0:W]
@@ -129,13 +184,24 @@ for y in range(int(top(fb_start)) + 2, int(bot(fb_start)) - 1):
     row = SAT[y, fb_start - 25 : fb_start + 25] > 0.45
     if row.any():
         i = int(np.argmax(row))
-        end_x.append((y, fb_start - 25 + i - 0.5 + (0.45 - SAT[y, fb_start - 26 + i]) / max(1e-3, SAT[y, fb_start - 25 + i] - SAT[y, fb_start - 26 + i])))
+        end_x.append(
+            (
+                y,
+                fb_start
+                - 25
+                + i
+                - 0.5
+                + (0.45 - SAT[y, fb_start - 26 + i])
+                / max(1e-3, SAT[y, fb_start - 25 + i] - SAT[y, fb_start - 26 + i]),
+            )
+        )
 ey, ex = np.array(end_x).T.astype(float)
 pf = np.polyfit(ey, ex, 4)
 print('bout de touche, écart max', round(float(np.abs(np.polyval(pf, ey) - ex).max()), 2))
 fb_end_x = lambda y: np.polyval(pf, y)
 fretboard = strip & (XX >= fb_end_x(YY)) & (XX <= nut[0])
 neck_all = strip & (XX >= fb_end_x(YY))
+
 
 # Jonction corps/manche : là où les échancrures rejoignent le manche.
 def junction(side):
@@ -145,6 +211,8 @@ def junction(side):
         if alpha[y, x] < 0.5:
             return x
     return int(nut[0])
+
+
 x_join = min(junction('up'), junction('down'))
 head = sil & (XX > nut[1] - 0.5)
 body = sil & ~(strip & (XX > x_join)) & ~(XX > nut[0])
@@ -154,11 +222,21 @@ body = max(lib.blobs(body, 1000), key=lambda b: b[1][4])[0]
 guard = binary_fill_holes(morph(guard_white & body, cv2.MORPH_CLOSE, 3))
 guard = max(lib.blobs(guard, 1000), key=lambda b: b[1][4])[0]
 guard = morph(guard, cv2.MORPH_OPEN, 3)
-print('jonction', x_join, 'bout de touche (centre)', round(float(fb_end_x((top(fb_start) + bot(fb_start)) / 2)), 1))
+print(
+    'jonction',
+    x_join,
+    'bout de touche (centre)',
+    round(float(fb_end_x((top(fb_start) + bot(fb_start)) / 2)), 1),
+)
 
 if DEBUG:
     ov = clean.copy()
-    for m, c in ((body, (255, 0, 0)), (guard, (0, 200, 0)), (fretboard, (0, 0, 255)), (head, (255, 0, 255))):
+    for m, c in (
+        (body, (255, 0, 0)),
+        (guard, (0, 200, 0)),
+        (fretboard, (0, 0, 255)),
+        (head, (255, 0, 255)),
+    ):
         ov[m] = ov[m] * 0.5 + np.array(c) * 0.5
     dbg('masks', ov)
     dbg('clean', clean)
@@ -213,7 +291,12 @@ gc = CFG['guard']
 g = (CHROMA < gc['chroma']) & sil & ~neck_all
 bx0, by0, bx1, by1 = CFG['bridge']['plate']
 _, _, ex1_, ey1_ = CFG['bridge']['plate_ext']
-g &= ~((XX < bx0 + CFG['bridge']['cut'][0]) & (XX > bx0 - 10) & (YY > by0 - 10) & (YY < max(by1, ey1_) + 4))  # platine du chevalet
+g &= ~(
+    (XX < bx0 + CFG['bridge']['cut'][0])
+    & (XX > bx0 - 10)
+    & (YY > by0 - 10)
+    & (YY < max(by1, ey1_) + 4)
+)  # platine du chevalet
 lab_n, lab = cv2.connectedComponents(g.astype(np.uint8))
 best = np.bincount(lab[guard & g].ravel(), minlength=lab_n)
 best[0] = 0
@@ -244,7 +327,16 @@ for cx, cy in CFG['pickups']['centers']:
         q = np.array([xx, yy], float) - c
         found.append((float(q @ ax), float(q @ pe), 0.0))
     found = sorted(f_ for f_ in found if abs(f_[0]) < hl - 10)
-    print('  micro', cx, 'demi-longueur', round(hl, 1), 'demi-largeur', round(hw_, 1), 'taches', [(round(a), round(b, 1), round(r, 1)) for a, b, r in found])
+    print(
+        '  micro',
+        cx,
+        'demi-longueur',
+        round(hl, 1),
+        'demi-largeur',
+        round(hw_, 1),
+        'taches',
+        [(round(a), round(b, 1), round(r, 1)) for a, b, r in found],
+    )
     assert len(found) == CFG['pickups']['poles'], (cx, found)
     t = np.array([f[0] for f in found])
     i = np.arange(len(t))
@@ -258,9 +350,22 @@ for cx, cy in CFG['pickups']['centers']:
             half = (np.median(np.r_[prof_[:6], prof_[-6:]]) + prof_.min()) / 2
             idx = np.nonzero(prof_ < half)[0]
             rs.append((idx.max() - idx.min() + 1) * 0.25)
-    pk.append({'c': c, 'ax': ax, 'pe': pe, 'hl': hl, 'hw': hw_, 't': t0 + dt * i, 'p': float(np.median([f[1] for f in found])), 'r': rs})
+    pk.append(
+        {
+            'c': c,
+            'ax': ax,
+            'pe': pe,
+            'hl': hl,
+            'hw': hw_,
+            't': t0 + dt * i,
+            'p': float(np.median([f[1] for f in found])),
+            'r': rs,
+        }
+    )
 SATg = gaussian_filter(SATc, 1.0)
-for p in pk:  # longueur du capot : saturation le long de deux lignes parallèles à l'axe, hors des plots
+for (
+    p
+) in pk:  # longueur du capot : saturation le long de deux lignes parallèles à l'axe, hors des plots
     mid = (p['t'][0] + p['t'][-1]) / 2
     p['c'] = p['c'] + p['ax'] * mid
     p['t'] = p['t'] - mid
@@ -271,15 +376,42 @@ for p in pk:  # longueur du capot : saturation le long de deux lignes parallèle
         pr_ = map_coordinates(SATg, [Pp[:, 1], Pp[:, 0]], order=1)
         half = (np.median(pr_[np.abs(u) < 50]) + np.median(np.r_[pr_[:20], pr_[-20:]])) / 2
         idx = np.nonzero(pr_ > half)[0]
-        ends.append((u[idx.max()] - u[idx.min()]) / 2 if idx.min() > 0 and idx.max() < len(u) - 1 else np.nan)
-    p['hl'] = float(np.nanmean(ends)) + p['hw'] - math.sqrt(p['hw'] ** 2 - 12**2) if not np.isnan(ends).all() else np.nan
+        ends.append(
+            (u[idx.max()] - u[idx.min()]) / 2
+            if idx.min() > 0 and idx.max() < len(u) - 1
+            else np.nan
+        )
+    p['hl'] = (
+        float(np.nanmean(ends)) + p['hw'] - math.sqrt(p['hw'] ** 2 - 12**2)
+        if not np.isnan(ends).all()
+        else np.nan
+    )
 PK_HL = float(np.nanmedian([p['hl'] for p in pk]))
 PK_HW = float(np.median([p['hw'] for p in pk]))
 POLE_R = float(np.median(np.concatenate([p['r'] for p in pk])))
-print('micros', [(tuple(np.round(p['c'], 1)), round(math.degrees(math.atan2(-p['ax'][0], p['ax'][1])), 2)) for p in pk], 'capot', round(2 * PK_HW, 1), '×', round(2 * PK_HL, 1), 'plots r', round(POLE_R, 2), 'pas', [round(float(np.diff(p['t']).mean()), 2) for p in pk])
+print(
+    'micros',
+    [
+        (tuple(np.round(p['c'], 1)), round(math.degrees(math.atan2(-p['ax'][0], p['ax'][1])), 2))
+        for p in pk
+    ],
+    'capot',
+    round(2 * PK_HW, 1),
+    '×',
+    round(2 * PK_HL, 1),
+    'plots r',
+    round(POLE_R, 2),
+    'pas',
+    [round(float(np.diff(p['t']).mean()), 2) for p in pk],
+)
 
 screws = [refine_dark(x, y) for x, y in CFG['screws']['at']]
-print('vis', len(screws), 'écart max au réglage', round(max(math.hypot(a - x, b - y) for (a, b), (x, y) in zip(screws, CFG['screws']['at'])), 1))
+print(
+    'vis',
+    len(screws),
+    'écart max au réglage',
+    round(max(math.hypot(a - x, b - y) for (a, b), (x, y) in zip(screws, CFG['screws']['at'])), 1),
+)
 
 # Jack : plaque mesurée (axe, profil de largeur), mêmes proportions que la photo.
 jc = CFG['jack']
@@ -297,11 +429,34 @@ ys, xs = np.nonzero(jm)
 Pj = np.c_[xs, ys] - jcen
 tj, pj = Pj @ jax, Pj @ jpe
 tt = np.arange(-jL, jL + 0.01, 1.0)
-prof = np.array([max(-pj[np.abs(tj - v) < 1.5].min(), pj[np.abs(tj - v) < 1.5].max()) if (np.abs(tj - v) < 1.5).any() else 0 for v in tt])
-prof = np.clip(gaussian_filter(np.r_[prof, prof[::-1]].reshape(2, -1).mean(0), 2.0), 0, None)  # symétrique, lissé
+prof = np.array(
+    [
+        max(-pj[np.abs(tj - v) < 1.5].min(), pj[np.abs(tj - v) < 1.5].max())
+        if (np.abs(tj - v) < 1.5).any()
+        else 0
+        for v in tt
+    ]
+)
+prof = np.clip(
+    gaussian_filter(np.r_[prof, prof[::-1]].reshape(2, -1).mean(0), 2.0), 0, None
+)  # symétrique, lissé
 prof[0] = prof[-1] = 0
-JACK = {**jc, 'center': [float(jcen[0]), float(jcen[1])], 'angle': math.degrees(math.atan2(jax[1], jax[0])), 'half_length': float(jL), 'profile': [round(float(v), 2) for v in prof]}
-print('jack', np.round(jcen, 1), round(JACK['angle'], 1), 'longueur', round(2 * jL, 1), 'largeur', round(2 * prof.max(), 1))
+JACK = {
+    **jc,
+    'center': [float(jcen[0]), float(jcen[1])],
+    'angle': math.degrees(math.atan2(jax[1], jax[0])),
+    'half_length': float(jL),
+    'profile': [round(float(v), 2) for v in prof],
+}
+print(
+    'jack',
+    np.round(jcen, 1),
+    round(JACK['angle'], 1),
+    'longueur',
+    round(2 * jL, 1),
+    'largeur',
+    round(2 * prof.max(), 1),
+)
 
 # Tête : bois seul (sans clés, tiges, bagues), bord supérieur, clés de mécaniques.
 hwd = head & (CHROMA > 60) & (Lc > 80)
@@ -332,7 +487,18 @@ for bm, st in lib.blobs(kmask, 150):
 keys.sort()
 assert len(keys) == len(CFG['tuner_posts']), keys
 KRX, KRY, KANG = (float(np.median([k[i] for k in keys])) for i in (2, 3, 4))
-print('clés', [(round(k[0], 1), round(k[1], 1)) for k in keys], 'taille', round(2 * KRX, 1), '×', round(2 * KRY, 1), 'angle', round(KANG, 1), 'bord de tête pente', round(pe_[0], 4))
+print(
+    'clés',
+    [(round(k[0], 1), round(k[1], 1)) for k in keys],
+    'taille',
+    round(2 * KRX, 1),
+    '×',
+    round(2 * KRY, 1),
+    'angle',
+    round(KANG, 1),
+    'bord de tête pente',
+    round(pe_[0], 4),
+)
 posts = []
 for px, py in CFG['tuner_posts']:
     win = (slice(py - 20, py + 21), slice(px - 20, px + 21))
@@ -359,7 +525,12 @@ cv2.polylines(hwq, [np.array(CFG['arm']['path'], np.int32)], False, 1, 12)
 hwq = hwq.astype(bool)
 if DEBUG:
     ov = clean.copy()
-    for m_, c_ in ((guard_full, (0, 200, 0)), (hwq, (0, 0, 255)), (hwd, (255, 0, 255)), (kmask, (255, 255, 0))):
+    for m_, c_ in (
+        (guard_full, (0, 200, 0)),
+        (hwq, (0, 0, 255)),
+        (hwd, (255, 0, 255)),
+        (kmask, (255, 255, 0)),
+    ):
         ov[m_] = ov[m_] * 0.5 + np.array(c_) * 0.5
     dbg('masks', ov)
 
@@ -374,7 +545,9 @@ D = distance_transform_edt(bodyS)
 F = gaussian_filter(D, 25)
 gl = (SATc < 0.45) & (Lc > 70)
 keep_out = morph(guard_full, cv2.MORPH_DILATE, 4) | morph(hwq, cv2.MORPH_DILATE, 4) | neck_all
-qc, med = lib.tone_curve(F, clean, bodyS & ~morph(keep_out, cv2.MORPH_DILATE, 6) & ~gl & (D > 2), q=0.6)
+qc, med = lib.tone_curve(
+    F, clean, bodyS & ~morph(keep_out, cv2.MORPH_DILATE, 6) & ~gl & (D > 2), q=0.6
+)
 med = np.maximum.accumulate(med, 0)
 model = np.stack([np.interp(F, qc, med[:, k]) for k in range(3)], -1)
 rr = lib.rim_residual(clean, model, Qb, D, bodyS & ~keep_out, R=bc['rim'], sig_s=bc['rim_smooth'])
@@ -382,24 +555,65 @@ cd = np.r_[0, np.cumsum(np.linalg.norm(np.diff(med, axis=0), axis=1))]
 tl = np.interp(np.linspace(0, cd[-1], bc['levels'] + 1)[1:-1], cd, qc)
 col = lambda v: lib.hexcol(np.array([np.interp(v, qc, med[:, k]) for k in range(3)]))
 Fx = lib.extend(F, bodyS)
-sun = [(lib.field_fit(Fx, t, 2.0, 0.35, S, 1), col((t + (tl[i + 1] if i + 1 < len(tl) else qc[-1])) / 2)) for i, t in enumerate(tl)]
-rim = lib.overlay_levels(model, np.clip(model + rr, 0, 255), lib.extend(lib.luminance(rr), bodyS), bodyS,
-                         [4, 9, 15, 22, 30, 40, 52, 66, 82, 100, 122, -5, -11], 0.35, 1.2, 0.35, S, 1, 10)
+sun = [
+    (
+        lib.field_fit(Fx, t, 2.0, 0.35, S, 1),
+        col((t + (tl[i + 1] if i + 1 < len(tl) else qc[-1])) / 2),
+    )
+    for i, t in enumerate(tl)
+]
+rim = lib.overlay_levels(
+    model,
+    np.clip(model + rr, 0, 255),
+    lib.extend(lib.luminance(rr), bodyS),
+    bodyS,
+    [4, 9, 15, 22, 30, 40, 52, 66, 82, 100, 122, -5, -11],
+    0.35,
+    1.2,
+    0.35,
+    S,
+    1,
+    10,
+)
 amber = float(np.interp(0.6 * cd[-1], cd, qc))  # niveau à partir duquel le bois se voit
 d_amber = lib.field_fit(Fx, amber, 4.0, 0.5, S, 1)
 ys_b, xs_b = np.nonzero(bodyS & (F > amber))
-ASH = [('#b9540a', ('.1', '.16', '.22'), 90, .4, 1.6, 50, 220), ('#ffb54a', ('.1', '.16'), 40, .6, 2.2, 60, 200)]
-body_grain = lib.grain_lenses(47, w(xs_b.min()), w(xs_b.max()), lambda X: w(ys_b.min()), lambda X: w(ys_b.max()), ASH, slope=(-0.002, 0.002))
+ASH = [
+    ('#b9540a', ('.1', '.16', '.22'), 90, 0.4, 1.6, 50, 220),
+    ('#ffb54a', ('.1', '.16'), 40, 0.6, 2.2, 60, 200),
+]
+body_grain = lib.grain_lenses(
+    47,
+    w(xs_b.min()),
+    w(xs_b.max()),
+    lambda X: w(ys_b.min()),
+    lambda X: w(ys_b.max()),
+    ASH,
+    slope=(-0.002, 0.002),
+)
 # Frêne sous le vernis : fibres longues en lignes de niveau (pores sombres, quelques fils clairs),
 # par-dessus le dégradé (hors flou) ; vernis brillant = reflets doux en dégradés radiaux.
 by_, bx_ = np.nonzero(bodyS)
 BB = (w(bx_.min()), w(by_.min()), w(bx_.max()), w(by_.max()))
-ASH_LINES = [('#4a1000', '.16', '.32', 5), ('#5c1a00', '.12', '.7', 1.2), ('#ffc46a', '.13', '.45', 1.6)]
-body_grain = lib.iso_grain(47, BB, ASH_LINES, spacing=(3.0, 8.0), warp=((28.0, 110.0), (2.6, 30.0)), seg=(80.0, 320.0))
+ASH_LINES = [
+    ('#4a1000', '.16', '.32', 5),
+    ('#5c1a00', '.12', '.7', 1.2),
+    ('#ffc46a', '.13', '.45', 1.6),
+]
+body_grain = lib.iso_grain(
+    47, BB, ASH_LINES, spacing=(3.0, 8.0), warp=((28.0, 110.0), (2.6, 30.0)), seg=(80.0, 320.0)
+)
 bw_, bh_ = BB[2] - BB[0], BB[3] - BB[1]
-GLOSS = [(.46, .15, .33, .045, 9, 1.0), (.33, .9, .22, .03, 3, .8), (.12, .55, .035, .2, 4, .7), (.62, .58, .1, .03, -18, .5)]
-body_gloss = ''.join(f'<ellipse cx="{BB[0] + bw_ * gx:.1f}" cy="{BB[1] + bh_ * gy:.1f}" rx="{bw_ * rx:.1f}" ry="{bh_ * ry:.1f}" transform="rotate({ga} {BB[0] + bw_ * gx:.1f} {BB[1] + bh_ * gy:.1f})" fill="url(#ig-gloss)" opacity="{go}"/>'
-                     for gx, gy, rx, ry, ga, go in GLOSS)
+GLOSS = [
+    (0.46, 0.15, 0.33, 0.045, 9, 1.0),
+    (0.33, 0.9, 0.22, 0.03, 3, 0.8),
+    (0.12, 0.55, 0.035, 0.2, 4, 0.7),
+    (0.62, 0.58, 0.1, 0.03, -18, 0.5),
+]
+body_gloss = ''.join(
+    f'<ellipse cx="{BB[0] + bw_ * gx:.1f}" cy="{BB[1] + bh_ * gy:.1f}" rx="{bw_ * rx:.1f}" ry="{bh_ * ry:.1f}" transform="rotate({ga} {BB[0] + bw_ * gx:.1f} {BB[1] + bh_ * gy:.1f})" fill="url(#ig-gloss)" opacity="{go}"/>'
+    for gx, gy, rx, ry, ga, go in GLOSS
+)
 print('vernis', len(sun), 'paliers,', len(rim), 'reflets')
 
 # Contours principaux (contrat avec le moteur : ia-body, ia-head, ia-fb ; ia-guard).
@@ -449,63 +663,125 @@ for x, y, r, k in inlays:
 fb_cover = fb_cover.astype(bool) & fretboard
 # Bois clair : dégradé lisse le long du manche, mesuré entre les frettes (aucune tache sombre :
 # les résidus de frettes et de cordes effacées salissaient les cases).
-fb_ramp = lib.color_ramp(clean, fretboard & ~morph(fb_cover, cv2.MORPH_DILATE, 3) & ~morph(~strip, cv2.MORPH_DILATE, 3), fretboard, axis=(1, 0), deg=2)
+fb_ramp = lib.color_ramp(
+    clean,
+    fretboard & ~morph(fb_cover, cv2.MORPH_DILATE, 3) & ~morph(~strip, cv2.MORPH_DILATE, 3),
+    fretboard,
+    axis=(1, 0),
+    deg=2,
+)
 # Veinage discret : des bandes sombres larges ou trop opaques ternissent le bois clair.
-MAPLE = [('#c07a22', ('.06', '.09'), 10, 2.5, 6, 120, 260), ('#ffe2a8', ('.1', '.16'), 8, 2, 5, 100, 220),
-         ('#9a5a14', ('.1', '.15', '.2'), 70, .2, .6, 40, 180), ('#a86a20', ('.08', '.12'), 50, .12, .4, 25, 120)]
-fb_grain = lib.grain_lenses(41, w(fb_start), w(nut[0]), lambda X: top(X / S) * S, lambda X: bot(X / S) * S, MAPLE)
-hcov = headS & ~(hwd & ~morph(head & ((CHROMA < 50) | (Lc < 70)), cv2.MORPH_DILATE, 3))  # bagues, guide, fente
+MAPLE = [
+    ('#c07a22', ('.06', '.09'), 10, 2.5, 6, 120, 260),
+    ('#ffe2a8', ('.1', '.16'), 8, 2, 5, 100, 220),
+    ('#9a5a14', ('.1', '.15', '.2'), 70, 0.2, 0.6, 40, 180),
+    ('#a86a20', ('.08', '.12'), 50, 0.12, 0.4, 25, 120),
+]
+fb_grain = lib.grain_lenses(
+    41, w(fb_start), w(nut[0]), lambda X: top(X / S) * S, lambda X: bot(X / S) * S, MAPLE
+)
+hcov = headS & ~(
+    hwd & ~morph(head & ((CHROMA < 50) | (Lc < 70)), cv2.MORPH_DILATE, 3)
+)  # bagues, guide, fente
 # Même principe pour la tête (l'ombre de la jonction avec le manche et celles des bagues sont écartées).
-head_ramp = lib.color_ramp(clean, hwd & ~hcov & ~morph(~headS, cv2.MORPH_DILATE, 4) & (XX > nut[1] + 3), headS, deg=2)
+head_ramp = lib.color_ramp(
+    clean, hwd & ~hcov & ~morph(~headS, cv2.MORPH_DILATE, 4) & (XX > nut[1] + 3), headS, deg=2
+)
 hy = np.nonzero(headS)[0]
 hx = np.nonzero(headS)[1]
 HB = (w(nut[1]) - 2, w(hy.min()), w(hx.max()), w(hy.max()))
 # Érable de la tête : fibres fines et serrées, légères ondes ; bord arrondi (liseré clair, ombre
 # douce à l'intérieur) et vernis brillant.
-MAPLE_LINES = [('#9a5512', '.13', '.22', 5), ('#b0661a', '.1', '.5', 1.2), ('#fff0cc', '.2', '.35', 1.8)]
-head_grain = lib.iso_grain(43, HB, MAPLE_LINES, spacing=(2.2, 5.5), warp=((7.0, 70.0), (1.4, 20.0)), seg=(40.0, 200.0))
+MAPLE_LINES = [
+    ('#9a5512', '.13', '.22', 5),
+    ('#b0661a', '.1', '.5', 1.2),
+    ('#fff0cc', '.2', '.35', 1.8),
+]
+head_grain = lib.iso_grain(
+    43, HB, MAPLE_LINES, spacing=(2.2, 5.5), warp=((7.0, 70.0), (1.4, 20.0)), seg=(40.0, 200.0)
+)
 hw_, hh_ = HB[2] - HB[0], HB[3] - HB[1]
-head_gloss = ''.join(f'<ellipse cx="{HB[0] + hw_ * gx:.1f}" cy="{HB[1] + hh_ * gy:.1f}" rx="{hw_ * rx:.1f}" ry="{hh_ * ry:.1f}" transform="rotate({ga} {HB[0] + hw_ * gx:.1f} {HB[1] + hh_ * gy:.1f})" fill="url(#ig-gloss)" opacity="{go}"/>'
-                     for gx, gy, rx, ry, ga, go in [(.5, .42, .42, .07, 17, .9), (.75, .82, .18, .05, 4, .6)])
-head_edge = ('<use href="#ia-head" fill="none" stroke="#7a3d08" stroke-opacity=".22" stroke-width="5"/>'
-             '<use href="#ia-head" fill="none" stroke="#fff3d6" stroke-opacity=".45" stroke-width="1.1"/>')
+head_gloss = ''.join(
+    f'<ellipse cx="{HB[0] + hw_ * gx:.1f}" cy="{HB[1] + hh_ * gy:.1f}" rx="{hw_ * rx:.1f}" ry="{hh_ * ry:.1f}" transform="rotate({ga} {HB[0] + hw_ * gx:.1f} {HB[1] + hh_ * gy:.1f})" fill="url(#ig-gloss)" opacity="{go}"/>'
+    for gx, gy, rx, ry, ga, go in [
+        (0.5, 0.42, 0.42, 0.07, 17, 0.9),
+        (0.75, 0.82, 0.18, 0.05, 4, 0.6),
+    ]
+)
+head_edge = (
+    '<use href="#ia-head" fill="none" stroke="#7a3d08" stroke-opacity=".22" stroke-width="5"/>'
+    '<use href="#ia-head" fill="none" stroke="#fff3d6" stroke-opacity=".45" stroke-width="1.1"/>'
+)
 
 # Cordes : y de chaque corde au chevalet (pontets).
 string_y = [a * CFG['bridge']['hole_x'] + b for a, b in string_lines]
 
 xmin, ymin = np.nonzero(sil)[1].min(), np.nonzero(sil)[0].min()
 xmax, ymax = np.nonzero(sil)[1].max(), np.nonzero(sil)[0].max()
-vb = [math.floor(xmin * S) - 4, math.floor(ymin * S) - 4, math.ceil(xmax * S) + 4, math.ceil(ymax * S) + 4]
-A(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb[0]} {vb[1]} {vb[2] - vb[0]} {vb[3] - vb[1]}" role="img" aria-label="{CFG["label"]}">')
-A(f'<!-- {CFG["label"]} dessinée d\'après {CFG["photo"]} par tools/anatomy/guitar6.py. Sans marque. Identifiants utiles : ia-body, ia-head, ia-fb, ia-guard (contours), ia-strings, ia-frets, ia-inlays, ia-nut. -->')
+vb = [
+    math.floor(xmin * S) - 4,
+    math.floor(ymin * S) - 4,
+    math.ceil(xmax * S) + 4,
+    math.ceil(ymax * S) + 4,
+]
+A(
+    f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb[0]} {vb[1]} {vb[2] - vb[0]} {vb[3] - vb[1]}" role="img" aria-label="{CFG["label"]}">'
+)
+A(
+    f"<!-- {CFG['label']} dessinée d'après {CFG['photo']} par tools/anatomy/guitar6.py. Sans marque. Identifiants utiles : ia-body, ia-head, ia-fb, ia-guard (contours), ia-strings, ia-frets, ia-inlays, ia-nut. -->"
+)
 A('<defs>')
 for i, d in (('ia-body', d_body), ('ia-guard', d_guard), ('ia-head', d_head), ('ia-fb', d_fb)):
     A(f'<path id="{i}" d="{d}"/>')
 for i in ('body', 'guard', 'head', 'fb'):
     A(f'<clipPath id="ic-{i}"><use href="#ia-{i}"/></clipPath>')
 A(f'<clipPath id="ic-amber"><path d="{d_amber}"/></clipPath>')
-A('<filter id="if-body" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2"/></filter>')
-A('<filter id="if-rim" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".9"/></filter>')
+A(
+    '<filter id="if-body" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2"/></filter>'
+)
+A(
+    '<filter id="if-rim" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".9"/></filter>'
+)
 A(lib.ramp_svg('ig-fbwood', fb_ramp, S) + lib.ramp_svg('ig-headwood', head_ramp, S))
 # Frettes : teinte unie et reflet très fin et discret (une âme claire large sur un fond sombre
 # changeait de teinte d'une frette à l'autre selon sa position sur la grille des pixels).
-A('<linearGradient id="ig-fret" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a6156"/><stop offset=".3" stop-color="#a59e93"/><stop offset=".5" stop-color="#d4cfc6"/><stop offset=".7" stop-color="#a59e93"/><stop offset="1" stop-color="#6a6156"/></linearGradient>')
-A('<radialGradient id="ig-gloss"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>')
-A('<radialGradient id="ig-dot" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3a3632"/><stop offset=".6" stop-color="#151311"/><stop offset="1" stop-color="#080707"/></radialGradient>')
-A('<radialGradient id="ig-truss" cx=".3" cy=".45" r=".8"><stop offset="0" stop-color="#3b2a1e"/><stop offset=".6" stop-color="#160f0a"/><stop offset="1" stop-color="#0a0705"/></radialGradient>')
-A('<linearGradient id="ig-guard" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#f3f0e8"/><stop offset="1" stop-color="#e6e1d4"/></linearGradient>')
+A(
+    '<linearGradient id="ig-fret" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6a6156"/><stop offset=".3" stop-color="#a59e93"/><stop offset=".5" stop-color="#d4cfc6"/><stop offset=".7" stop-color="#a59e93"/><stop offset="1" stop-color="#6a6156"/></linearGradient>'
+)
+A(
+    '<radialGradient id="ig-gloss"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+)
+A(
+    '<radialGradient id="ig-dot" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3a3632"/><stop offset=".6" stop-color="#151311"/><stop offset="1" stop-color="#080707"/></radialGradient>'
+)
+A(
+    '<radialGradient id="ig-truss" cx=".3" cy=".45" r=".8"><stop offset="0" stop-color="#3b2a1e"/><stop offset=".6" stop-color="#160f0a"/><stop offset="1" stop-color="#0a0705"/></radialGradient>'
+)
+A(
+    '<linearGradient id="ig-guard" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#f3f0e8"/><stop offset="1" stop-color="#e6e1d4"/></linearGradient>'
+)
 A(parts.DEFS)
 A('</defs>')
 # Corps
-A(f'<g id="ia-body-art"><use href="#ia-body" fill="{col(qc[0])}"/><g clip-path="url(#ic-body)"><g filter="url(#if-body)">'
-  + ''.join(f'<path d="{d}" fill="{c}"/>' for d, c in sun) + f'</g>{body_grain}<g filter="url(#if-rim)">'
-  + ''.join(f'<path d="{d}" fill="{c}" fill-opacity="{a}"/>' for d, c, a in rim) + f'</g>{body_gloss}</g>')
-A(parts.jack_plate(JACK) + ''.join(parts.strap_button(**b_) for b_ in CFG['strap_buttons']) + '</g>')
+A(
+    f'<g id="ia-body-art"><use href="#ia-body" fill="{col(qc[0])}"/><g clip-path="url(#ic-body)"><g filter="url(#if-body)">'
+    + ''.join(f'<path d="{d}" fill="{c}"/>' for d, c in sun)
+    + f'</g>{body_grain}<g filter="url(#if-rim)">'
+    + ''.join(f'<path d="{d}" fill="{c}" fill-opacity="{a}"/>' for d, c, a in rim)
+    + f'</g>{body_gloss}</g>'
+)
+A(
+    parts.jack_plate(JACK)
+    + ''.join(parts.strap_button(**b_) for b_ in CFG['strap_buttons'])
+    + '</g>'
+)
 # Plaque : face claire, chanfrein (liseré clair puis pli noir).
-A(f'<g id="ia-guard-art"><use href="#ia-guard" fill="url(#ig-guard)"/><g clip-path="url(#ic-guard)" fill="none">'
-  f'<use href="#ia-guard" stroke="#35312d" stroke-width="{2 * (gc["bevel"] + gc["ply"]) * S:.2f}"/>'
-  f'<use href="#ia-guard" stroke="#f7f4ee" stroke-width="{2 * gc["bevel"] * S:.2f}"/></g>'
-  f'<use href="#ia-guard" fill="none" stroke="#5a1a10" stroke-opacity=".45" stroke-width=".3"/></g>')
+A(
+    f'<g id="ia-guard-art"><use href="#ia-guard" fill="url(#ig-guard)"/><g clip-path="url(#ic-guard)" fill="none">'
+    f'<use href="#ia-guard" stroke="#35312d" stroke-width="{2 * (gc["bevel"] + gc["ply"]) * S:.2f}"/>'
+    f'<use href="#ia-guard" stroke="#f7f4ee" stroke-width="{2 * gc["bevel"] * S:.2f}"/></g>'
+    f'<use href="#ia-guard" fill="none" stroke="#5a1a10" stroke-opacity=".45" stroke-width=".3"/></g>'
+)
 # Accastillage du corps : chevalet, micros, boutons, sélecteur, vis, puis le levier par-dessus.
 A('<g id="ia-hardware">' + parts.trem_bridge(CFG['bridge'], string_y))
 for p in pk:
@@ -521,26 +797,43 @@ A(parts.arm(ar['path'], ar['width'], ar['tip'], ar['tip_width']) + '</g>')
 tx0, tcy, tx1, tth = truss
 r_ = tth / 2 * S
 x0_, x1_, cy_ = w(tx0) + r_, w(tx1), w(tcy)
-truss_svg = (f'<path d="M{x0_:.2f} {cy_ - r_:.2f}C{x0_ + (x1_ - x0_) * .45:.2f} {cy_ - r_:.2f} {x1_ - (x1_ - x0_) * .2:.2f} {cy_ - r_ * .25:.2f} {x1_:.2f} {cy_:.2f}'
-             f'C{x1_ - (x1_ - x0_) * .2:.2f} {cy_ + r_ * .25:.2f} {x0_ + (x1_ - x0_) * .45:.2f} {cy_ + r_:.2f} {x0_:.2f} {cy_ + r_:.2f}A{r_:.2f} {r_:.2f} 0 0 1 {x0_:.2f} {cy_ - r_:.2f}Z" fill="url(#ig-truss)"/>'
-             f'<ellipse cx="{x0_ + r_ * .6:.2f}" cy="{cy_ - r_ * .1:.2f}" rx="{r_ * 1.1:.2f}" ry="{r_ * .35:.2f}" fill="#8a7663" fill-opacity=".28"/>')
+truss_svg = (
+    f'<path d="M{x0_:.2f} {cy_ - r_:.2f}C{x0_ + (x1_ - x0_) * 0.45:.2f} {cy_ - r_:.2f} {x1_ - (x1_ - x0_) * 0.2:.2f} {cy_ - r_ * 0.25:.2f} {x1_:.2f} {cy_:.2f}'
+    f'C{x1_ - (x1_ - x0_) * 0.2:.2f} {cy_ + r_ * 0.25:.2f} {x0_ + (x1_ - x0_) * 0.45:.2f} {cy_ + r_:.2f} {x0_:.2f} {cy_ + r_:.2f}A{r_:.2f} {r_:.2f} 0 0 1 {x0_:.2f} {cy_ - r_:.2f}Z" fill="url(#ig-truss)"/>'
+    f'<ellipse cx="{x0_ + r_ * 0.6:.2f}" cy="{cy_ - r_ * 0.1:.2f}" rx="{r_ * 1.1:.2f}" ry="{r_ * 0.35:.2f}" fill="#8a7663" fill-opacity=".28"/>'
+)
 A(f'<g id="ia-head-art">')
 for kx, ky, *_ in keys:
     ke = np.array([kx, ky])
     tt_ = (edge_y(kx) - ky) / nrm[1] + 3  # jusqu'un peu sous le bord de la tête
     A(parts.tuner_key(kx, ky, KRX, KRY, KANG, tuple(ke + nrm * tt_)))
-A(f'<use href="#ia-head" fill="url(#ig-headwood)"/><g clip-path="url(#ic-head)">{head_grain}{head_edge}{head_gloss}</g>' + truss_svg)
+A(
+    f'<use href="#ia-head" fill="url(#ig-headwood)"/><g clip-path="url(#ic-head)">{head_grain}{head_edge}{head_gloss}</g>'
+    + truss_svg
+)
 A(''.join(parts.bushing(x, y, CFG['head_hw']['bushing_r']) for x, y in posts) + '</g>')
 # Touche
-A(f'<g id="ia-neck"><use href="#ia-fb" fill="url(#ig-fbwood)"/><g clip-path="url(#ic-fb)"><g>{fb_grain}</g>')  # frettes dans la découpe
+A(
+    f'<g id="ia-neck"><use href="#ia-fb" fill="url(#ig-fbwood)"/><g clip-path="url(#ic-fb)"><g>{fb_grain}</g>'
+)  # frettes dans la découpe
 A('<g id="ia-frets">')
 for f_ in frets:
     x = w(f_)
     y0, y1 = w(top(f_)) - 0.5, w(bot(f_)) + 0.5
-    A(f'<rect x="{x - 1.0:.2f}" y="{y0:.2f}" width="2" height="{y1 - y0:.2f}" fill="#4f483f"/><rect x="{x - 0.3:.2f}" y="{y0:.2f}" width=".5" height="{y1 - y0:.2f}" fill="#d9d4ca" fill-opacity=".35"/>')
+    A(
+        f'<rect x="{x - 1.0:.2f}" y="{y0:.2f}" width="2" height="{y1 - y0:.2f}" fill="#4f483f"/><rect x="{x - 0.3:.2f}" y="{y0:.2f}" width=".5" height="{y1 - y0:.2f}" fill="#d9d4ca" fill-opacity=".35"/>'
+    )
 A('</g></g>')
-A('<g id="ia-inlays">' + ''.join(f'<circle cx="{w(x)}" cy="{w(y)}" r="{w(r)}" fill="url(#ig-dot)"/>' for x, y, r, k in inlays) + '</g>')
-A(f'<rect id="ia-nut" x="{w(nut[0])}" y="{w(top(nut[0])) - 0.4:.2f}" width="{w(nut[1] - nut[0])}" height="{w(bot(nut[0]) - top(nut[0])) + 0.8:.2f}" rx=".6" fill="#f4f0e4" stroke="#b9b09a" stroke-width=".3"/>')
+A(
+    '<g id="ia-inlays">'
+    + ''.join(
+        f'<circle cx="{w(x)}" cy="{w(y)}" r="{w(r)}" fill="url(#ig-dot)"/>' for x, y, r, k in inlays
+    )
+    + '</g>'
+)
+A(
+    f'<rect id="ia-nut" x="{w(nut[0])}" y="{w(top(nut[0])) - 0.4:.2f}" width="{w(nut[1] - nut[0])}" height="{w(bot(nut[0]) - top(nut[0])) + 0.8:.2f}" rx=".6" fill="#f4f0e4" stroke="#b9b09a" stroke-width=".3"/>'
+)
 A('</g>')
 # Cordes : ombre portée sur le bois, âme sombre, reflet fin (lisibles même en vue entière).
 # Cordes : des pontets au sillet, puis jusqu'à l'axe de leur mécanique ; guide-cordes par-dessus.
@@ -551,13 +844,16 @@ for i, (a, b) in enumerate(string_lines):
     px, py = posts[i]
     sw_ = CFG['string_widths'][i] * S
     d = f'M{w(x0)} {w(a * x0 + b)}L{w(xn)} {w(a * xn + b)}L{w(px)} {w(py)}'
-    A(f'<g data-string="{sc["count"] - i}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{d}" stroke="#2a1606" stroke-opacity=".3" stroke-width="{sw_ * 1.5:.2f}" transform="translate(0 {sw_ * .6:.2f})"/><path d="{d}" stroke="#7d848b" stroke-width="{sw_:.2f}"/><path d="{d}" stroke="#eef0f2" stroke-width="{sw_ * .35:.2f}" transform="translate(0 {-sw_ * .17:.2f})"/></g>')
+    A(
+        f'<g data-string="{sc["count"] - i}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="{d}" stroke="#2a1606" stroke-opacity=".3" stroke-width="{sw_ * 1.5:.2f}" transform="translate(0 {sw_ * 0.6:.2f})"/><path d="{d}" stroke="#7d848b" stroke-width="{sw_:.2f}"/><path d="{d}" stroke="#eef0f2" stroke-width="{sw_ * 0.35:.2f}" transform="translate(0 {-sw_ * 0.17:.2f})"/></g>'
+    )
 A('</g>')
 A(parts.string_tree(*CFG['head_hw']['string_tree']))
 A('</svg>')
 svg = '\n'.join(out)
 svg = lib.optimize_svg(svg, nd_keep=(d_body, d_guard, d_head, d_fb))
 import xml.etree.ElementTree as ET
+
 ET.fromstring(svg)  # XML strict : rendu en <img> (raster.py) et dans l'application
 dest = ROOT / f'instruments/{CFG["id"]}-anatomy.svg'
 dest.write_text(svg)

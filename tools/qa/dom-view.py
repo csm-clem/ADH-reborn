@@ -5,11 +5,12 @@ garde les nœuds à clé (donc le focus et les animations en cours), respecte le
 (`data-layout-owned`, `data-animation-owned`, `data-children-owned`, `data-dialog-owned`,
 étiquettes `.note-tag`), retire ce qui a disparu, et qu'un changement de clé de vue repart de zéro.
 """
+
 from playwright.sync_api import sync_playwright
 import os
 
 BASE = os.environ.get('ADH_BASE_URL', 'http://localhost:4173/')
-CHECKS = '''async () => {
+CHECKS = """async () => {
   const { renderView } = await import('./dom-view.js');
   const root = document.createElement('div'), out = {};
   document.body.append(root);
@@ -71,10 +72,12 @@ CHECKS = '''async () => {
   out.text = root.textContent === 'bonsoir y' && q('strong') === strong;
   root.remove();
   return out;
-}'''
+}"""
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_BIN', '/usr/bin/chromium'), args=['--no-sandbox'])
+    browser = p.chromium.launch(
+        executable_path=os.environ.get('CHROMIUM_BIN', '/usr/bin/chromium'), args=['--no-sandbox']
+    )
     page = browser.new_page()
     page.goto(BASE + 'repair.html')
     out = page.evaluate(CHECKS)

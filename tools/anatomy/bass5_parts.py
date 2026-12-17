@@ -1,6 +1,7 @@
 """Pièces propres à la basse 5 cordes, dessinées en formes nettes (docs/ANIMATIONS.md,
 Vectorisation). Coordonnées photo en entrée, SVG en coordonnées monde (photo × S) en sortie.
 Les pièces de même nature ont la même taille ; les dégradés communs viennent de parts.DEFS."""
+
 import math
 import numpy as np
 import parts
@@ -31,10 +32,12 @@ DEFS = (
 def screw_black(x, y, r):
     """Vis noire (micros, plaque de réglage de la tête) : tête bombée, empreinte cruciforme."""
     R = r * S
-    k = R * .6
+    k = R * 0.6
     a = (x * 7.3 + y * 3.1) % 90
-    return (f'<g transform="translate({w(x)} {w(y)}) rotate({f(a, 0)})"><circle r="{f(R)}" fill="url(#ib-blackscrew)" stroke="#000" stroke-width=".2"/>'
-            f'<path d="M{f(-k)} 0H{f(k)}M0 {f(-k)}V{f(k)}" stroke="#050505" stroke-width="{f(R * .24)}" stroke-linecap="round"/></g>')
+    return (
+        f'<g transform="translate({w(x)} {w(y)}) rotate({f(a, 0)})"><circle r="{f(R)}" fill="url(#ib-blackscrew)" stroke="#000" stroke-width=".2"/>'
+        f'<path d="M{f(-k)} 0H{f(k)}M0 {f(-k)}V{f(k)}" stroke="#050505" stroke-width="{f(R * 0.24)}" stroke-linecap="round"/></g>'
+    )
 
 
 def bridge(c, string_y):
@@ -43,16 +46,21 @@ def bridge(c, string_y):
     x0, y0, x1, y1 = c['plate']
     r = c['r'] * S
     X0, Y0, X1, Y1 = x0 * S, y0 * S, x1 * S, y1 * S
-    g = f'<rect x="{f(X0 + .3)}" y="{f(Y0 + .5)}" width="{f(X1 - X0)}" height="{f(Y1 - Y0)}" rx="{f(r)}" fill="#020a2a" fill-opacity=".35"/>'
+    g = f'<rect x="{f(X0 + 0.3)}" y="{f(Y0 + 0.5)}" width="{f(X1 - X0)}" height="{f(Y1 - Y0)}" rx="{f(r)}" fill="#020a2a" fill-opacity=".35"/>'
     g += f'<rect x="{f(X0)}" y="{f(Y0)}" width="{f(X1 - X0)}" height="{f(Y1 - Y0)}" rx="{f(r)}" fill="url(#ib-plate)" stroke="{EDGE}" stroke-width=".35"/>'
-    g += f'<rect x="{f(X0 + .7)}" y="{f(Y0 + .7)}" width="{f(X1 - X0 - 1.4)}" height="{f(Y1 - Y0 - 1.4)}" rx="{f(max(r - .7, .2))}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".3"/>'
+    g += f'<rect x="{f(X0 + 0.7)}" y="{f(Y0 + 0.7)}" width="{f(X1 - X0 - 1.4)}" height="{f(Y1 - Y0 - 1.4)}" rx="{f(max(r - 0.7, 0.2))}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".3"/>'
     # reflets francs du chrome : deux bandes obliques claires et une sombre, dans la platine
     cid = f'ib-plateclip{int(x0)}'
     g += f'<clipPath id="{cid}"><rect x="{f(X0)}" y="{f(Y0)}" width="{f(X1 - X0)}" height="{f(Y1 - Y0)}" rx="{f(r)}"/></clipPath><g clip-path="url(#{cid})">'
     Hh = Y1 - Y0
-    for u, wd, colr, op in ((.18, .1, '#ffffff', .75), (.32, .04, '#ffffff', .9), (.55, .16, '#6f777f', .35), (.8, .06, '#ffffff', .6)):
+    for u, wd, colr, op in (
+        (0.18, 0.1, '#ffffff', 0.75),
+        (0.32, 0.04, '#ffffff', 0.9),
+        (0.55, 0.16, '#6f777f', 0.35),
+        (0.8, 0.06, '#ffffff', 0.6),
+    ):
         xa = X0 + (X1 - X0) * u
-        g += f'<path d="M{f(xa)} {f(Y0)}l{f((X1 - X0) * wd)} 0l{f(-Hh * .25)} {f(Hh)}l{f(-(X1 - X0) * wd)} 0Z" fill="{colr}" fill-opacity="{op}"/>'
+        g += f'<path d="M{f(xa)} {f(Y0)}l{f((X1 - X0) * wd)} 0l{f(-Hh * 0.25)} {f(Hh)}l{f(-(X1 - X0) * wd)} 0Z" fill="{colr}" fill-opacity="{op}"/>'
     g += '</g>'
     lx = c['lip'] * S
     g += f'<rect x="{f(X0)}" y="{f(Y0)}" width="{f(lx - X0)}" height="{f(Y1 - Y0)}" rx="{f(r)}" fill="url(#ib-lip)" stroke="{EDGE}" stroke-width=".3"/>'
@@ -62,19 +70,24 @@ def bridge(c, string_y):
     n = len(string_y)
     for i, y in enumerate(string_y):
         # œillet de la boule de la corde, contre le rebord
-        g += f'<g transform="translate({w(ex)} {w(y)})"><ellipse rx="{w(er * .7)}" ry="{w(er)}" fill="url(#ig-chrome-d)" stroke="{EDGE}" stroke-width=".3"/><ellipse rx="{w(er * .32)}" ry="{w(er * .55)}" fill="url(#ig-hole)"/></g>'
+        g += f'<g transform="translate({w(ex)} {w(y)})"><ellipse rx="{w(er * 0.7)}" ry="{w(er)}" fill="url(#ig-chrome-d)" stroke="{EDGE}" stroke-width=".3"/><ellipse rx="{w(er * 0.32)}" ry="{w(er * 0.55)}" fill="url(#ig-hole)"/></g>'
         sx = sx0 + st * i / (n - 1)
         # vis d'intonation et ressort, du rebord au pontet
         g += f'<path d="M{w(c["lip"])} {w(y - c["spring_dy"])}H{w(sx)}" stroke="#80878d" stroke-width="{f(2.6 * S)}"/>'
-        coils = ''.join(f'M{w(xx)} {w(y - c["spring_dy"] - 3)}l{f(1.3 * S)} {f(6 * S)}' for xx in np.arange(c['lip'] + 4, sx - 1.5, 2.4))
-        g += f'<path d="{coils}" stroke="#4f565c" stroke-width="{f(.9 * S)}" stroke-linecap="round"/>'
+        coils = ''.join(
+            f'M{w(xx)} {w(y - c["spring_dy"] - 3)}l{f(1.3 * S)} {f(6 * S)}'
+            for xx in np.arange(c['lip'] + 4, sx - 1.5, 2.4)
+        )
+        g += f'<path d="{coils}" stroke="#4f565c" stroke-width="{f(0.9 * S)}" stroke-linecap="round"/>'
         # pontet : bloc, deux vis de hauteur, peigne côté manche
         top_, hh = y - sh / 2 - c['spring_dy'] / 2, sh
-        g += f'<rect x="{w(sx)}" y="{w(top_ + .6)}" width="{w(sl)}" height="{w(hh)}" rx="{f(1.8 * S)}" fill="#2b3036" fill-opacity=".35" transform="translate(.25 .35)"/>'
+        g += f'<rect x="{w(sx)}" y="{w(top_ + 0.6)}" width="{w(sl)}" height="{w(hh)}" rx="{f(1.8 * S)}" fill="#2b3036" fill-opacity=".35" transform="translate(.25 .35)"/>'
         g += f'<rect x="{w(sx)}" y="{w(top_)}" width="{w(sl)}" height="{w(hh)}" rx="{f(1.8 * S)}" fill="url(#ib-saddle)" stroke="{EDGE}" stroke-width=".3"/>'
         g += f'<path d="M{w(sx + 1.5)} {w(top_ + 1.6)}H{w(sx + sl - 1.5)}" stroke="#fff" stroke-opacity=".9" stroke-width="{f(1.1 * S)}" stroke-linecap="round"/><path d="M{w(sx + 1.5)} {w(top_ + hh - 1.4)}H{w(sx + sl - 1.5)}" stroke="#596067" stroke-opacity=".7" stroke-width="{f(1 * S)}" stroke-linecap="round"/>'
-        g += f'<circle cx="{w(sx + sl * .32)}" cy="{w(top_ + hh * .5)}" r="{w(3.6)}" fill="url(#ig-screw)" stroke="{EDGE}" stroke-width=".25"/><circle cx="{w(sx + sl * .32)}" cy="{w(top_ + hh * .5)}" r="{w(1.6)}" fill="url(#ig-hole)"/>'
-        comb = ''.join(f'M{w(sx + sl * .62 + k * 2.6)} {w(top_ + 1.6)}V{w(top_ + hh - 1.6)}' for k in range(4))
+        g += f'<circle cx="{w(sx + sl * 0.32)}" cy="{w(top_ + hh * 0.5)}" r="{w(3.6)}" fill="url(#ig-screw)" stroke="{EDGE}" stroke-width=".25"/><circle cx="{w(sx + sl * 0.32)}" cy="{w(top_ + hh * 0.5)}" r="{w(1.6)}" fill="url(#ig-hole)"/>'
+        comb = ''.join(
+            f'M{w(sx + sl * 0.62 + k * 2.6)} {w(top_ + 1.6)}V{w(top_ + hh - 1.6)}' for k in range(4)
+        )
         g += f'<path d="{comb}" stroke="#41474d" stroke-width="{f(1.1 * S)}" stroke-linecap="round"/>'
         # vis de fixation de la platine, sous la corde
         mx, mdy, mr = c['mount']
@@ -86,12 +99,14 @@ def soapbar(cx, cy, width, length, ang, screw_dt, screw_r):
     """Micro « savonnette » noir mat : capot arrondi, liseré, deux vis noires sur l'axe."""
     W_, L_ = width * S, length * S
     rr = 3.2
-    g = (f'<g transform="translate({w(cx)} {w(cy)}) rotate({f(ang, 2)})">'
-         f'<rect x="{f(-W_ / 2 - .4)}" y="{f(-L_ / 2 - .4)}" width="{f(W_ + .8)}" height="{f(L_ + .8)}" rx="{f(rr + .4)}" fill="#050611" fill-opacity=".55"/>'
-         f'<rect x="{f(-W_ / 2)}" y="{f(-L_ / 2)}" width="{f(W_)}" height="{f(L_)}" rx="{f(rr)}" fill="url(#ib-soap)" stroke="#0b0b0c" stroke-width=".35"/>'
-         f'<rect x="{f(-W_ / 2 + .9)}" y="{f(-L_ / 2 + .9)}" width="{f(W_ - 1.8)}" height="{f(L_ - 1.8)}" rx="{f(rr - .9)}" fill="url(#ib-soapsheen)"/>'
-         f'<path d="M{f(-W_ / 2 + 1)} {f(L_ / 2 - rr)}V{f(-L_ / 2 + rr)}Q{f(-W_ / 2 + 1)} {f(-L_ / 2 + 1)} {f(-W_ / 2 + rr)} {f(-L_ / 2 + 1)}H{f(W_ / 2 - rr)}" fill="none" stroke="#9a9ca1" stroke-opacity=".75" stroke-width=".45" stroke-linecap="round"/>'
-         f'<path d="M{f(W_ / 2 - 1)} {f(-L_ / 2 + rr)}V{f(L_ / 2 - rr)}Q{f(W_ / 2 - 1)} {f(L_ / 2 - 1)} {f(W_ / 2 - rr)} {f(L_ / 2 - 1)}H{f(-W_ / 2 + rr)}" fill="none" stroke="#000" stroke-opacity=".6" stroke-width=".4" stroke-linecap="round"/></g>')
+    g = (
+        f'<g transform="translate({w(cx)} {w(cy)}) rotate({f(ang, 2)})">'
+        f'<rect x="{f(-W_ / 2 - 0.4)}" y="{f(-L_ / 2 - 0.4)}" width="{f(W_ + 0.8)}" height="{f(L_ + 0.8)}" rx="{f(rr + 0.4)}" fill="#050611" fill-opacity=".55"/>'
+        f'<rect x="{f(-W_ / 2)}" y="{f(-L_ / 2)}" width="{f(W_)}" height="{f(L_)}" rx="{f(rr)}" fill="url(#ib-soap)" stroke="#0b0b0c" stroke-width=".35"/>'
+        f'<rect x="{f(-W_ / 2 + 0.9)}" y="{f(-L_ / 2 + 0.9)}" width="{f(W_ - 1.8)}" height="{f(L_ - 1.8)}" rx="{f(rr - 0.9)}" fill="url(#ib-soapsheen)"/>'
+        f'<path d="M{f(-W_ / 2 + 1)} {f(L_ / 2 - rr)}V{f(-L_ / 2 + rr)}Q{f(-W_ / 2 + 1)} {f(-L_ / 2 + 1)} {f(-W_ / 2 + rr)} {f(-L_ / 2 + 1)}H{f(W_ / 2 - rr)}" fill="none" stroke="#9a9ca1" stroke-opacity=".75" stroke-width=".45" stroke-linecap="round"/>'
+        f'<path d="M{f(W_ / 2 - 1)} {f(-L_ / 2 + rr)}V{f(L_ / 2 - rr)}Q{f(W_ / 2 - 1)} {f(L_ / 2 - 1)} {f(W_ / 2 - rr)} {f(L_ / 2 - 1)}H{f(-W_ / 2 + rr)}" fill="none" stroke="#000" stroke-opacity=".6" stroke-width=".4" stroke-linecap="round"/></g>'
+    )
     a = math.radians(ang)
     for s in (-screw_dt, screw_dt):
         g += screw_black(cx - s * math.sin(a), cy + s * math.cos(a), screw_r)
@@ -103,13 +118,15 @@ def dome_knob(x, y, r):
     à droite, lumière en haut à gauche), comme sur la photo."""
     R = r * S
     n = 48
-    circ = 2 * math.pi * R * .96
-    return (f'<g transform="translate({w(x)} {w(y)})"><circle r="{f(R + .5)}" cx=".5" cy=".4" fill="#02081f" fill-opacity=".35"/>'
-            f'<circle r="{f(R)}" fill="#8e959c" stroke="{EDGE}" stroke-width=".25"/>'
-            f'<circle r="{f(R * .96)}" fill="none" stroke="#e6e9ec" stroke-width="{f(R * .07)}" stroke-dasharray="{f(circ / n * .5, 3)} {f(circ / n * .5, 3)}"/>'
-            f'<circle r="{f(R * .9)}" fill="url(#ib-dome)"/>'
-            f'<path d="M{f(R * .08)} {f(-R * .3)}H{f(R * .4)}Q{f(R * .5)} {f(-R * .05)} {f(R * .4)} {f(R * .22)}H{f(R * .08)}Q{f(R * .16)} {f(-R * .04)} {f(R * .08)} {f(-R * .3)}Z" fill="url(#ib-refl)"/>'
-            f'<path d="M{f(-R * .62)} {f(-R * .2)}C{f(-R * .5)} {f(-R * .62)} {f(-R * .05)} {f(-R * .74)} {f(R * .3)} {f(-R * .6)}C{f(-R * .1)} {f(-R * .52)} {f(-R * .42)} {f(-R * .42)} {f(-R * .62)} {f(-R * .2)}Z" fill="#fff" fill-opacity=".9"/></g>')
+    circ = 2 * math.pi * R * 0.96
+    return (
+        f'<g transform="translate({w(x)} {w(y)})"><circle r="{f(R + 0.5)}" cx=".5" cy=".4" fill="#02081f" fill-opacity=".35"/>'
+        f'<circle r="{f(R)}" fill="#8e959c" stroke="{EDGE}" stroke-width=".25"/>'
+        f'<circle r="{f(R * 0.96)}" fill="none" stroke="#e6e9ec" stroke-width="{f(R * 0.07)}" stroke-dasharray="{f(circ / n * 0.5, 3)} {f(circ / n * 0.5, 3)}"/>'
+        f'<circle r="{f(R * 0.9)}" fill="url(#ib-dome)"/>'
+        f'<path d="M{f(R * 0.08)} {f(-R * 0.3)}H{f(R * 0.4)}Q{f(R * 0.5)} {f(-R * 0.05)} {f(R * 0.4)} {f(R * 0.22)}H{f(R * 0.08)}Q{f(R * 0.16)} {f(-R * 0.04)} {f(R * 0.08)} {f(-R * 0.3)}Z" fill="url(#ib-refl)"/>'
+        f'<path d="M{f(-R * 0.62)} {f(-R * 0.2)}C{f(-R * 0.5)} {f(-R * 0.62)} {f(-R * 0.05)} {f(-R * 0.74)} {f(R * 0.3)} {f(-R * 0.6)}C{f(-R * 0.1)} {f(-R * 0.52)} {f(-R * 0.42)} {f(-R * 0.42)} {f(-R * 0.62)} {f(-R * 0.2)}Z" fill="#fff" fill-opacity=".9"/></g>'
+    )
 
 
 def key_path(prof, nd=2):
@@ -118,6 +135,7 @@ def key_path(prof, nd=2):
     up = [(t, -h) for t, h in prof]
     lo = [(t, h) for t, h in prof[::-1]]
     from lib import fit_closed, gsmooth, resample
+
     P, hh = resample(np.array(up + lo, float), 0.5, True)
     return fit_closed(gsmooth(P, 1.2, hh, True), 0.15, nd, S)
 
@@ -132,7 +150,7 @@ def bass_key(tip, base, prof, inner, collar):
     sw = prof[-1][1]
     g = f'<g transform="translate({w(tx)} {w(ty)}) rotate({f(ang, 2)})">'
     # tige (cylindre chromé) jusque sous la tête
-    g += f'<rect x="{w(t_end - 2)}" y="{w(-sw * .8)}" width="{w(L - t_end + 2)}" height="{w(sw * 1.6)}" fill="url(#ib-shaft)" stroke="{EDGE}" stroke-width=".3" transform="rotate(0)"/>'
+    g += f'<rect x="{w(t_end - 2)}" y="{w(-sw * 0.8)}" width="{w(L - t_end + 2)}" height="{w(sw * 1.6)}" fill="url(#ib-shaft)" stroke="{EDGE}" stroke-width=".3" transform="rotate(0)"/>'
     for ct, cw in collar:
         g += f'<rect x="{w(ct - 2.2)}" y="{w(-cw)}" width="{w(4.4)}" height="{w(2 * cw)}" rx="{w(1.4)}" fill="url(#ig-chrome-d)" stroke="{EDGE}" stroke-width=".3"/>'
     d = key_path(prof)
@@ -146,6 +164,7 @@ def bass_key(tip, base, prof, inner, collar):
 def truss_cover(P, screws, screw_r):
     """Plaque de réglage du manche (noire, à peine plus claire que la tête) et ses trois vis."""
     from lib import fit_closed
+
     d = fit_closed(np.array(P, float), 0.2, 2, S)
     g = f'<path d="{d}" fill="#18191b" stroke="#3a3c40" stroke-width=".3"/>'
     return g + ''.join(screw_black(x, y, screw_r) for x, y in screws)
