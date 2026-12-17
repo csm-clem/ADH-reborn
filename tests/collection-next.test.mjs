@@ -63,7 +63,7 @@ test('Feel Good Inc replaces Cantaloupe in assignments but preserves old acquire
   const r = rewardFor(melodyById('feel-good-inc'));
   assert.equal(r.step, 60 / 139);
   assert.equal(r.events[0].midi, 27);
-  assert.ok(r.events.every(e => e.voice === 'bass-electric'));
+  assert.ok(r.events.every(e => e.voice === 'pbass'));
   const old = {
     id: 'music-cantaloupe-island',
     musicId: 'cantaloupe-island',

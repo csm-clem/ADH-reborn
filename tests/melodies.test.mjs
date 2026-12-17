@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeProfile, INSTRUMENTS, neckGeometry } from '../core.js';
 import { pilotPlan } from '../pilot.js';
 import { melodyFor } from '../melodies.js';
-import { voiceCutoff } from '../sound.js';
+import { voiceCutoff, PLAYBACK_CUTOFF } from '../sound.js';
 test('Every sourced excerpt uses only exact pitches and positions from its exercise, under the thirty-response cap', () => {
   for (const instrument of INSTRUMENTS)
     for (const module of pilotPlan(makeProfile(instrument.id)).modules) {
@@ -37,10 +37,11 @@ test('Inlays use the middle of fret spaces and double dots at octaves, with none
   assert.equal(g.inlays.filter(p => p.fret === 3).length, 1);
   assert.ok(g.inlays.every(p => p.fret > 0 && p.x === (g.frets[p.fret - 1] + g.frets[p.fret]) / 2));
 });
-test('Acoustic filtering is warmer and clean electric filtering brighter throughout the guitar range', () => {
+test('Loudness is weighed on a narrower band for basses; playback leaves the modelled timbre open', () => {
   for (const hz of [82.4, 110, 220, 330, 660]) {
-    assert.ok(voiceCutoff(hz, 'guitar-acoustic') < voiceCutoff(hz, 'guitar-clean'));
-    assert.ok(voiceCutoff(hz, 'guitar-clean') > Math.min(8500, hz * 36));
-    assert.ok(voiceCutoff(hz, 'guitar-acoustic') < Math.min(8500, hz * 36));
+    assert.ok(voiceCutoff(hz, 'pbass') <= 6500 && voiceCutoff(hz, 'strat') <= 12000);
+    assert.equal(voiceCutoff(hz, 'jbass'), voiceCutoff(hz, 'bass-electric'));
+    assert.ok(voiceCutoff(hz, 'folk') > Math.min(8500, hz * 36));
   }
+  assert.ok(PLAYBACK_CUTOFF >= 12000);
 });

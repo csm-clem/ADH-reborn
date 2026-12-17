@@ -13,13 +13,7 @@ import { initialPilotStore, validatePilotStore, questionsFor } from '../pilot.js
 import { personalRecord } from '../results.js';
 import { reviewRecommendation } from '../navigation-rules.js';
 import { progressView } from '../progress.js';
-import {
-  electricString,
-  pluckedString,
-  drivenString,
-  calibrateVoice,
-  audiblePower,
-} from '../sound.js';
+import { renderNote, calibrateVoice, audiblePower, VOICE_OPTIONS } from '../sound.js';
 import { createAudioService } from '../services/audio-service.js';
 const profile = makeProfile('guitar6'),
   catalog = betaCatalog(profile);
@@ -203,22 +197,15 @@ test('The full progress board has 25 positions per string and no scope selector'
   assert.doesNotMatch(html, /beta-stats/);
 });
 test('Playback calibration brings different timbres close in audible attack power without clipping', () => {
-  let seed = 23;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  for (const hz of [30.9, 41.2, 82.4, 164.8, 329.6]) {
-    const dB = [];
-    for (const voice of ['guitar-acoustic', 'guitar-clean', 'guitar-driven', 'bass-electric']) {
-      const raw =
-        voice === 'guitar-acoustic'
-          ? pluckedString(hz, 22050, 1.8, rand)
-          : voice === 'guitar-driven'
-            ? drivenString(hz, 22050, 1.8, rand)
-            : electricString(hz, 22050, 1.8, voice, rand);
-      const pcm = calibrateVoice(raw, 22050, hz, voice);
+  for (const midi of [23, 28, 40, 52, 64]) {
+    const hz = 440 * 2 ** ((midi - 69) / 12),
+      dB = [];
+    for (const [voice] of VOICE_OPTIONS) {
+      const pcm = calibrateVoice(renderNote(voice, midi, 22050, 1.8), 22050, hz, voice);
       assert.ok(pcm.every(x => Number.isFinite(x) && Math.abs(x) <= 0.921));
       dB.push(20 * Math.log10(audiblePower(pcm, 22050, hz, voice)));
     }
-    assert.ok(Math.max(...dB) - Math.min(...dB) < 4, JSON.stringify({ hz, dB }));
+    assert.ok(Math.max(...dB) - Math.min(...dB) < 4, JSON.stringify({ midi, dB }));
   }
 });
 test('Foreground unmuted audio remains warm; mute, background and disposal disconnect warmth', async () => {

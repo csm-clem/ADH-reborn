@@ -1,12 +1,5 @@
 import { frequency } from '../core.js';
-import {
-  electricString,
-  drivenString,
-  acousticString,
-  instrumentVoice,
-  voiceCutoff,
-  calibrateVoice,
-} from '../sound.js';
+import { renderNote, instrumentVoice, calibrateVoice, PLAYBACK_CUTOFF } from '../sound.js';
 
 /** One engine per application. The factory exists for isolated tests, never per question. */
 export function createAudioService({
@@ -167,12 +160,7 @@ export function createAudioService({
     if (hz > audio.sampleRate / 4) return null;
     const key = `${voice}:${midi}:${audio.sampleRate}`;
     if (!soundCache.has(key) || soundCache.get(key).seconds < seconds) {
-      const samples =
-          voice === 'guitar-acoustic'
-            ? acousticString(hz, audio.sampleRate, seconds)
-            : voice === 'guitar-driven'
-              ? drivenString(hz, audio.sampleRate, seconds)
-              : electricString(hz, audio.sampleRate, seconds, voice),
+      const samples = renderNote(voice, midi, audio.sampleRate, seconds),
         buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
       calibrateVoice(samples, audio.sampleRate, hz, voice);
       buffer.copyToChannel(samples, 0);
@@ -230,7 +218,7 @@ export function createAudioService({
       filter = audio.createBiquadFilter();
     source.buffer = buffer;
     filter.type = 'lowpass';
-    filter.frequency.value = voiceCutoff(hz, voice);
+    filter.frequency.value = Math.min(PLAYBACK_CUTOFF, audio.sampleRate * 0.45);
     filter.Q.value = 0.5;
     gain.gain.value = level;
     source.connect(filter);

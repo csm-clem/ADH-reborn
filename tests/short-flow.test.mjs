@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeProfile, neckGeometry } from '../core.js';
 import { PilotController } from '../pilot-ui.js';
 import { pilotPlan, practiceActivities, questionsFor } from '../pilot.js';
-import { electricString, instrumentVoice } from '../sound.js';
+import { renderNote, instrumentVoice } from '../sound.js';
 test('Dots sit on the right third and labels on the left third of their own fret', () => {
   const g = neckGeometry(6, 4);
   for (let f = 0; f <= 4; f++) {
@@ -45,10 +45,10 @@ test('Wrong answers make no sound, add no retry question and keep a real wrong p
   assert.equal(c.session.events[0].automaticAids.length, 0);
 });
 test('Clean guitar is the default and bass automatically chooses a distinct bounded plucked timbre', () => {
-  assert.equal(instrumentVoice('guitar7'), 'guitar-clean');
-  assert.equal(instrumentVoice('bass5'), 'bass-electric');
-  const a = electricString(110, 22050, 0.8, 'guitar-clean', () => 0.5),
-    b = electricString(110, 22050, 0.8, 'bass-electric', () => 0.5);
+  assert.equal(instrumentVoice('guitar7'), 'strat');
+  assert.equal(instrumentVoice('bass5'), 'pbass');
+  const a = renderNote('strat', 45, 22050, 0.8),
+    b = renderNote('pbass', 45, 22050, 0.8);
   assert.ok(a.every(n => Number.isFinite(n) && Math.abs(n) <= 0.81));
   assert.ok(b.every(n => Number.isFinite(n) && Math.abs(n) <= 0.81));
   assert.notDeepEqual(a.slice(300, 600), b.slice(300, 600));

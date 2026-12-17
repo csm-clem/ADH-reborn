@@ -4,13 +4,7 @@ import { makeProfile, neckGeometry, fitNeck } from '../core.js';
 import { positionProgress, scrollbarThumb, progressView } from '../progress.js';
 import { PilotController } from '../pilot-ui.js';
 import { initialState, preferences } from '../state.js';
-import {
-  acousticString,
-  drivenString,
-  pluckedString,
-  calibrateVoice,
-  audiblePower,
-} from '../sound.js';
+import { renderNote, calibrateVoice, audiblePower } from '../sound.js';
 import { catalogMelodies, melodyById } from '../melodies.js';
 import { betaCatalog } from '../beta-catalog.js';
 import { rewardFor } from '../reward-music.js';
@@ -159,26 +153,19 @@ test('Revised musical timelines retain exact bar totals, register and requested 
   );
   assert.equal(rewardFor(melodyById('rainbow')).step, 60 / 156);
 });
-test('Warm acoustic and cabinet distortion produce finite calibrated voices across the instrument range', () => {
-  const rng = () => {
-    let n = 1;
-    return () => (n = (n * 16807) % 2147483647) / 2147483647;
-  };
-  for (const hz of [65.406, 110, 329.628]) {
-    const powers = [];
-    for (const [voice, synth] of [
-      ['guitar-acoustic', acousticString],
-      ['guitar-driven', drivenString],
-    ]) {
-      const pcm = calibrateVoice(synth(hz, 22050, 1.8, rng()), 22050, hz, voice);
+test('Acoustic, nylon and overdriven voices stay finite and equally loud across the guitar range', () => {
+  for (const midi of [36, 45, 64]) {
+    const hz = 440 * 2 ** ((midi - 69) / 12),
+      powers = [];
+    for (const voice of ['classical', 'folk', 'lespaul']) {
+      const pcm = calibrateVoice(renderNote(voice, midi, 22050, 1.8), 22050, hz, voice);
       assert.equal(pcm.length, 39690);
       assert.ok(pcm.every(v => Number.isFinite(v) && Math.abs(v) < 1));
       powers.push(audiblePower(pcm, 22050, hz, voice));
     }
-    assert.ok(Math.abs(20 * Math.log10(powers[0] / powers[1])) < 1);
+    assert.ok(Math.max(...powers) / Math.min(...powers) < 10 ** (1 / 20));
   }
-  const a = acousticString(110, 22050, 1, rng()),
-    wire = pluckedString(110, 22050, 1, rng());
+  // Nylon plucked with the fingers: a rounder note than steel struck with a pick.
   const harmonic = (pcm, n) => {
     let x = 0,
       y = 0;
@@ -189,5 +176,7 @@ test('Warm acoustic and cabinet distortion produce finite calibrated voices acro
     }
     return Math.hypot(x, y);
   };
-  assert.ok(harmonic(a, 1) / harmonic(a, 5) > harmonic(wire, 1) / harmonic(wire, 5));
+  const nylon = renderNote('classical', 45, 22050, 1),
+    steel = renderNote('folk', 45, 22050, 1);
+  assert.ok(harmonic(nylon, 1) / harmonic(nylon, 5) > harmonic(steel, 1) / harmonic(steel, 5));
 });

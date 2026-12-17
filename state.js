@@ -1,5 +1,6 @@
 import { makeProfile, pitchLabel } from './core.js';
 import { emptyGuidance, guidanceState } from './guidance.js';
+import { LEGACY_VOICES, isVoice } from './sound.js';
 import { DATA_EPOCH, STATE_KEY, PILOT_KEY, CHANNEL } from './release.js';
 export function initialState() {
   return {
@@ -32,12 +33,9 @@ export function preferences(value) {
   state.guidance = guidanceState(value.guidance);
   if (typeof value.positionButtons === 'boolean') state.positionButtons = value.positionButtons;
   if (typeof value.sound === 'boolean') state.sound = value.sound;
-  if (
-    ['auto', 'guitar-acoustic', 'guitar-clean', 'guitar-driven', 'bass-electric'].includes(
-      value.voice,
-    )
-  )
-    state.voice = value.voice;
+  // Anciens sons (avant le 17 déc. 2026) remplacés par l'instrument le plus proche.
+  const voice = LEGACY_VOICES[value.voice] || value.voice;
+  if (voice === 'auto' || isVoice(voice)) state.voice = voice;
   if (value.collection && typeof value.collection === 'object') {
     for (const [key, allowed] of Object.entries({
       category: ['all', 'landmarks', 'fluency', 'music'],
@@ -74,9 +72,8 @@ export function validateState(value) {
     throw new Error('Cette sauvegarde ne correspond pas à la version de test actuelle.');
   if (
     value.voice !== undefined &&
-    !['auto', 'guitar-acoustic', 'guitar-clean', 'guitar-driven', 'bass-electric'].includes(
-      value.voice,
-    )
+    value.voice !== 'auto' &&
+    !isVoice(LEGACY_VOICES[value.voice] || value.voice)
   )
     throw new Error('Son invalide dans la sauvegarde.');
   if (value.accidentals !== undefined && !['sharp', 'flat', 'mixed'].includes(value.accidentals))
