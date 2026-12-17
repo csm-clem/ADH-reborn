@@ -53,6 +53,8 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
 - `game-controls.py` : commandes des deux vrais modes de jeu.
 - `open-string-hit.py` : la zone à toucher des cordes à vide déborde sur le premier quart de la case 1
   (exercice, leçon, Explorer ; 320×568, 390×844, 844×390), vrai toucher à droite du sillet dans la leçon.
+- `dom-view.py` : moteur de rendu `dom-view.js` (identité des nœuds à clé, focus, cinq exceptions
+  `data-*-owned`, remise à zéro au changement de vue).
 - `card-skins*.py` : cartes à collectionner (thèmes, dispositions, toucher, hors ligne).
 - `refinement-v028.py` : géométrie du manche sur neuf configurations, roues, réponses rapides,
   progrès.
