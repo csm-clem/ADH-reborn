@@ -57,6 +57,7 @@ import {
   score,
   scrollingNeckGeometry,
   neckHitBox,
+  neckHitSpan,
 } from './core.js';
 import {
   NATURAL_PITCHES,
@@ -71,11 +72,7 @@ import {
 } from './pilot.js';
 import { ActiveClock } from './clock.js';
 import { storageService } from './services/storage-service.js';
-const esc = value =>
-  String(value).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 const equal = (a, b) => a && b && a.string === b.string && a.fret === b.fret;
 const spot = (p, profile) =>
   `corde ${profile.tuning.length - p.string}, ${p.fret ? 'case ' + p.fret : 'à vide'}`;
@@ -1600,8 +1597,8 @@ export class PilotController {
               this.session.stage === 'practice' &&
               q?.mode === 'name' &&
               (this.tutorial ? this.tutorial.marks.some(m => equal(m, p)) : equal(q.target, p)),
-            left = fret ? g.frets[fret - 1] : 0,
-            width = fret ? g.frets[fret] - left : g.nut;
+            [left, right] = neckHitSpan(g, fret),
+            width = right - left;
           return `<g data-view-key="cell-${string}-${fret}" class="fret-hit selectable" role="button" tabindex="${discovery && this.session.discoveryDone ? -1 : 0}" aria-disabled="${discovery && this.session.discoveryDone ? true : false}" data-pilot-string="${string}" data-pilot-fret="${fret}" aria-label="Corde ${count - string}, ${fret ? 'case ' + fret : 'à vide'}"><rect x="${left}" y="${box.y}" width="${width}" height="${box.height}" fill="transparent"/><circle class="keyboard-hint" cx="${x}" cy="${y}" r="4.5" fill="none" stroke="var(--neck-ink)" stroke-width="1"/>${demo || requested ? `<circle class="pilot-marker ${demo ? (demo.wrong ? 'tone-wrong' : 'tone-correct') : 'tone-neutral'}" data-view-key="${requested ? esc(q.id || 'question') : 'demo-' + string + '-' + fret}" cx="${x}" cy="${y}" r="3.8" fill="${demo ? demo.color : 'var(--note-neutral)'}"/>${demo ? this.noteTag(p, g) : ''}` : ''}</g>`;
         }),
       )

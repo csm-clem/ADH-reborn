@@ -8,6 +8,7 @@ await rm(dest, { recursive: true, force: true });
 await mkdir(dest, { recursive: true });
 for (const file of [
   'rating.js',
+  'html.js',
   'mastery.js',
   'trajectory.js',
   'explorer.js',

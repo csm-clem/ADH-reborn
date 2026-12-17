@@ -53,7 +53,8 @@ with sync_playwright() as p:
         m = page.evaluate('''()=>{const v=document.querySelector('.explorer-neck'),svg=v.querySelector('svg'),b=v.getBoundingClientRect();
           const cells=[...svg.querySelectorAll('[data-lesson-string="0"]')];
           const shown=cells.filter(g=>{const r=g.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1}).map(g=>+g.dataset.lessonFret);
-          const widths=cells.filter(g=>+g.dataset.lessonFret>0).map(g=>g.getBoundingClientRect().width);
+          // Case 1 cède son premier quart à la corde à vide (open-string-hit.py) : mesurée à partir de la case 2.
+          const widths=cells.filter(g=>+g.dataset.lessonFret>1).map(g=>g.getBoundingClientRect().width);
           const ys=[...svg.querySelectorAll('.neck-string')].map(r=>{const q=r.getBoundingClientRect();return q.top+q.height/2}).sort((a,b)=>a-b);
           const rows=ys.slice(1).map((y,i)=>y-ys[i]);
           return {doc:document.scrollingElement.scrollHeight,vh:innerHeight,last:Math.max(...shown),minW:Math.min(...widths),minRow:Math.min(...rows),

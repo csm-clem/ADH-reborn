@@ -1,11 +1,7 @@
 import { miniatureNeck } from './neck-view.js';
 import { noteName, pitchLabel } from './core.js';
 import { APP_NAME } from './release.js';
-const esc = v =>
-  String(v).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 export const seconds = ms =>
   ms === null
     ? '—'

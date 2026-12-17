@@ -6,11 +6,7 @@ import { betaCatalog } from './beta-catalog.js';
 import { rewardFor } from './reward-music.js';
 import { notationFor } from './core.js';
 import { termify, firstUse } from './tips.js';
-const esc = v =>
-  String(v ?? '').replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 export function matchesCollectionFilter(def, filter) {
   return (
     filter === 'all' ||

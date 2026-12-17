@@ -1,4 +1,5 @@
 import { noteName, pitchLabel } from './core.js';
+import { esc } from './html.js';
 
 /*
  * Tutoriel avant exercice (aperçu « Nommer », décisions A–E du 15 déc. 2026).
@@ -7,11 +8,6 @@ import { noteName, pitchLabel } from './core.js';
  * « Passer » est visible dès la première seconde ; le bouton « ? » de l'en-tête le relance.
  * Couleurs : jetons --guide-* (exercise-tutorial.css), définis dans les 4 apparences.
  */
-const esc = v =>
-  String(v).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
 const STEP_MS = { pastille: 2600, wheel: 3000, octave: 4200 };
 const reducedMotion = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 

@@ -24,12 +24,8 @@ import { ActiveClock } from './clock.js';
 import { animateArcadeResult, recordSparks } from './result-motion-live.js';
 import { responseTimeMap } from './progress.js';
 import { firstUse } from './tips.js';
+import { esc } from './html.js';
 
-const esc = s =>
-  String(s).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
 const labels = {
   'zones-natural': 'Zones · Notes naturelles',
   'zones-chromatic': 'Zones · Notes chromatiques',

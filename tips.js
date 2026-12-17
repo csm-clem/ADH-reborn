@@ -5,6 +5,7 @@
  * Les écrans signalent des faits ; ce module décide de l'aide.
  */
 import { anchorRect, placeBubble } from './product-tour.js';
+import { esc } from './html.js';
 
 /** Hypothèses de départ, à régler après le playtest (une seule table). */
 export const TIP_BUDGET = Object.freeze({
@@ -108,12 +109,6 @@ export function tipDue(entry, tip) {
 export function firstUse({ title, text, button = '', icon = '', className = '' }) {
   return `<section class="panel first-use ${className}">${icon ? `<span class="first-use-icon" aria-hidden="true">${icon}</span>` : ''}<div><h2>${title}</h2><p>${text}</p>${button}</div></section>`;
 }
-
-const esc = v =>
-  String(v).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
 
 export class TipLayer {
   /**
