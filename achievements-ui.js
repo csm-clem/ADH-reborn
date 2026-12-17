@@ -7,6 +7,7 @@ import { rewardFor } from './reward-music.js';
 import { notationFor } from './core.js';
 import { termify, firstUse } from './tips.js';
 import { esc } from './html.js';
+import { segmentedControl, slideSegmentedAcross } from './ui-actions.js';
 export function matchesCollectionFilter(def, filter) {
   return (
     filter === 'all' ||
@@ -25,6 +26,10 @@ const categories = [
   ['landmarks', 'Étapes'],
   ['fluency', 'Vitesse'],
   ['music', 'Musiques'],
+];
+const LAYOUTS = [
+  ['list', 'Détaillée'],
+  ['album', 'Album'],
 ];
 export class AchievementsController {
   constructor(host) {
@@ -107,7 +112,7 @@ export class AchievementsController {
     const next = defs
       .filter(d => !d.obtained)
       .sort((a, b) => b.progress.percent - a.progress.percent)[0];
-    return `${this.notice ? `<p class="notice" role="status">${esc(this.notice)}</p>` : ''}<div class="page-heading collection-heading"><div><h1>Mes succès.</h1><p>${esc(this.pilot.profile.label)}</p></div></div><section class="collection-overview panel"><div class="collection-tabs" role="group" aria-label="Collections">${categories.map(([id, title]) => `<button class="button ${category === id ? 'primary' : 'quiet-button'}" data-success-action="category" data-value="${id}" aria-pressed="${category === id}">${title}</button>`).join('')}</div><div class="collection-count"><strong>${count}<small>/ ${defs.length}</small></strong><span>cartes collectionnées</span></div><progress max="${defs.length || 1}" value="${count}" aria-label="${count} succès sur ${defs.length}"></progress></section>${next && !this.catalogue.some(d => d.obtained) ? firstUse({ className: 'is-lead collection-first', icon: this.host.icon('cards'), title: 'Votre collection commence ici', text: `Première carte à gagner : « ${esc(next.title)} ». Le défi : ${esc((next.checks[0]?.label || '').replace(/^./, c => c.toLowerCase()))}.`, button: `<button class="button primary" data-success-action="try" data-id="${next.id}">Essayer ce défi →</button>` }) : next ? `<section class="collection-next"><div><small>Votre prochain défi</small><strong>${esc(next.title)}</strong></div><button class="button quiet-button compact" data-success-action="try" data-id="${next.id}">Essayer ${this.host.icon('arrow')}</button></section>` : ''}<section class="collection-toolbar" aria-label="Présentation de la collection"><label>Afficher<select data-success-pref="filter">${[
+    return `${this.notice ? `<p class="notice" role="status">${esc(this.notice)}</p>` : ''}<div class="page-heading collection-heading"><div><h1>Mes succès.</h1><p>${esc(this.pilot.profile.label)}</p></div></div><section class="collection-overview panel"><div class="collection-tabs">${segmentedControl({ attribute: 'data-success-action', action: 'category', label: 'Collections', value: category, options: categories })}</div><div class="collection-count"><strong>${count}<small>/ ${defs.length}</small></strong><span>cartes collectionnées</span></div><progress max="${defs.length || 1}" value="${count}" aria-label="${count} succès sur ${defs.length}"></progress></section>${next && !this.catalogue.some(d => d.obtained) ? firstUse({ className: 'is-lead collection-first', icon: this.host.icon('cards'), title: 'Votre collection commence ici', text: `Première carte à gagner : « ${esc(next.title)} ». Le défi : ${esc((next.checks[0]?.label || '').replace(/^./, c => c.toLowerCase()))}.`, button: `<button class="button primary" data-success-action="try" data-id="${next.id}">Essayer ce défi →</button>` }) : next ? `<section class="collection-next"><div><small>Votre prochain défi</small><strong>${esc(next.title)}</strong></div><button class="button quiet-button compact" data-success-action="try" data-id="${next.id}">Essayer ${this.host.icon('arrow')}</button></section>` : ''}<section class="collection-toolbar" aria-label="Présentation de la collection"><label>Afficher<select data-success-pref="filter">${[
       ['all', 'Tous'],
       ['missing', 'À faire'],
       ['started', 'En cours'],
@@ -122,7 +127,7 @@ export class AchievementsController {
       .map(([v, t]) => `<option value="${v}" ${prefs.sort === v ? 'selected' : ''}>${t}</option>`)
       .join(
         '',
-      )}</select></label><button class="button quiet-button compact" data-success-action="layout" aria-pressed="${prefs.layout === 'album'}">${prefs.layout === 'album' ? 'Vue détaillée' : 'Vue Album'}</button></section><section class="stage collection-stage" aria-label="Album de cartes"><div class="achievement-grid ${prefs.layout === 'album' ? 'is-album' : ''}">${visible.length ? visible.map(d => (prefs.layout === 'album' ? this.thumbnail(d) : this.card(d))).join('') : '<p class="collection-empty">Aucune carte dans ce filtre. Choisissez « Tous » pour retrouver les défis.</p>'}</div></section><p class="collection-motion-help">${prefs.layout === 'album' ? 'Touchez une carte pour l’ouvrir en grand.' : 'Glissez de côté sur une carte pour ses reflets ; glissez verticalement pour faire défiler.'}</p>${this.expandedCard()}`;
+      )}</select></label>${segmentedControl({ attribute: 'data-success-action', action: 'layout', label: 'Affichage', value: prefs.layout === 'album' ? 'album' : 'list', options: LAYOUTS })}</section><section class="stage collection-stage" aria-label="Album de cartes"><div class="achievement-grid ${prefs.layout === 'album' ? 'is-album' : ''}">${visible.length ? visible.map(d => (prefs.layout === 'album' ? this.thumbnail(d) : this.card(d))).join('') : '<p class="collection-empty">Aucune carte dans ce filtre. Choisissez « Tous » pour retrouver les défis.</p>'}</div></section><p class="collection-motion-help">${prefs.layout === 'album' ? 'Touchez une carte pour l’ouvrir en grand.' : 'Glissez de côté sur une carte pour ses reflets ; glissez verticalement pour faire défiler.'}</p>${this.expandedCard()}`;
   }
   thumbnail(def) {
     return `<button class="album-thumbnail ${def.music ? 'is-musical' : ''} rarity-${def.rarity.id} ${def.obtained ? 'is-earned' : 'is-missing'}" data-success-action="expand" data-id="${def.id}" aria-label="Ouvrir ${esc(def.title)}, ${def.progress.percent} %"><span class="achievement-art" aria-hidden="true">${achievementArtwork(def, 'album-')}</span><span class="album-title">${esc(def.title)}</span><span class="album-percent">${def.obtained ? '✓ · ' : ''}${def.progress.percent} %</span><progress max="100" value="${def.progress.percent}" aria-label="${esc(def.title)} : ${def.progress.percent} %"></progress></button>`;
@@ -202,9 +207,10 @@ export class AchievementsController {
       e.preventDefault();
       const action = b.dataset.successAction;
       if (action === 'layout') {
+        if (b.dataset.value === this.layout) return;
         this.expanded = null;
-        this.layout = this.layout === 'album' ? 'list' : 'album';
-        this.update({ layout: this.layout });
+        this.layout = b.dataset.value;
+        slideSegmentedAcross(root, () => this.update({ layout: this.layout }));
         return;
       }
       if (action === 'expand') {
@@ -222,7 +228,8 @@ export class AchievementsController {
         return;
       }
       if (action === 'category') {
-        this.update({ category: b.dataset.value });
+        if (b.dataset.value === this.preferences.category) return;
+        slideSegmentedAcross(root, () => this.update({ category: b.dataset.value }));
         return;
       }
       const def = this.catalogue.find(d => d.id === b.dataset.id);

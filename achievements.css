@@ -17,8 +17,9 @@
     flex-wrap: wrap;
     margin-bottom: 20px;
   }
-  .collection-tabs .button {
-    gap: 9px;
+  .collection-tabs .seg {
+    display: grid;
+    width: 100%;
   }
   .collection-count {
     display: flex;
@@ -95,7 +96,7 @@
   .collection-toolbar select {
     font-size: 14px;
   }
-  .collection-toolbar > .button {
+  .collection-toolbar > .seg {
     margin-left: auto;
   }
   .collection-stage {
@@ -810,19 +811,8 @@
     .collection-toolbar select {
       width: 100%;
     }
-    .collection-toolbar > .button {
+    .collection-toolbar > .seg {
       margin-left: 0;
-    }
-    .collection-tabs {
-      gap: 7px;
-    }
-    .collection-tabs .button {
-      flex: 1;
-      min-width: 0;
-      padding-inline: 8px;
-    }
-    .collection-tabs .button span {
-      font-size: 10px;
     }
     .collection-next strong {
       font-size: 16px;
@@ -916,7 +906,7 @@
       font-size: 13px;
       padding-inline: 8px;
     }
-    .collection-toolbar > .button {
+    .collection-toolbar > .seg {
       min-width: 0;
     }
   }
@@ -976,9 +966,6 @@
   }
   .is-missing .card-foil {
     display: none;
-  }
-  .collection-tabs .button {
-    flex: 1 1 100px;
   }
   .is-missing .achievement-card-header,
   .is-missing .achievement-copy > h2,
@@ -1127,7 +1114,7 @@
     .album-percent {
       font-size: 10px;
     }
-    .collection-toolbar > .button {
+    .collection-toolbar > .seg {
       grid-column: 1/-1;
       justify-self: end;
     }

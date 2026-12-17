@@ -365,80 +365,176 @@ label.srow-label {
   }
 }
 
-/* Choix en pastilles (role="radiogroup", aria-checked) : deux à quatre options courtes et
-   exclusives sur une ligne de réglage (Noms des notes, Notes altérées). segmentedControl() dans
-   ui-actions.js. Choisie = fond --purple-soft et bordure --pressed-border, texte en gras ; appui =
-   97 % comme les pilules ; survol = bordure, à la souris seulement ; focus = anneau. */
+/* Choix en pastilles = contrôle segmenté façon iOS 26 (validé par Clément le 17 déc. 2026) :
+   tout groupe de 2 à 4 options exclusives et courtes (role="radiogroup", aria-checked). Rail
+   arrondi de 28 px (hauteur de l'interrupteur), cases de même largeur, une pastille blanche
+   (.seg-thumb) qui glisse sous l'option choisie avec le rebond de l'interrupteur (300 ms).
+   La position se déduit d'aria-checked (:has), sans mesure en JS. Texte choisi en gras, largeur
+   réservée par ::after (data-label) pour que rien ne bouge. Appui sur l'option choisie = loupe
+   translucide qui suit le doigt (bindSegmented). Survol = fond léger (souris) ; focus = double
+   bordure 2 + 3 ; désactivé = gris de l'interrupteur. Couleurs : --seg-* de tokens.css. Au-delà
+   de 4 options ou si les libellés ne tiennent pas : liste où l'option choisie est cochée.
+   segmentedControl() dans ui-actions.js. */
 .seg {
-  display: inline-flex;
+  --n: 2;
+  --i: 0;
+  --pad: 2px;
+  --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   flex: none;
-  padding: 2px;
-  border: 1px solid var(--line);
+  padding: var(--pad);
+  border: 1px solid var(--seg-rail-line);
   border-radius: var(--radius-pill);
-  background: var(--surface-soft);
+  background: var(--seg-rail);
+  touch-action: pan-y;
+}
+.seg:has(> [role='radio']:nth-of-type(3)) {
+  --n: 3;
+}
+.seg:has(> [role='radio']:nth-of-type(4)) {
+  --n: 4;
+}
+.seg:has(> [role='radio']:nth-of-type(2)[aria-checked='true']) {
+  --i: 1;
+}
+.seg:has(> [role='radio']:nth-of-type(3)[aria-checked='true']) {
+  --i: 2;
+}
+.seg:has(> [role='radio']:nth-of-type(4)[aria-checked='true']) {
+  --i: 3;
+}
+.seg:not(:has(> [aria-checked='true'])) .seg-thumb {
+  opacity: 0;
+}
+.seg-thumb {
+  position: absolute;
+  z-index: 0;
+  top: var(--pad);
+  bottom: var(--pad);
+  left: var(--pad);
+  width: calc((100% - 2 * var(--pad)) / var(--n));
+  border-radius: var(--radius-pill);
+  background: var(--seg-thumb);
+  box-shadow:
+    inset 0 0 0 1px var(--seg-thumb-line),
+    var(--seg-thumb-shadow);
+  pointer-events: none;
+  transform: translateX(calc(var(--i) * 100% + var(--drag, 0px))) scale(1);
+  transition:
+    transform 300ms var(--spring),
+    background-color 160ms ease-out,
+    box-shadow 160ms ease-out;
 }
 .seg [role='radio'] {
-  min-height: 40px;
+  position: relative;
+  z-index: 1;
+  min-height: 22px;
   min-width: 44px;
-  padding: 0 10px;
-  border: 1px solid transparent;
+  padding: 0 12px;
+  border: 0;
   border-radius: var(--radius-pill);
   background: none;
-  color: var(--ink);
+  color: var(--seg-ink);
   font: inherit;
-  font-weight: 400;
+  font-size: 0.8125rem;
+  line-height: 1;
+  font-weight: 450;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  position: relative;
   transition:
-    transform var(--motion-press-out) ease-out,
-    background-color var(--motion-press-out) ease-out;
+    color 160ms ease-out,
+    background-color 140ms ease-out;
 }
-/* Zone de toucher de 44 px de haut, sans grossir le dessin (40 px). */
+/* Zone de toucher de 44 px de haut au moins, sans grossir le dessin. */
 .seg [role='radio']::before {
   content: '';
   position: absolute;
-  inset: -3px 0;
+  inset: -11px 0;
+}
+.seg [role='radio']::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+/* Signes ♯ et ♭ : petits dans la police, agrandis pour garder la présence du texte voisin. */
+.seg [role='radio'].seg-sym {
+  font-size: 1.0625rem;
 }
 .seg [role='radio'][aria-checked='true'] {
-  background: var(--purple-soft);
-  border-color: var(--pressed-border);
+  color: var(--seg-on-ink);
   font-weight: 600;
 }
 @media (hover: hover) and (pointer: fine) {
-  .seg [role='radio']:hover:not(:disabled) {
-    border-color: var(--muted);
+  .seg [role='radio']:hover:not(:disabled):not([aria-checked='true']) {
+    background: var(--seg-hover);
   }
 }
-.seg [role='radio']:active:not(:disabled),
-.seg [role='radio'][data-demo-state='active'] {
-  transform: scale(var(--press-scale-pill));
-  transition-duration: var(--motion-press-in);
+.seg [role='radio'][data-demo-state='hover']:not([aria-checked='true']) {
+  background: var(--seg-hover);
 }
-.seg [role='radio'][data-demo-state='hover'] {
-  border-color: var(--muted);
+.seg.is-pressed .seg-thumb,
+.seg[data-demo-state='active'] .seg-thumb {
+  background: color-mix(in srgb, var(--seg-thumb) var(--seg-lens-opacity), transparent);
+  box-shadow:
+    inset 0 0 0 1px var(--seg-thumb-line),
+    0 4px 14px rgb(0 0 0 / 0.2);
+  transform: translateX(calc(var(--i) * 100% + var(--drag, 0px))) scale(1.08, 1.18);
+  transition-duration: 220ms, 120ms, 120ms;
+}
+.seg.is-dragging .seg-thumb {
+  transition: none;
+}
+.seg.is-dragging [role='radio'][aria-checked='true'] {
+  color: var(--seg-ink);
+  font-weight: 450;
+}
+.seg.is-dragging [role='radio'].is-target {
+  color: var(--seg-on-ink);
+  font-weight: 600;
 }
 .seg [role='radio']:focus-visible,
 .seg [role='radio'][data-demo-state='focus'] {
-  outline: 3px solid var(--purple);
-  outline-offset: 1px;
+  outline: 0;
+  box-shadow:
+    0 0 0 2px var(--switch-gap),
+    0 0 0 5px var(--seg-ring);
 }
 .seg [role='radio']:disabled {
   color: var(--disabled-ink);
   cursor: not-allowed;
 }
+.seg:has(> [role='radio']:disabled) {
+  background: var(--switch-disabled);
+  border-color: var(--switch-disabled-line);
+}
+.seg:has(> [role='radio']:disabled) .seg-thumb {
+  background: var(--switch-disabled-thumb);
+  box-shadow: none;
+  opacity: 0.55;
+}
+.seg:has(> [role='radio']:disabled) [role='radio'][aria-checked='true'] {
+  color: var(--disabled-ink);
+}
 @media (max-width: 420px) {
   .seg [role='radio'] {
-    min-width: 44px;
-    font-size: 0.9375rem;
+    padding: 0 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .seg-thumb,
   .seg [role='radio'] {
     transition: none;
   }
-  .seg [role='radio']:active {
-    transform: none;
+  .seg.is-pressed .seg-thumb {
+    transform: translateX(calc(var(--i) * 100% + var(--drag, 0px)));
   }
 }
 

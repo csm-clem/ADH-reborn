@@ -200,8 +200,24 @@ test('Segmented choice: one radio group, one tab stop, state in aria-checked', a
     /aria-checked="true" tabindex="0" data-action="set-accidentals" data-value="flat"/,
   );
   assert.match(html, /aria-label="Dièses"/);
+  // Contrôle segmenté : une pastille qui glisse, largeur du gras réservée, signes agrandis.
+  assert.equal(html.match(/class="seg-thumb"/g).length, 1);
+  assert.match(html, /class="seg-sym"[^>]*data-label="♭"/);
   const css = await readFile(new URL('../components.css', import.meta.url), 'utf8');
   assert.match(css, /\.seg \[role='radio'\]\[aria-checked='true'\]/);
+  assert.match(css, /content: attr\(data-label\)/);
+  const tokens = await readFile(new URL('../tokens.css', import.meta.url), 'utf8');
+  for (const theme of [
+    '',
+    "[data-theme='dark']",
+    "[data-theme='accessible']",
+    "[data-theme='paper']",
+  ])
+    assert.match(
+      tokens,
+      new RegExp(`:root${theme.replace(/[[\]]/g, '\\$&')} \\{[^}]*--seg-`),
+      theme || 'light',
+    );
 });
 
 test('Every stylesheet enters the cascade through a declared layer of ui.css', () => {

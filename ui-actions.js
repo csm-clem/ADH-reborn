@@ -23,34 +23,116 @@ export function switchControl({ id, action, attribute = 'data-action', checked, 
   return `<button type="button" class="switch"${id ? ` id="${esc(id)}"` : ''} role="switch" aria-checked="${!!checked}" ${attribute}="${esc(action)}"${label ? ` aria-label="${esc(label)}"` : ''}><span class="switch-thumb"></span></button>`;
 }
 /**
- * Choix en pastilles (docs/DESIGN-SYSTEM.md, « Choix en pastilles ») : deux à quatre options
- * courtes et exclusives, sur une ligne de réglage. Groupe radio : aria-checked, une seule
- * pastille dans l'ordre de tabulation, flèches pour changer (bindSegmented). Options :
- * [valeur, texte affiché, nom accessible facultatif].
+ * Choix en pastilles (docs/DESIGN-SYSTEM.md, « Choix en pastilles ») : contrôle segmenté de deux
+ * à quatre options courtes et exclusives. Groupe radio : aria-checked, une seule pastille dans
+ * l'ordre de tabulation, flèches pour changer (bindSegmented). Options :
+ * [valeur, texte affiché, nom accessible facultatif]. La pastille blanche (.seg-thumb) glisse
+ * sous l'option choisie ; data-label réserve la largeur du texte en gras.
  */
 export function segmentedControl({ action, attribute = 'data-action', label, value, options }) {
   if (!/^data-[a-z-]+$/.test(attribute)) throw new TypeError('Invalid action attribute');
-  return `<div class="seg" role="radiogroup" aria-label="${esc(label)}">${options
+  return `<div class="seg" role="radiogroup" aria-label="${esc(label)}"><span class="seg-thumb" aria-hidden="true"></span>${options
     .map(
       ([v, text, name]) =>
-        `<button type="button" role="radio" aria-checked="${v === value}" tabindex="${v === value ? 0 : -1}" ${attribute}="${esc(action)}" data-value="${esc(v)}"${name ? ` aria-label="${esc(name)}" title="${esc(name)}"` : ''}>${esc(text)}</button>`,
+        `<button type="button" role="radio"${/^[♯♭]+$/.test(text) ? ' class="seg-sym"' : ''} aria-checked="${v === value}" tabindex="${v === value ? 0 : -1}" ${attribute}="${esc(action)}" data-value="${esc(v)}" data-label="${esc(text)}"${name ? ` aria-label="${esc(name)}" title="${esc(name)}"` : ''}>${esc(text)}</button>`,
     )
     .join('')}</div>`;
 }
-/** Flèches dans un choix en pastilles : la pastille voisine reçoit le focus et est choisie. */
+/** Choisit une option d'un contrôle segmenté sans nouveau rendu : la pastille glisse. */
+export function setSegmented(button) {
+  for (const r of button?.parentElement?.querySelectorAll('[role="radio"]') || []) {
+    r.setAttribute('aria-checked', String(r === button));
+    r.tabIndex = r === button ? 0 : -1;
+  }
+}
+/**
+ * Garde le glissement de la pastille quand fn() reconstruit l'écran : chaque contrôle segmenté
+ * dont le choix a changé repart de l'ancienne position (repéré par son aria-label).
+ */
+export function slideSegmentedAcross(root, fn) {
+  const index = seg =>
+    [...seg.querySelectorAll('[role="radio"]')].findIndex(
+      r => r.getAttribute('aria-checked') === 'true',
+    );
+  const before = new Map(
+    [...root.querySelectorAll('.seg[aria-label]')].map(s => [
+      s.getAttribute('aria-label'),
+      index(s),
+    ]),
+  );
+  fn();
+  for (const seg of root.querySelectorAll('.seg[aria-label]')) {
+    const old = before.get(seg.getAttribute('aria-label')),
+      thumb = seg.querySelector('.seg-thumb');
+    if (old == null || old < 0 || old === index(seg) || !thumb) continue;
+    thumb.style.transition = 'none';
+    seg.style.setProperty('--i', old);
+    void thumb.offsetWidth;
+    thumb.style.transition = '';
+    seg.style.removeProperty('--i');
+  }
+}
+/**
+ * Flèches dans un contrôle segmenté : l'option voisine reçoit le focus et est choisie.
+ * Appui sur l'option choisie : la pastille gonfle en loupe et suit le doigt ; au relâcher, elle
+ * se pose sur l'option la plus proche (un clic est alors envoyé à cette option).
+ */
 export function bindSegmented(doc = globalThis.document) {
+  const radios = seg => [...seg.querySelectorAll('[role="radio"]:not(:disabled)')];
   const key = e => {
     const b = e.target.closest?.('.seg [role="radio"]');
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!b || !step) return;
-    const items = [...b.parentElement.querySelectorAll('[role="radio"]:not(:disabled)')],
+    const items = radios(b.parentElement),
       next = items[(items.indexOf(b) + step + items.length) % items.length];
     e.preventDefault();
     next.focus();
     next.click();
   };
+  let drag = null;
+  const down = e => {
+    const b = e.target.closest?.('.seg [role="radio"][aria-checked="true"]');
+    const seg = b?.parentElement,
+      thumb = seg?.querySelector('.seg-thumb');
+    if (!b || b.disabled || e.button > 0 || !thumb) return;
+    const items = radios(seg);
+    drag = { seg, items, i: items.indexOf(b), w: thumb.offsetWidth || 1, x: e.clientX, d: 0 };
+    seg.classList.add('is-pressed');
+    seg.setPointerCapture?.(e.pointerId);
+  };
+  const target = () => Math.round(drag.i + drag.d / drag.w);
+  const move = e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 4) return;
+    drag.moved = true;
+    drag.seg.classList.add('is-dragging');
+    drag.d = Math.max(-drag.i * drag.w, Math.min((drag.items.length - 1 - drag.i) * drag.w, dx));
+    drag.seg.style.setProperty('--drag', `${drag.d}px`);
+    drag.items.forEach((r, k) => r.classList.toggle('is-target', k === target()));
+  };
+  const up = () => {
+    if (!drag) return;
+    const { seg, items, moved, i } = drag,
+      to = target();
+    seg.classList.remove('is-pressed', 'is-dragging');
+    seg.style.removeProperty('--drag');
+    items.forEach(r => r.classList.remove('is-target'));
+    drag = null;
+    if (moved && to !== i) items[to]?.click();
+  };
   doc.addEventListener('keydown', key);
-  return () => doc.removeEventListener('keydown', key);
+  doc.addEventListener('pointerdown', down);
+  doc.addEventListener('pointermove', move);
+  doc.addEventListener('pointerup', up);
+  doc.addEventListener('pointercancel', up);
+  return () => {
+    doc.removeEventListener('keydown', key);
+    doc.removeEventListener('pointerdown', down);
+    doc.removeEventListener('pointermove', move);
+    doc.removeEventListener('pointerup', up);
+    doc.removeEventListener('pointercancel', up);
+  };
 }
 /** Sets a switch's state without re-rendering, so the thumb slides. */
 export function setSwitch(button, checked) {

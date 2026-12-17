@@ -58,7 +58,7 @@ with sync_playwright() as p:
     assert page.evaluate('scrollY') > before + 20
     assert not card.evaluate('e=>e.classList.contains("is-dragging")')
     # The existing Album stays a three-column mobile overview, opening real controls.
-    page.locator('[data-success-action=layout]').click()
+    page.locator('[data-success-action=layout][data-value=album]').click()
     assert page.locator('.album-thumbnail').count() > 0
     cols = page.locator('.achievement-grid').evaluate(
         'e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'
@@ -69,7 +69,7 @@ with sync_playwright() as p:
     assert page.locator('.collection-dialog[open] .achievement-front').count() == 1
     page.locator('[data-success-action=collapse]').click()
     page.emulate_media(reduced_motion='reduce')
-    page.locator('[data-success-action=layout]').click()
+    page.locator('[data-success-action=layout][data-value=list]').click()
     card = page.locator('.achievement-card').first
     card.scroll_into_view_if_needed()
     assert card.locator('.card-reflection').evaluate('e=>getComputedStyle(e).display') == 'none'
