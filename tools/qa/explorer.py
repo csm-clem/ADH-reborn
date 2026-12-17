@@ -48,11 +48,23 @@ with sync_playwright() as p:
             'plus de bouton retour'
         )
         # Une note : toutes ses positions, jusqu'à la case 24.
-        page.locator('[data-explorer-note="0"]').click()
+        do = page.locator('[data-explorer-note][data-value="0"]')
+        do.click()
+        assert do.get_attribute('aria-checked') == 'true', 'Do choisi dans le contrôle segmenté'
         assert page.locator('.explorer-neck .neck-point').count() == 12, (
             'Do : 12 positions sur 6 cordes'
         )
         assert '12 positions' in page.locator('.explorer-out').inner_text()
+        # Toucher la note choisie la retire (la pastille disparaît), puis la remettre.
+        do.click()
+        assert page.locator('.explorer-chips [aria-checked="true"]').count() == 0, 'Do retiré'
+        do.click()
+        # Une ligne, des cases de 44 px au moins, sans débordement.
+        cells = page.locator('.explorer-chips [role=radio]').evaluate_all(
+            'es=>es.map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top),r.width]})'
+        )
+        assert len({t for t, _ in cells}) == 1 and min(w for _, w in cells) >= 43.5, cells
+        assert page.evaluate('document.scrollingElement.scrollWidth<=innerWidth'), 'débordement'
         # Une case touchée.
         hit = page.locator('.explorer-neck [data-lesson-string="5"][data-lesson-fret="0"]')
         hit.focus()

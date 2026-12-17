@@ -398,6 +398,16 @@ label.srow-label {
 .seg:has(> [role='radio']:nth-of-type(4)) {
   --n: 4;
 }
+/* Exception validée : les 7 notes d'Explorer (« Où est… ? »). */
+.seg:has(> [role='radio']:nth-of-type(5)) {
+  --n: 5;
+}
+.seg:has(> [role='radio']:nth-of-type(6)) {
+  --n: 6;
+}
+.seg:has(> [role='radio']:nth-of-type(7)) {
+  --n: 7;
+}
 .seg:has(> [role='radio']:nth-of-type(2)[aria-checked='true']) {
   --i: 1;
 }
@@ -406,6 +416,15 @@ label.srow-label {
 }
 .seg:has(> [role='radio']:nth-of-type(4)[aria-checked='true']) {
   --i: 3;
+}
+.seg:has(> [role='radio']:nth-of-type(5)[aria-checked='true']) {
+  --i: 4;
+}
+.seg:has(> [role='radio']:nth-of-type(6)[aria-checked='true']) {
+  --i: 5;
+}
+.seg:has(> [role='radio']:nth-of-type(7)[aria-checked='true']) {
+  --i: 6;
 }
 .seg:not(:has(> [aria-checked='true'])) .seg-thumb {
   opacity: 0;
@@ -718,17 +737,17 @@ select:focus-visible {
   justify-content: space-between;
 }
 .change-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--control-gap);
-  align-items: center;
+  display: grid;
+  gap: 6px;
+  max-width: 280px;
   margin: 16px 0 24px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 .change-release[hidden],
 [data-change-type][hidden] {
   display: none !important;
 }
-.change-filters [aria-pressed='true'],
 .button.quiet-button[aria-pressed='true'] {
   background: var(--ink);
   color: var(--surface);

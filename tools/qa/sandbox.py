@@ -75,7 +75,7 @@ with sync_playwright() as p:
         ts = rel.locator('[data-change-type]').evaluate_all('es=>es.map(e=>e.dataset.changeType)')
         assert ts == sorted(ts, key=order.index), ts
     for kind in order:
-        q.locator(f'[data-change-filter={kind}]').click()
+        q.locator('[data-change-filter]').select_option(kind)
         tog.click()
         assert q.locator(f'[data-change-type]:visible').count() > 0
         assert set(
@@ -85,7 +85,7 @@ with sync_playwright() as p:
         ) == {kind}
         tog.click()
         assert q.locator('.change-release[open]:visible').count() == 0
-    q.locator('[data-change-filter=all]').click()
+    q.locator('[data-change-filter]').select_option('all')
     assert q.locator('.change-release:visible').count() == count
     for width, height in [(320, 568), (1440, 900)]:
         q.set_viewport_size({'width': width, 'height': height})

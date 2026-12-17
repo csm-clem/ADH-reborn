@@ -23,7 +23,7 @@ const sorted = items =>
     )
     .join('');
 export function renderChangelog(release) {
-  return `<header class="page-heading"><div><h1>Journal des modifications</h1><p>Les changements des versions publiées en live.</p><p class="change-installed">Version installée : ${esc(release)}</p></div></header><div class="change-toolbar"><button class="button quiet-button" data-action="settings">← Retour aux paramètres</button><button class="button quiet-button compact" data-change-action="toggle-all">Tout déplier</button></div><div class="change-filters" role="group" aria-label="Afficher">${FILTERS.map(([type, label]) => `<button class="button quiet-button compact" data-change-filter="${type}" aria-pressed="${type === 'all'}">${label}</button>`).join('')}</div><div class="change-history">${RELEASE_HISTORY.map((entry, i) => `<details class="panel change-release" ${i === 0 ? 'open' : ''}><summary><strong>${esc(releaseLabel(entry.version))}</strong><span>${esc(entry.title)}</span></summary><ul>${sorted(entry.items)}</ul></details>`).join('')}</div>`;
+  return `<header class="page-heading"><div><h1>Journal des modifications</h1><p>Les changements des versions publiées en live.</p><p class="change-installed">Version installée : ${esc(release)}</p></div></header><div class="change-toolbar"><button class="button quiet-button" data-action="settings">← Retour aux paramètres</button><button class="button quiet-button compact" data-change-action="toggle-all">Tout déplier</button></div><label class="change-filters">Afficher<select data-change-filter>${FILTERS.map(([type, label]) => `<option value="${type}">${label}</option>`).join('')}</select></label><div class="change-history">${RELEASE_HISTORY.map((entry, i) => `<details class="panel change-release" ${i === 0 ? 'open' : ''}><summary><strong>${esc(releaseLabel(entry.version))}</strong><span>${esc(entry.title)}</span></summary><ul>${sorted(entry.items)}</ul></details>`).join('')}</div>`;
 }
 
 /** Delegated controls preserve native disclosure state and keyboard operation. */
@@ -36,19 +36,15 @@ export function bindChangelog(root) {
   };
   root.addEventListener('toggle', e => e.target.matches?.('.change-release') && syncToggle(), true);
   root.addEventListener('click', e => {
-    const button = e.target.closest('[data-change-action],[data-change-filter]');
-    if (!button) return;
-    if (button.dataset.changeAction === 'toggle-all') {
-      const open = !visible().every(el => el.open);
-      for (const el of visible()) el.open = open;
-      syncToggle();
-      return;
-    }
-    const filter = button.dataset.changeFilter;
-    if (!filter) return;
-    root
-      .querySelectorAll('[data-change-filter]')
-      .forEach(el => el.setAttribute('aria-pressed', String(el.dataset.changeFilter === filter)));
+    if (e.target.closest('[data-change-action]')?.dataset.changeAction !== 'toggle-all') return;
+    const open = !visible().every(el => el.open);
+    for (const el of visible()) el.open = open;
+    syncToggle();
+  });
+  // Filtre : liste « Afficher » (plus de 4 options, règle du contrôle segmenté).
+  root.addEventListener('change', e => {
+    if (!e.target.matches?.('[data-change-filter]')) return;
+    const filter = e.target.value;
     for (const el of root.querySelectorAll('.change-release')) {
       let matches = 0;
       for (const item of el.querySelectorAll('[data-change-type]')) {
