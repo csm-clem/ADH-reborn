@@ -49,7 +49,7 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | `debug-mode.js`, `bug-report.js`, `api/bug-report.php` | Mode débug (reste en live jusqu'à la V1), signalement |
 | `release.js`, `release-history.js`, `sw.js` | Réécrits par le packaging : ne pas formater, ne pas éditer à la main |
 | `pending-changes.json` | Changements non publiés (voir `AGENTS.md`) |
-| `*.css` | `tokens.css` (variables), `components.css` (états des boutons, source unique), un CSS par écran |
+| `*.css` | `ui.css` déclare les couches (`tokens, base, components, pages, overlays`) : toute feuille s'y importe, aucune n'est liée dans `index.html`. `tokens.css` (variables), `components.css` (états des boutons, source unique), un CSS par écran |
 | `tests/*.test.mjs` | Tests Node (`node:test`), ~330 |
 | `tests/*_test.py` | `environments_test.py`, `deploy_economy_test.py` |
 | `tools/qa/*.py` | Recettes Playwright (48, toutes en CI ; répartition dans `tools/qa/README.md`) |

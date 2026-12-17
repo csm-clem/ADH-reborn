@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { positionProgress } from '../progress.js';
 import { makeProfile } from '../core.js';
 import { pilotPlan, practiceActivities, questionsFor } from '../pilot.js';
@@ -201,4 +202,18 @@ test('Segmented choice: one radio group, one tab stop, state in aria-checked', a
   assert.match(html, /aria-label="Dièses"/);
   const css = await readFile(new URL('../components.css', import.meta.url), 'utf8');
   assert.match(css, /\.seg \[role='radio'\]\[aria-checked='true'\]/);
+});
+
+test('Every stylesheet enters the cascade through a declared layer of ui.css', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8'),
+    ui = readFileSync(new URL('../ui.css', import.meta.url), 'utf8'),
+    linked = [...html.matchAll(/<link rel="stylesheet" href="\.\/([^"]+)"/g)].map(m => m[1]),
+    layers = ui
+      .match(/@layer ([^;]+);/)[1]
+      .split(',')
+      .map(s => s.trim());
+  assert.deepEqual(linked, ['ui.css']);
+  for (const [, file, layer] of ui.matchAll(/@import url\('\.\/([^']+)'\)(?: layer\(([^)]+)\))?/g))
+    assert.ok(layers.includes(layer), `${file} : couche absente ou non déclarée`);
+  assert.equal(layers.at(-1), 'overlays');
 });
