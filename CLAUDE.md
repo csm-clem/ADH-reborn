@@ -48,7 +48,8 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | `guidance.js`, `product-tour.js`, `tips.js`, `exercise-tutorial.js` | Cœur commun des aides (mémoire `state.guidance.seen`, file unique) ; visite de l'interface (ancres `data-guide`) ; astuces contextuelles, termes touchables, états vides ; tutoriel avant exercice (« Nommez ! », `tutorial:<clé>`) |
 | `debug-mode.js`, `bug-report.js`, `api/bug-report.php` | Mode débug (reste en live jusqu'à la V1), signalement |
 | `release.js`, `release-history.js`, `sw.js` | Réécrits par le packaging : ne pas formater, ne pas éditer à la main |
-| `pending-changes.json` | Changements non publiés (voir `AGENTS.md`) |
+| `tools/assets.mjs` | Listes du paquet et du précache, déduites de l'arborescence. Après ajout ou retrait d'un fichier publié : `npm run assets` (réécrit `ASSETS` de `sw.js`, un test le vérifie) |
+| `changes/` | Changements non publiés : un fichier `<identifiant>.json` par changement, `release.json` pour la release visée (voir `changes/README.md`) |
 | `*.css` | `ui.css` déclare les couches (`tokens, base, components, pages, overlays`) : toute feuille s'y importe, aucune n'est liée dans `index.html`. `tokens.css` (variables), `components.css` (états des boutons, source unique), un CSS par écran |
 | `tests/*.test.mjs` | Tests Node (`node:test`), ~330 |
 | `tests/*_test.py` | `environments_test.py`, `deploy_economy_test.py` |
@@ -70,6 +71,7 @@ npm run verify -- --qa         # + recettes de verify.yml, 3 groupes en parallè
 npm run verify -- --only=test,format
 npm test                       # tests Node, sortie concise
 npm run check                  # syntaxe de tous les .js/.mjs
+npm run assets                 # réécrit la liste préchargée de sw.js depuis l'arborescence
 npm run format                 # Prettier 3.10.2 (format:check en lecture seule)
 npm run release                # paquet bêta dans dist/ ; release:production pour la prod
 node tools/package.mjs --production   # échoue s'il reste un bloc debug
@@ -94,7 +96,7 @@ modification d'`anatomy-engine.js`). Les recettes retirées le 14 déc. 2026 res
   `tools/package.mjs --production`, qui échoue s'il en reste une trace.
 - Textes d'interface : `docs/ECRITURE.md`, `docs/GLOSSAIRE.md`, vouvoiement (vérifié par
   `tests/ui-vocabulary.test.mjs`).
-- Toute modification publiable ajoute un identifiant inédit à `pending-changes.json`.
+- Toute modification publiable ajoute un fichier `changes/<identifiant>.json` (identifiant inédit).
 - Travail visuel : itérer sur un aperçu sans commit ni CI ; intégrer (tests, recettes, push) une
   seule fois après validation de Clément.
 

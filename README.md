@@ -17,7 +17,7 @@ PWA d’apprentissage des notes du manche de guitare et de basse, adaptée à l�
 2. Un essai approuvé est promu tel quel en live, depuis son archive immuable (jamais reconstruit).
 3. `main` est le miroir du live : elle pointe sur le commit source de l’essai publié en live, et n’avance qu’après une promotion live vérifiée. Elle ne déclenche aucun déploiement.
 
-Détails : [docs/ENVIRONNEMENTS.md](docs/ENVIRONNEMENTS.md). Changements non publiés : [pending-changes.json](pending-changes.json). Journal public : [docs/JOURNAL-DFT.md](docs/JOURNAL-DFT.md). Version live courante : `live_version` dans [release-ledger.json](release-ledger.json).
+Détails : [docs/ENVIRONNEMENTS.md](docs/ENVIRONNEMENTS.md). Changements non publiés : [changes/](changes/README.md). Journal public : [docs/JOURNAL-DFT.md](docs/JOURNAL-DFT.md). Version live courante : `live_version` dans [release-ledger.json](release-ledger.json).
 
 ## Lancer et vérifier
 

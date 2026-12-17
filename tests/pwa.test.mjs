@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { precacheAssets, readAssets } from '../tools/assets.mjs';
 const root = resolve(import.meta.dirname, '..');
 test('Offline shell includes every runtime file and valid install icons', async () => {
   const manifest = JSON.parse(await readFile(resolve(root, 'manifest.webmanifest'), 'utf8'));
@@ -13,10 +14,12 @@ test('Offline shell includes every runtime file and valid install icons', async 
     assert.equal(bytes.readUInt32BE(16), Number(icon.sizes.split('x')[0]));
   }
   const sw = await readFile(resolve(root, 'sw.js'), 'utf8');
-  const assets = sw
-    .match(/const ASSETS=\[(.*?)\];/s)[1]
-    .match(/'([^']+)'/g)
-    .map(s => s.slice(1, -1));
+  const assets = readAssets(sw);
+  assert.deepEqual(
+    assets,
+    precacheAssets(root),
+    'sw.js : liste ASSETS périmée, lancer « npm run assets »',
+  );
   for (const a of assets) await access(resolve(root, a === './' ? 'index.html' : a));
   for (const required of [
     './achievement-rules.js',

@@ -5,9 +5,9 @@ from threading import Thread
 from playwright.sync_api import sync_playwright
 import sys,json,zipfile
 ROOT=Path.cwd();sys.path.insert(0,str(ROOT/'tools'))
-from environments import make_sandbox,files_from_zip,environment
+from environments import make_sandbox,files_from_zip,environment,load_pending
 out=ROOT/'work/sandbox';out.mkdir(parents=True,exist_ok=True)
-ledger=json.loads((ROOT/'release-ledger.json').read_text());pending=json.loads((ROOT/'pending-changes.json').read_text());folders=[]
+ledger=json.loads((ROOT/'release-ledger.json').read_text());pending=load_pending(ROOT);folders=[]
 for number in [101,102]:
  archive,meta=make_sandbox(ROOT/'dist',number,'a'*40,ledger,pending,out/'update-artifacts');folder=out/('iteration-'+str(number));folder.mkdir(exist_ok=True)
  files=files_from_zip(archive)

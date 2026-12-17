@@ -6,6 +6,19 @@ TYPES={'feature','improvement','bug','event'}
 BUILD_RE=re.compile(r'b[0-9]{6,}-[a-f0-9]{8,40}')
 # Only these server scripts are published; any other file under api/ stays out of archives.
 SERVER_FILES={'api/bug-report.php'}
+def load_pending(root=ROOT):
+ """Unpublished work: changes/release.json plus one changes/<id>.json per change, oldest first."""
+ folder=Path(root)/'changes'
+ if (Path(root)/'pending-changes.json').exists():raise ValueError('pending-changes.json est remplacé par changes/<identifiant>.json : y déplacer chaque entrée')
+ head=json.loads((folder/'release.json').read_text());changes=[]
+ for path in folder.glob('*.json'):
+  if path.name=='release.json':continue
+  item=json.loads(path.read_text())
+  if not re.fullmatch('[a-z0-9-]+',path.stem) or set(item)!={'type','text'}:raise ValueError('Changement invalide : '+path.name)
+  changes.append({'id':path.stem,'type':item['type'],'text':item['text']})
+ dated=lambda c:(re.search(r'(\d{8})$',c['id']) or [None,'99999999'])[1]
+ changes.sort(key=lambda c:(dated(c),c['id']))
+ return {'target_release':head['target_release'],'title':head['title'],'changes':changes}
 def published(name):return PurePosixPath(name).parts[0]!='api' or name in SERVER_FILES
 def semver(v):
  if not re.fullmatch(r'\d+\.\d+\.\d+',v or ''):raise ValueError('Version invalide : trois nombres requis')
@@ -164,7 +177,7 @@ def main():
  ledger=json.loads(Path(a.ledger).read_text()) if a.ledger else current_live()
  if a.command=='sandbox':
   commit=a.commit or subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
-  pending=json.loads((ROOT/'pending-changes.json').read_text())
+  pending=load_pending()
   iteration=a.number if a.ledger else remote_iteration(pending['target_release'],a.number,commit)
   path,meta=make_sandbox(ROOT/'dist',a.number,commit,ledger,pending,ROOT/a.output,iteration=iteration)
   destination=ROOT/'dist-sandbox'

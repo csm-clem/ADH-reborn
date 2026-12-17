@@ -12,7 +12,7 @@ Les copies sont disponibles via leurs URL, avec `noindex,nofollow` pour le bac �
 
 ## Développer un essai
 
-1. Modifier le code et ajouter les changements dans `pending-changes.json`, chacun avec un identifiant inédit et un type : `feature`, `improvement`, `bug`, `event`.
+1. Modifier le code et ajouter un fichier `changes/<identifiant>.json` par changement, à l’identifiant inédit, avec un type : `feature`, `improvement`, `bug`, `event`.
 2. Vérifier les tests. Pousser le commit testé sur `sandbox/dft`, qui déclenche uniquement le déploiement sandbox. Une mise à jour de `main` est indépendante et n’est pas nécessaire pour tester ou promouvoir un essai.
 3. Le workflow génère un identifiant comme `b000001-0123456789ab`, prépare l’archive déterministe et sa SHA-256, puis vérifie les données, le journal, les filtres et le fonctionnement hors ligne dans Chromium.
 4. Il publie l’essai sous `lab/builds/<identifiant>/` puis la copie courante sous `lab/`. Aucun fichier à la racine du live n’est écrit. Le manifeste live est comparé avant et après le transfert.
@@ -51,7 +51,7 @@ Le reçu publié est `promotion-receipt.json`. Le registre `release-ledger.json`
 
 ## Journal des modifications
 
-`release-history.js` contient uniquement les versions live et est alimenté depuis le registre. `pending-changes.json` décrit le travail non publié. Le sandbox affiche le même historique public, avec la mention de son environnement ; les changements en cours sont capturés dans `candidate.json` pour sa future promotion.
+`release-history.js` contient uniquement les versions live et est alimenté depuis le registre. Le dossier `changes/` décrit le travail non publié, un fichier par changement. Le sandbox affiche le même historique public, avec la mention de son environnement ; les changements en cours sont capturés dans `candidate.json` pour sa future promotion.
 
 Dans l’application : bouton **Filtrer les changements**, types Nouveautés / Améliorations / Corrections / Événements, retour à Tout, et commandes **Tout déplier / Tout replier**. Le repli conserve les éléments natifs `<details>`, utilisables au clavier.
 
