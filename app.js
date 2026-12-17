@@ -39,6 +39,7 @@ import { platformService } from './services/platform-service.js';
 import { APP_NAME, RELEASE, CHANNEL, BUILD_ID, DISPLAY_VERSION, releaseLabel } from './release.js';
 import { PilotController } from './pilot-ui.js';
 import { OnboardingController } from './onboarding.js';
+import { esc } from './html.js';
 const ROOT = document.querySelector('#app');
 bindChangelog(ROOT);
 if (CHANNEL === 'sandbox') document.title = 'DFT · Bac à sable · ' + DISPLAY_VERSION;
@@ -51,11 +52,6 @@ let screen = 'home',
   updates = null,
   navigation = null,
   resizeLayoutFrame = 0;
-const esc = value =>
-  String(value).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
 
 function toast(message) {
   document.querySelector('.toast')?.remove();

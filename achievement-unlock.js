@@ -1,9 +1,5 @@
 import { achievementArtwork } from './achievement-art.js';
-const esc = v =>
-  String(v ?? '').replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 /** A real earned card, never a second source of unlock rules. No timer or forced navigation. */
 export function renderAchievementUnlock(cards, index = 0, icon = () => '') {
   if (!cards.length) return '';

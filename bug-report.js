@@ -1,10 +1,6 @@
 import { icon } from './ui-icons.js';
+import { esc } from './html.js';
 /** In-app form. The recipient is never part of the browser bundle or request. */
-const esc = v =>
-  String(v ?? '').replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
 export function bugReportPanel() {
   return `<section class="panel bug-report-entry"><h2>Un problème ?</h2><p>Décrivez ce qui vous empêche de jouer.</p><button class="button secondary" data-action="report-bug">Signaler un bug</button></section>`;
 }

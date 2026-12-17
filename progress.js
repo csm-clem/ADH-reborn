@@ -1,10 +1,6 @@
 import { noteName, pitchLabel } from './core.js';
 import { resultMetrics } from './results.js';
-const esc = v =>
-  String(v).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 export function positionProgress(events, string, fret, aggregate = null) {
   const first = events
       .filter(e => !e.retry && e.target.string === string && e.target.fret === fret)

@@ -1,3 +1,4 @@
+import { esc } from './html.js';
 /**
  * Visite de l'interface (product tour) : invitation puis 5 étapes Projecteur + bulle ancrée.
  * Textes validés par Clément le 14 déc. 2026 (décisions 1A 2A 3B 4A 5A). Chaque étape vise un
@@ -122,11 +123,6 @@ const wait = ms => new Promise(r => setTimeout(r, calm() ? 0 : ms));
 
 /** Espace fine insécable avant ! ? : et avant un pictogramme final, pour qu'ils ne passent pas seuls à la ligne. */
 const typo = t => t.replace(/ ([!?:⚡🏆🎸])/gu, '\u202f$1');
-const esc = v =>
-  String(v).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
 
 export class ProductTour {
   /**

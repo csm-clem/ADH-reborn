@@ -1,8 +1,4 @@
-const esc = s =>
-  String(s).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 /** Labels and action names are text; body is trusted component markup. */
 export function actionButton({
   action,

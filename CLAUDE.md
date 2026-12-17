@@ -33,9 +33,10 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | --- | --- |
 | `app.js` | Point d'entrée : instancie les contrôleurs, branche navigation et services |
 | `core.js` | Règles musicales pures (notes, octaves `octaveNumber()`, instruments) |
-| `state.js` | Forme de l'état sauvegardé et ses migrations |
+| `state.js` | Forme des préférences sauvegardées (lecture tolérante, `version: 1`) |
 | `services/*.js` | Store, stockage, audio, navigation, plateforme, mises à jour |
-| `pilot.js` / `pilot-ui.js` | Activités d'entraînement : logique / interface (le plus gros fichier) |
+| `pilot.js` / `pilot-ui.js` | Activités d'entraînement : logique / interface (le plus gros fichier). Format de la progression : `PILOT_VERSION`, étapes dans `PILOT_MIGRATIONS` |
+| `html.js` | `esc()`, seul échappement HTML : l'importer, ne pas le recopier |
 | `beta-catalog.js`, `beta-courses.js`, `beta-home.js`, `course-ui.js` | Parcours, chapitres, accueil, leçons (Niveau 0 facultatif = route `beginner`, `BEGINNER_CHAPTERS`) |
 | `curriculum-rules.js`, `learning-evidence.js`, `mastery.js`, `progress.js` | Progression et preuves d'apprentissage |
 | `anatomy-engine.js` (moteur), `anatomy-<id>.js` (données), `anatomy-instruments.js` (registre), `instrument-*.js`, `instruments/` | Visite animée de l'instrument (voir `docs/ANIMATIONS.md`) |
@@ -49,7 +50,7 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | `release.js`, `release-history.js`, `sw.js` | Réécrits par le packaging : ne pas formater, ne pas éditer à la main |
 | `pending-changes.json` | Changements non publiés (voir `AGENTS.md`) |
 | `*.css` | `tokens.css` (variables), `components.css` (états des boutons, source unique), un CSS par écran |
-| `tests/*.test.mjs` | Tests Node (`node:test`), ~300 |
+| `tests/*.test.mjs` | Tests Node (`node:test`), ~330 |
 | `tests/*_test.py` | `environments_test.py`, `deploy_economy_test.py` |
 | `tools/qa/*.py` | Recettes Playwright (48, toutes en CI ; répartition dans `tools/qa/README.md`) |
 | `tools/package.mjs`, `tools/release.mjs`, `tools/environments.py` | Paquet, release, essais lab |
@@ -104,13 +105,17 @@ modification d'`anatomy-engine.js`). Les recettes retirées le 14 déc. 2026 res
 - `main` = miroir du live ; n'avance qu'après une promotion live vérifiée. Ne jamais y pousser.
 - `deploy-dft.yml` (live) : déclenchement manuel uniquement, sur approbation explicite par
   Clément d'un essai précis.
-- `verify.yml` : sur chaque push et PR (source-checks, ui-visual, puis trois jobs de recettes en
+- `verify.yml` : sur chaque PR, et sur les push vers `sandbox/dft` et `main` (source-checks avec
+  `format:check`, ui-visual, puis trois jobs de recettes en
   parallèle : instrument-tour, courses-and-game, beta-and-production). `sandbox-dft.yml` ne rejoue
   que les recettes du bac à sable.
 
 ## Pièges connus
 
-- Runners épinglés `ubuntu-24.04` : Playwright 1.56 refuse 26.04.
+- Runners des recettes épinglés `ubuntu-24.04` (Playwright 1.56 refuse 26.04) ; `deploy-dft.yml`,
+  sans navigateur, reste sur `ubuntu-latest`.
+- Changer `PILOT_VERSION` : ajouter l'étape dans `PILOT_MIGRATIONS` et figer une sauvegarde de
+  l'ancienne version dans `tests/fixtures/` (`tests/pilot-migration.test.mjs`).
 - Sessions cloud : création de GitHub Release refusée (403) ; `media.lecompositeur.com` bloqué
   par le proxy, donc `tools/environments.py` doit recevoir `--ledger release-ledger.json`.
 - `tools/qa/onboarding.py` échouait déjà sur la base au format 240×320 (constat du 9 déc. 2026,
