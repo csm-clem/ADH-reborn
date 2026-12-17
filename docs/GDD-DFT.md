@@ -597,7 +597,7 @@ Les thèmes et le mode contrasté doivent préserver réponses, focus, commandes
 
 ## 18. Audio
 
-**Existant.** Le moteur synthétise les notes localement via Web Audio et un service partagé. Les timbres disponibles incluent guitare acoustique, guitare électrique clean, guitare saturée et basse électrique, avec sélection automatique selon l’instrument.
+**Existant.** Le moteur synthétise les notes localement via Web Audio et un service partagé. Depuis le 17 décembre 2026, six instruments réels sont calculés par un modèle physique (repris du Spectrotone : cordes, micros, circuit) : guitare classique, guitare folk, Stratocaster (micro manche), Les Paul saturée (micro chevalet), Precision Bass et Jazz Bass (deux micros), avec sélection automatique selon l’instrument (Stratocaster ou Precision Bass).
 
 Dans les questions évaluées ordinaires, la bonne réponse déclenche sa note ; la question et l’erreur restent silencieuses. Les démonstrations, aides et récompenses ont leurs propres écoutes explicites. Plusieurs notes peuvent résonner ensemble ; le son ne doit pas verrouiller la prochaine réponse.
 

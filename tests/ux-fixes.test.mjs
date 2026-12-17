@@ -57,7 +57,7 @@ test('Response-time heatmap uses per-position means and leaves legacy/unknown me
 test('Immigrant Song is assignable, uses four bars, fewer octave jumps and one vocal call after the guitar', () => {
   const melody = melodyById('immigrant-song'),
     r = rewardFor(melody),
-    v = r.events.filter(e => e.voice === 'guitar-clean'),
+    v = r.events.filter(e => e.voice === 'strat'),
     g = r.events.filter(e => e.velocity === 1);
   assert.equal(r.totalBeats, 16);
   assert.equal(g.length, 48);
@@ -87,7 +87,7 @@ test('Immigrant Song is assignable, uses four bars, fewer octave jumps and one v
   assert.equal((svg.match(/class="midi-event"/g) || []).length, 52);
   assert.ok(r.events.every(e => e.start + e.beats <= 16));
   assert.ok(r.hasHarmony);
-  const riff = r.events.filter(e => e.voice === 'guitar-driven');
+  const riff = r.events.filter(e => e.voice === 'lespaul');
   assert.ok(riff.some(e => e.start === 8));
   assert.deepEqual([...new Set(riff.map(e => e.midi))], [42, 54]);
   const assigned = [...catalogMelodies(betaCatalog(makeProfile('guitar6'))).values()];

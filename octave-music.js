@@ -12,7 +12,7 @@ export const OCTAVE_MUSIC = [
     source: 'https://www.bigbasstabs.com/red_hot_chili_peppers_bass_tabs/higher_ground_ver_3.html',
     listenSource:
       'https://www.bonedo.de/artikel/die-besten-bass-riffs-in-tabs-und-noten-flea-higher-ground/',
-    voice: 'bass-electric',
+    voice: 'pbass',
     notes: [28, 28, 40, 28, 31, 31, 43, 33, 33, 45, 28, 28, 40, 28, 31, 31, 43, 33, 45, 33],
     beats: [
       2 / 3,
@@ -49,7 +49,7 @@ export const OCTAVE_MUSIC = [
     source: 'https://www.guitartabs.cc/tabs/k/knack/my_sharona_btab_ver_3.html',
     listenSource:
       'https://www.justinguitar.com/songs/the-knack-my-sharona-chords-tabs-guitar-lesson-sb-304',
-    voice: 'bass-electric',
+    voice: 'pbass',
     notes: [
       31, 31, 43, 43, 31, 43, 31, 43, 31, 31, 43, 30, 31, 31, 43, 43, 31, 43, 36, 34, 36, 34, 30,
     ],
@@ -174,7 +174,7 @@ export const OCTAVE_MUSIC = [
     source:
       'https://github.com/luxx/sbsp/blob/1f6fdd14dc76df3f04b2ab4c11e8b618191e2e5c/assets/songs/Immigrant%20Song.abc',
     listenSource: 'https://www.youtube.com/watch?v=y8OtzJtp-EM',
-    voice: 'guitar-driven',
+    voice: 'lespaul',
     notes: [
       42, 42, 42, 54, 42, 42, 42, 42, 42, 54, 42, 42, 42, 42, 42, 54, 42, 42, 42, 42, 42, 54, 42,
       42,
@@ -320,7 +320,7 @@ export const OCTAVE_MUSIC = [
   voice:
     m.voice ||
     (['smoke-water', 'iron-man'].includes(m.id)
-      ? 'guitar-driven'
+      ? 'lespaul'
       : [
             'higher-ground',
             'my-sharona',
@@ -329,8 +329,8 @@ export const OCTAVE_MUSIC = [
             'bites-dust',
             'billie-jean',
           ].includes(m.id)
-        ? 'bass-electric'
-        : 'guitar-clean'),
+        ? 'pbass'
+        : 'strat'),
   modern: true,
 }));
 // Verse, four bars: the former loop omitted most of the recognisable phrase.
@@ -348,7 +348,7 @@ export const DANCE_MUSIC = {
     1, 1, 1, 0.5, 0.25, 0.25, 1, 1, 1, 0.5, 0.25, 0.25, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1,
   ],
   chords: [],
-  voice: 'bass-electric',
+  voice: 'pbass',
   bar: 4,
   step: 60 / 120,
   section: 'Quatre mesures de la basse du couplet, descente finale détachée',
@@ -397,7 +397,7 @@ export const EXTRA_RIFFS = [
     source:
       'https://playelectricbass.com/wp-content/uploads/2023/12/Feel-Good-Inc.-Bass-Tabs-And-Notation-by-Gorillaz-PDF.pdf',
     listenSource: 'https://playelectricbass.com/bass-tabs-for-feel-good-inc/',
-    voice: 'bass-electric',
+    voice: 'pbass',
     notes: [27, 27, 29, 30, 35, 34, 32, 32, 35, 34, 30, 27],
     beats: [0.5, 0.5, 0.5, 0.5, 0.5, 3.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
     rests: [1, 0, 0, 0.5, 0.5, 0, 1, 0, 0, 0.5, 0.5, 3],
@@ -415,7 +415,7 @@ export const EXTRA_RIFFS = [
     source:
       'https://github.com/neonscribe/lilypond-lead-sheets/blob/main/Core/Cantaloupe%20Island%20-%20Ly%20Core%20-%20Fm.ly',
     listenSource: 'https://www.youtube.com/watch?v=8B1oIXGX0Io',
-    voice: 'guitar-clean',
+    voice: 'strat',
     notes: [65, 65, 68, 70, 70, 68, 70, 72, 63, 65],
     beats: [0.5, 0.5, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 1.5],
     rests: [0, 2, 0, 0, 1.5, 0, 0, 0, 0, 3],
@@ -459,7 +459,7 @@ export const EXTRA_RIFFS = [
     genre: 'Pop funk · 1982',
     source: 'https://www.guitartabs.cc/tabs/m/michael_jackson/billie_jean_btab_ver_6.html',
     listenSource: 'https://www.youtube.com/watch?v=Zi_XLOBDo_Y',
-    voice: 'bass-electric',
+    voice: 'pbass',
     notes: [42, 37, 40, 42, 40, 37, 35, 37, 42, 37, 40, 42, 40, 37, 35, 37],
     beats: Array(16).fill(0.25),
     rests: Array(16).fill(0.25),
@@ -476,7 +476,7 @@ export const EXTRA_RIFFS = [
     source: 'https://www.bigbasstabs.com/queen_bass_tabs/another_one_bites_the_dust_bass_tab.html',
     listenSource:
       'https://onlinebasscourses.com/learn-basslines/learn-another-one-bites-the-dust-on-bass-guitar/',
-    voice: 'bass-electric',
+    voice: 'pbass',
     notes: [33, 31, 28, 28, 28, 28, 28, 28, 31, 28, 33],
     beats: [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.5, 0.25, 0.25],
     rests: [0, 0, 0.75, 0.75, 1.5, 0, 0.25, 0.25, 0, 0, 2],
@@ -528,7 +528,7 @@ export const EXTRA_RIFFS = [
   voice:
     m.voice ||
     (['smoke-water', 'iron-man'].includes(m.id)
-      ? 'guitar-driven'
+      ? 'lespaul'
       : [
             'higher-ground',
             'my-sharona',
@@ -537,7 +537,7 @@ export const EXTRA_RIFFS = [
             'bites-dust',
             'billie-jean',
           ].includes(m.id)
-        ? 'bass-electric'
-        : 'guitar-clean'),
+        ? 'pbass'
+        : 'strat'),
   modern: true,
 }));

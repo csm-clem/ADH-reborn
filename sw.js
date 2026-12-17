@@ -178,6 +178,7 @@ const ASSETS=[
 './index.html',
 './instrument-art.js',
 './instrument-diagram.js',
+'./instrument-sound.js',
 './instruments/bass4-anatomy-1024.webp',
 './instruments/bass4-anatomy-2048.webp',
 './instruments/bass4-anatomy-4096.webp',

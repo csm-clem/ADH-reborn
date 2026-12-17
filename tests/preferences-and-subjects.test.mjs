@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeProfile } from '../core.js';
 import { pilotPlan, practiceActivities } from '../pilot.js';
-import { initialState, validateState } from '../state.js';
+import { initialState, validateState, preferences } from '../state.js';
 import { instrumentVoice } from '../sound.js';
 test('Subjects describe the study material and subtitles independently describe its practice', () => {
   const activities = practiceActivities(pilotPlan(makeProfile('guitar6')));
@@ -17,13 +17,23 @@ test('Subjects describe the study material and subtitles independently describe 
   assert.equal(latin.find(m => m.id === 'note-4').title, 'La note Mi');
 });
 test('Explicit voices survive backup validation and override automatic instrument selection', () => {
-  for (const voice of ['auto', 'guitar-acoustic', 'guitar-clean', 'bass-electric']) {
+  for (const voice of ['auto', 'classical', 'folk', 'strat', 'lespaul', 'pbass', 'jbass']) {
     assert.equal(validateState({ ...initialState(), voice }).voice, voice);
     for (const instrument of ['guitar6', 'bass5'])
       assert.equal(
         instrumentVoice(instrument, voice),
-        voice === 'auto' ? (instrument === 'bass5' ? 'bass-electric' : 'guitar-clean') : voice,
+        voice === 'auto' ? (instrument === 'bass5' ? 'pbass' : 'strat') : voice,
       );
+  }
+  // Sons d'avant le 17 déc. 2026 : remplacés par l'instrument le plus proche.
+  for (const [old, now] of Object.entries({
+    'guitar-acoustic': 'folk',
+    'guitar-clean': 'strat',
+    'guitar-driven': 'lespaul',
+    'bass-electric': 'pbass',
+  })) {
+    assert.equal(preferences({ ...initialState(), voice: old }).voice, now);
+    assert.equal(instrumentVoice('guitar6', old), now);
   }
   assert.throws(() => validateState({ ...initialState(), voice: 'unknown' }));
   const old = { ...initialState() };
