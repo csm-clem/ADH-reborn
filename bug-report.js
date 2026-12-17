@@ -1,3 +1,4 @@
+import { icon } from './ui-icons.js';
 /** In-app form. The recipient is never part of the browser bundle or request. */
 const esc = v =>
   String(v ?? '').replace(
@@ -30,10 +31,10 @@ export class BugReportController {
     this.epoch = 0;
   }
   render() {
-    return `<dialog class="bug-dialog" aria-labelledby="bug-title"><form id="bug-form" class="bug-report"><header><div><p class="eyebrow">NOUS VOUS ÉCOUTONS</p><h2 id="bug-title">Signaler un bug</h2></div><button type="button" class="icon-button" data-bug-action="close" aria-label="Fermer le formulaire">×</button></header>${
+    return `<dialog class="sheet bug-sheet" aria-labelledby="bug-title"><div class="sheet-head"><h2 id="bug-title">Signaler un bug</h2><button type="button" class="icon-button" data-bug-action="close" aria-label="Fermer" title="Fermer">${icon('close')}</button></div><form id="bug-form" class="sheet-body bug-report">${
       this.sent
-        ? '<div class="notice" role="status"><strong>Merci pour votre signalement.</strong><br>Votre message a été confié au serveur d’envoi.</div><button type="button" class="button primary" data-bug-action="close">Fermer</button>'
-        : `<p>Que s’est-il passé ? Précisez l’exercice et les étapes pour reproduire le problème.</p><label for="bug-description">Votre message</label><textarea id="bug-description" name="description" rows="5" minlength="10" maxlength="2500" required ${this.sending ? 'readonly' : ''}>${esc(this.description)}</textarea><label for="bug-reply">Votre e-mail <small>· facultatif, pour recevoir une réponse</small></label><input id="bug-reply" name="replyTo" type="email" maxlength="254" autocomplete="email" value="${esc(this.replyTo)}" ${this.sending ? 'readonly' : ''}><div class="bug-honeypot" aria-hidden="true"><label>Site web<input name="website" tabindex="-1" autocomplete="off"></label></div><details class="bug-context"><summary>Configuration jointe au message</summary><dl>${Object.entries(
+        ? '<p class="notice is-success" role="status"><strong><span aria-hidden="true">✓ </span>Merci pour votre signalement.</strong><br>Votre message a bien été envoyé à l’équipe.</p><div class="button-row"><button type="button" class="button primary" data-bug-action="close">Fermer</button></div>'
+        : `<p class="bug-lead">Que s’est-il passé ? Précisez l’exercice et les étapes pour reproduire le problème.</p><label for="bug-description">Votre message</label><textarea id="bug-description" name="description" rows="5" minlength="10" maxlength="2500" required ${this.sending ? 'readonly' : ''}>${esc(this.description)}</textarea><label for="bug-reply">Votre e-mail <small>· facultatif, pour recevoir une réponse</small></label><input id="bug-reply" name="replyTo" type="email" maxlength="254" autocomplete="email" value="${esc(this.replyTo)}" ${this.sending ? 'readonly' : ''}><div class="bug-honeypot" aria-hidden="true"><label>Site web<input name="website" tabindex="-1" autocomplete="off"></label></div><details class="bug-context"><summary>Configuration jointe au message</summary><dl>${Object.entries(
             this.configuration || {},
           )
             .map(
@@ -42,7 +43,7 @@ export class BugReportController {
             )
             .join(
               '',
-            )}</dl></details><p class="bug-privacy">Votre message et cette configuration seront envoyés à l’équipe. Aucun historique de jeu n’est joint. Une connexion est nécessaire.</p><p class="bug-error" role="alert">${esc(this.error)}</p><div class="button-row"><button class="button primary" type="submit" ${this.sending ? 'disabled' : ''}>${this.sending ? 'Envoi en cours…' : 'Envoyer le signalement'}</button><button type="button" class="button quiet-button" data-bug-action="close">Annuler</button></div>`
+            )}</dl></details><p class="bug-privacy">Votre message et cette configuration seront envoyés à l’équipe. Aucun historique de jeu n’est joint. Une connexion est nécessaire.</p><p class="bug-error" role="alert">${esc(this.error)}</p><div class="button-row"><button class="button primary" type="submit" ${this.sending ? 'disabled' : ''}>${this.sending ? 'Envoi en cours…' : 'Envoyer'}</button><button type="button" class="button quiet-button" data-bug-action="close">Annuler</button></div>`
     }</form></dialog>`;
   }
   paint() {

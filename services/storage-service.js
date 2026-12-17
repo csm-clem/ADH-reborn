@@ -3,7 +3,10 @@ import { initialPilotStore, validatePilotStore } from '../pilot.js';
 import { STATE_KEY, PILOT_KEY, CHANNEL } from '../release.js';
 
 /** Browser storage is accessed only here. Session data stays in each controller. */
-export function createStorageService({ getStorage = () => globalThis.localStorage } = {}) {
+export function createStorageService({
+  getStorage = () => globalThis.localStorage,
+  getNavigator = () => globalThis.navigator,
+} = {}) {
   const listeners = new Set(),
     blocked = new Set();
   let status = { settings: true, pilot: true };
@@ -32,6 +35,21 @@ export function createStorageService({ getStorage = () => globalThis.localStorag
     }
   };
   return Object.freeze({
+    /**
+     * Demande au navigateur de ne pas effacer les données de ce site (DATA-01).
+     * Résultat : 'granted', 'denied' ou 'unsupported'. Ne lève jamais d'erreur.
+     */
+    async requestPersistence() {
+      const storage = getNavigator()?.storage;
+      if (typeof storage?.persist !== 'function') return 'unsupported';
+      try {
+        if (typeof storage.persisted === 'function' && (await storage.persisted()))
+          return 'granted';
+        return (await storage.persist()) ? 'granted' : 'denied';
+      } catch {
+        return 'denied';
+      }
+    },
     get status() {
       return { ...status };
     },
