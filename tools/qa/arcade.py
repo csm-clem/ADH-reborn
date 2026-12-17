@@ -9,7 +9,7 @@ out = Path('work/arcade')
 out.mkdir(parents=True, exist_ok=True)
 seed = """async()=>{const {makeProfile}=await import('./core.js');const {initialState}=await import('./state.js');const {STATE_KEY}=await import('./release.js');localStorage.setItem(STATE_KEY,JSON.stringify({...initialState(),profile:makeProfile('guitar6'),notation:'latin',sound:false,beginnerGuide:true}));}"""
 # Read only the visible SVG coordinates, using the same shared geometry as the UI.
-target = """async()=>{const {scrollingNeckGeometry}=await import('./core.js');const svg=document.querySelector('.arcade-neck svg');const g=scrollingNeckGeometry(6,+svg.dataset.neckEnd,{startFret:+svg.dataset.neckStart,height:+svg.dataset.neckHeight,minFretWidth:+svg.dataset.neckMinWidth,realistic:svg.dataset.neckRealistic==='true'});const p=svg.querySelector('.neck-point');const closest=(xs,x)=>xs.reduce((best,v,i)=>Math.abs(v-x)<Math.abs(xs[best]-x)?i:best,0);const s=closest(g.ys,+p.getAttribute('cy'));const f=closest(g.centers,+p.getAttribute('cx'));return [40,45,50,55,59,64][s]%12+f;}"""
+target = """async()=>{const {scrollingNeckGeometry}=await import('./core.js');const svg=document.querySelector('.arcade-neck svg');const g=scrollingNeckGeometry(6,+svg.dataset.neckEnd,{startFret:+svg.dataset.neckStart,height:+svg.dataset.neckHeight,minFretWidth:+svg.dataset.neckMinWidth,realistic:svg.dataset.neckRealistic==='true',physicalScale:+svg.dataset.neckPhysical||1200});const p=svg.querySelector('.neck-point');const closest=(xs,x)=>xs.reduce((best,v,i)=>Math.abs(v-x)<Math.abs(xs[best]-x)?i:best,0);const s=closest(g.ys,+p.getAttribute('cy'));const f=closest(g.centers,+p.getAttribute('cx'));return [40,45,50,55,59,64][s]%12+f;}"""
 checks = []
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
@@ -23,16 +23,20 @@ with sync_playwright() as p:
     q.clock.run_for(150)
     q.locator('[data-action=arcade]:visible').first.click()
     assert q.locator('[data-arcade-action=start]').count() == 4
-    for w, h in [(390, 844), (844, 390), (320, 568), (1920, 1080)]:
+    for w, h in [(390, 844), (844, 390), (568, 320), (320, 568), (1920, 1080)]:
         q.set_viewport_size({'width': w, 'height': h})
         q.locator('[data-mode=zones-chromatic]').click()
         assert q.locator('.arcade-ready').count() == 1
         q.clock.run_for(2500)
         assert q.locator('[data-arcade-answer]').count() == 12
         metrics = q.evaluate(
-            """()=>{const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};return {wheel:box(document.querySelector('.answer-wheel')),buttons:[...document.querySelectorAll('[data-arcade-answer]')].map(box),width:document.documentElement.scrollWidth}}"""
+            """()=>{const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};return {wheel:box(document.querySelector('.answer-wheel')),buttons:[...document.querySelectorAll('[data-arcade-answer]')].map(box),width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,neck:document.querySelector('.arcade-neck svg').getBoundingClientRect().height}}"""
         )
         assert metrics['width'] <= w + 1, (w, metrics)
+        if w > h and h <= 550:
+            # Paysage court : le manche occupe la hauteur sous l'en-tête, sans défilement.
+            assert metrics['neck'] >= h - 175, (w, h, metrics['neck'])
+            assert metrics['height'] <= h + 1, (w, h, metrics['height'])
         assert abs(metrics['wheel']['w'] - metrics['wheel']['h']) < 1
         for i, a in enumerate(metrics['buttons']):
             assert a['w'] >= 44 and a['h'] >= 44

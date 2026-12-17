@@ -320,15 +320,9 @@
   .arcade-hud strong {
     font-size: 1.1rem;
   }
-  .arcade-neck-frame {
-    height: 70px;
-  }
   .arcade-feedback {
     font-size: 0.8rem;
     min-height: 20px;
-  }
-  .arcade-response {
-    --wheel-size: 218px;
   }
   .arcade-scope {
     font-size: 0.7rem;
