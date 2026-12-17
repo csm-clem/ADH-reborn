@@ -15,7 +15,7 @@ ses faits faux.**
   `release-history.js` (une ligne de 24 Ko), `beta.css` (lignes jusqu'à 5 400 car.),
   `pilot-ui.js` (81 Ko), `release-ledger.json`, `card-assets-manifest.json`,
   `tests/fixtures/*.zip`, `docs/GDD-DFT.md` (66 Ko, lire par section).
-- Toujours exclure des recherches : `docs/v0.*`, `docs/audits`, `docs/beta-v0.24`,
+- Toujours exclure des recherches : `docs/audits`, `docs/beta-v0.24`,
   `achievement-art/raster`, `tests/visual`, `work/`, `dist*/`, `downloads/`. Exemple :
   `grep -rn --exclude-dir={docs,work,dist,dist-sandbox,achievement-art,tests} motif .`
 - Images : regarder une capture précise et petite (viewport, pas `fullPage`), jamais un dossier.

@@ -2,8 +2,10 @@
 
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import json
+import json, os
 
+OUT = Path(os.environ.get('ADH_QA_OUTPUT', 'work/ci'))
+OUT.mkdir(parents=True, exist_ok=True)
 h = {}
 exec(Path('tools/qa/beta-browser.py').read_text().split('with sync_playwright()')[0], h)
 h['BASE'] = 'http://localhost:4173/'
@@ -83,7 +85,7 @@ with sync_playwright() as p:
             f'[data-lesson-string="{t["string"]}"][data-lesson-fret="{t["fret"]}"] rect'
         ).click()
         assert 'address-0' in current(q, 'c24s1-entry')['record']['correct']
-        q.screenshot(path=f'docs/v0.37/course24-{width}.png')
+        q.screenshot(path=str(OUT / f'course24-{width}.png'))
         checks.append(
             {
                 'viewport': [width, height],
@@ -122,7 +124,7 @@ with sync_playwright() as p:
         assert current(q, course)['record']['completed']
         checks.append({'instrument': instrument, 'course': course, 'completed': True})
     assert not errors, errors
-    Path('docs/v0.37/course-browser.json').write_text(
+    (OUT / 'course-browser.json').write_text(
         json.dumps({'checks': checks, 'errors': errors}, indent=2)
     )
     b.close()
