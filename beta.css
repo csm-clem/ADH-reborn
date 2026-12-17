@@ -255,10 +255,18 @@
   font: 650 17px var(--font-heading);
   cursor: pointer;
 }
-.position-pad-button:hover,
+@media (hover: hover) and (pointer: fine) {
+  .position-pad-button:hover:not(:disabled) {
+    border-color: var(--brand);
+    background: var(--purple-soft);
+  }
+}
 .position-pad-button:focus-visible {
-  border-color: var(--brand);
-  background: var(--purple-soft);
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+.position-pad-button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 .position-pad-button:disabled {
   opacity: 0.5;

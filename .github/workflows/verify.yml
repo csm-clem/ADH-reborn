@@ -156,6 +156,7 @@ jobs:
           python tools/qa/ux-fixes.py
           python tools/qa/arcade-polish.py
           python tools/qa/arcade-layout.py
+          python tools/qa/answer-motion.py
           python tools/qa/neck-navigation.py
           python tools/qa/result-motion.py
           python tools/qa/result-motion-arcade.py

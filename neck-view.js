@@ -59,6 +59,7 @@ export function miniatureNeck(
     floorWidth = 0,
     openWidth = 18,
     names = [],
+    overlay = null,
   } = {},
 ) {
   const compact = lesson && scrollFrame && lastFret - startFret >= 8,
@@ -129,6 +130,7 @@ export function miniatureNeck(
         }),
       )
     : '';
+  const pointRadius = scrollable || fit ? Math.max(8, 3.8 * (g.visualScale || 1)) : 3.8;
   const validPoints = points.filter(
     p => g.visibleFrets.includes(p.fret) && g.visibleStrings.includes(p.string),
   );
@@ -142,7 +144,7 @@ export function miniatureNeck(
     })
     .join(
       '',
-    )}${validPoints.map(p => `<circle class="neck-point" cx="${g.centers[p.fret]}" cy="${g.ys[p.string]}" r="${scrollable || fit ? Math.max(8, 3.8 * (g.visualScale || 1)) : 3.8}" fill="${p.color || 'var(--note-correct)'}"/>${showNames ? noteTagSVG(p, g, notation) : ''}`).join('')}${
+    )}${validPoints.map(p => `<circle class="neck-point${p.className ? ' ' + p.className : ''}" ${p.key ? `data-view-key="${p.key}"` : ''} cx="${g.centers[p.fret]}" cy="${g.ys[p.string]}" r="${pointRadius}" fill="${p.color || 'var(--note-correct)'}"/>${showNames ? noteTagSVG(p, g, notation) : ''}`).join('')}${overlay ? overlay(g, pointRadius) : ''}${
     interactive
       ? g.visibleStrings
           .flatMap(string =>

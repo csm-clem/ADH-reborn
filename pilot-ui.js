@@ -819,6 +819,12 @@ export class PilotController {
   effectStyle(e) {
     return `animation-delay:${(e.correct ? 0 : 500) - (performance.now() - e.at)}ms`;
   }
+  // Réponse choisie par erreur : secousse dès l'appui, puis écho après la tenue (deux animations,
+  // donc deux délais, passés en variables CSS).
+  wrongEchoStyle(e) {
+    const age = performance.now() - e.at;
+    return `--echo-age:${-age}ms;--echo-delay:${500 - age}ms`;
+  }
   echoMarkup(g) {
     return this.effects
       .filter(e => performance.now() - e.at < this.effectLifetime(e))
@@ -1590,7 +1596,7 @@ export class PilotController {
           )
           .map(
             e =>
-              `<span aria-hidden="true" data-animation-owned class="wheel-echo ${!e.correct && e.value === n ? 'wrong' : ''}" data-echo-id="${e.id}" style="left:${x}%;top:${y}%;${this.effectStyle(e)}">${text(n)}</span>`,
+              `<span aria-hidden="true" data-animation-owned class="wheel-echo ${!e.correct && e.value === n ? 'wrong' : ''}" data-echo-id="${e.id}" style="left:${x}%;top:${y}%;${!e.correct && e.value === n ? this.wrongEchoStyle(e) : this.effectStyle(e)}">${text(n)}</span>`,
           )
           .join('')}`;
       })
@@ -1654,10 +1660,28 @@ export class PilotController {
   noteTag(p, g, color = 'var(--neck-ink)') {
     return noteTagSVG(p, g, this.notation, color);
   }
+  // Boutons de position : même écho que les pastilles de « Nommez ! » (vert sur la bonne case,
+  // rouge sur la case touchée par erreur, tenu 500 ms) : un anneau sans texte, posé sur le bouton,
+  // pour que le libellé du bouton reste seul lisible.
+  positionEchoes(string, fret) {
+    const at = p => p && p.string === string && p.fret === fret;
+    return this.effects
+      .filter(e => e.mode === 'find' && performance.now() - e.at < this.effectLifetime(e))
+      .flatMap(e =>
+        [
+          ...(at(e.target) ? [''] : []),
+          ...(!e.correct && at(e.position) && !at(e.target) ? ['wrong'] : []),
+        ].map(
+          c =>
+            `<span aria-hidden="true" data-animation-owned class="position-echo ${c}" data-echo-id="${e.id}" style="${c ? this.wrongEchoStyle(e) : this.effectStyle(e)}"></span>`,
+        ),
+      )
+      .join('');
+  }
   positionButtons() {
     if (this.session.stage === 'practice' && this.question?.mode === 'name') return '';
     const disabled = this.session.stage === 'discovery' && this.session.discoveryDone;
-    return `<div class="position-toggle-slot"><button class="text-button" data-guide="position-buttons" data-pilot-action="toggle-positions" aria-expanded="${this.positionsVisible}" aria-controls="position-grid-panel">${this.positionsVisible ? 'Masquer les boutons' : 'Répondre avec des boutons'}</button></div><div id="position-grid-panel" class="position-grid-panel" ${this.positionsVisible ? '' : 'hidden'}><div class="position-grid" style="--position-columns:${this.frets.length}"><div class="position-grid-heading" aria-hidden="true"><span></span>${this.frets.map(f => `<span>${f || 'À vide'}</span>`).join('')}</div>${this.stringOrder.map(string => `<div class="position-grid-row"><span class="position-string">${this.profile.tuning.length - string}${this.aids.includes('open-names') ? `<b>${esc(pitchLabel(this.profile.tuning[string] + this.zone.start, this.notation))}</b>` : ''}</span>${this.frets.map(f => `<button ${disabled ? 'disabled' : ''} data-pilot-action="position" data-string="${string}" data-fret="${f}" aria-label="Corde ${this.profile.tuning.length - string}, ${f ? 'case ' + f : 'à vide'}">${f || 'À vide'}</button>`).join('')}</div>`).join('')}</div></div>`;
+    return `<div class="position-toggle-slot"><button class="text-button" data-guide="position-buttons" data-pilot-action="toggle-positions" aria-expanded="${this.positionsVisible}" aria-controls="position-grid-panel">${this.positionsVisible ? 'Masquer les boutons' : 'Répondre avec des boutons'}</button></div><div id="position-grid-panel" class="position-grid-panel" ${this.positionsVisible ? '' : 'hidden'}><div class="position-grid" style="--position-columns:${this.frets.length}"><div class="position-grid-heading" aria-hidden="true"><span></span>${this.frets.map(f => `<span>${f || 'À vide'}</span>`).join('')}</div>${this.stringOrder.map(string => `<div class="position-grid-row"><span class="position-string">${this.profile.tuning.length - string}${this.aids.includes('open-names') ? `<b>${esc(pitchLabel(this.profile.tuning[string] + this.zone.start, this.notation))}</b>` : ''}</span>${this.frets.map(f => `<button ${disabled ? 'disabled' : ''} data-pilot-action="position" data-string="${string}" data-fret="${f}" aria-label="Corde ${this.profile.tuning.length - string}, ${f ? 'case ' + f : 'à vide'}">${f || 'À vide'}${this.positionEchoes(string, f)}</button>`).join('')}</div>`).join('')}</div></div>`;
   }
   orientationSuggestion() {
     if (this.scrollNeck)
@@ -1670,7 +1694,7 @@ export class PilotController {
     const string = this.module.strings[0],
       disabled = this.session.stage === 'discovery' && this.session.discoveryDone,
       visible = this.positionsVisible;
-    return `<div class="long-position-controls"><button class="text-button" data-guide="position-buttons" data-pilot-action="toggle-positions" aria-expanded="${visible}" aria-controls="long-position-pad">${visible ? 'Masquer les boutons' : 'Répondre avec des boutons'}</button><div class="long-position-pad" id="long-position-pad" role="group" aria-label="Choisir une case" ${visible ? '' : 'hidden'}>${this.frets.map(f => `<button class="position-pad-button" data-pilot-action="position" data-string="${string}" data-fret="${f}" ${disabled ? 'disabled' : ''}>${f || 'À vide'}</button>`).join('')}</div></div>`;
+    return `<div class="long-position-controls"><button class="text-button" data-guide="position-buttons" data-pilot-action="toggle-positions" aria-expanded="${visible}" aria-controls="long-position-pad">${visible ? 'Masquer les boutons' : 'Répondre avec des boutons'}</button><div class="long-position-pad" id="long-position-pad" role="group" aria-label="Choisir une case" ${visible ? '' : 'hidden'}>${this.frets.map(f => `<button class="position-pad-button" data-pilot-action="position" data-string="${string}" data-fret="${f}" ${disabled ? 'disabled' : ''}>${f || 'À vide'}${this.positionEchoes(string, f)}</button>`).join('')}</div></div>`;
   }
   async toggleReward() {
     if (this.rewardPlaying) {

@@ -139,7 +139,8 @@
   --neck-inlay: #b49a77;
   /* Même vert que la bonne réponse (Clément, 15 déc.). */
   --note-correct: #2ecc71;
-  --note-wrong: #ffb4b9;
+  /* Rouge franc, pendant du vert (Clément, 17 déc. : le rose pâle se confondait avec le blanc). */
+  --note-wrong: #ff5c64;
   /* Bonne réponse d'une question : vert franc, qui se détache des choix gris (Clément, 14 déc.). */
   --answer-correct: #2ecc71;
   --on-note: #17212d;
