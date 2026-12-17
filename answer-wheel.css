@@ -37,11 +37,14 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.answer-wheel button:hover {
-  border-color: var(--muted);
-  background: var(--surface-soft);
+/* Survol à la souris seulement : au doigt, le gris resterait collé à la pastille touchée. */
+@media (hover: hover) and (pointer: fine) {
+  .answer-wheel button:hover:not(:disabled) {
+    border-color: var(--muted);
+    background: var(--surface-soft);
+  }
 }
-.answer-wheel button:active {
+.answer-wheel button:active:not(:disabled) {
   background: var(--surface-soft);
 }
 .wheel-orbit {

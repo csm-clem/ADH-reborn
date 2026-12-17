@@ -41,13 +41,20 @@
   font: 650 16px var(--font-heading);
   cursor: pointer;
 }
-.position-grid-row button:hover,
-.position-grid-row button:focus-visible {
-  border-color: var(--purple);
-  background: var(--purple-soft);
+/* États des boutons (nomenclature commune) : survol à la souris seulement, sinon le fond rosé
+   reste collé au doigt après l'appui ; focus en anneau ; appui = enfoncement à 97 %. */
+@media (hover: hover) and (pointer: fine) {
+  .position-grid-row button:hover:not(:disabled) {
+    border-color: var(--purple);
+    background: var(--purple-soft);
+  }
 }
-.position-grid-row button:active {
-  background: var(--purple-soft);
+.position-grid-row button:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+.position-grid-row button:active:not(:disabled) {
+  transform: scale(0.97);
 }
 .position-string {
   display: flex;
