@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
+import { readFile, access, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { precacheAssets, readAssets } from '../tools/assets.mjs';
 const root = resolve(import.meta.dirname, '..');
@@ -77,4 +77,31 @@ test('Browser and installed app consistently use the product name', async () => 
   assert.equal(manifest.name, APP_NAME);
   assert.ok(html.includes(`<title>${APP_NAME}`));
   assert.equal(manifest.background_color, '#ffffff');
+});
+
+test('Le précache se fait en deux temps : le jeu d’abord, les images lourdes ensuite', async () => {
+  const sw = await readFile(resolve(root, 'sw.js'), 'utf8');
+  const source = sw.match(/const DEFERRED=\/(.+?)\/;/)?.[1];
+  assert.ok(source, 'sw.js : motif DEFERRED introuvable');
+  const deferred = new RegExp(source),
+    assets = readAssets(sw),
+    later = assets.filter(path => deferred.test(path)),
+    core = assets.filter(path => !deferred.test(path));
+  // Le premier temps doit suffire à jouer : aucun module, style, page ni police n'est différé.
+  assert.deepEqual(
+    later.filter(path => !/\.(?:webp|svg)$/.test(path)),
+    [],
+  );
+  for (const needed of ['./', './index.html', './app.js', './release.js', './ui.css'])
+    assert.ok(core.includes(needed), needed + ' absent du premier temps');
+  assert.ok(later.length > 50 && later.every(path => assets.includes(path)));
+  const size = async list =>
+    (await Promise.all(list.map(path => stat(resolve(root, path === './' ? 'index.html' : path)))))
+      .map(s => s.size)
+      .reduce((a, b) => a + b, 0);
+  // Garde-fou de poids : le premier temps reste sous 3 Mo (2,3 Mo le 17 décembre 2026).
+  assert.ok((await size(core)) < 3_000_000, 'premier temps du précache au-dessus de 3 Mo');
+  // Les images différées gardent leur contrôle d'intégrité et la reprise depuis l'ancien cache.
+  assert.match(sw, /for\(const path of LATER\)if\(ASSET_HASHES\[path\]\)for\(const prior of old\)/);
+  assert.match(sw, /digestOf\(body\)!==ASSET_HASHES\[path\]\)throw new Error\('Fichier de version/);
 });

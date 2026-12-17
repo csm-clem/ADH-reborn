@@ -322,7 +322,7 @@ function settings() {
     settingsSheet(
       'install',
       `Installer ${esc(APP_NAME)}`,
-      `<p>Lancez le jeu depuis votre écran d’accueil. Après le chargement complet, vous pouvez jouer sans connexion.</p><p id="pwa-state" class="notice">${navigator.serviceWorker?.controller ? 'Les fichiers du jeu sont disponibles hors ligne.' : 'Préparation du mode hors ligne… Une connexion est nécessaire au premier chargement.'}</p>${installPrompt ? '<button class="button primary" data-action="install">Installer l’application</button>' : '<button class="button secondary" data-action="install-help">Installer sur iPhone · Comment faire ?</button>'}`,
+      `<p>Installez le jeu sur votre écran d’accueil. Il s’ouvre en plein écran, comme une application, et fonctionne sans connexion.</p><p><strong>Vos progrès sont mieux protégés.</strong> Dans le navigateur, votre téléphone peut effacer la sauvegarde du jeu pour faire de la place. Sur iPhone, cela arrive après quelques jours sans jouer. Une fois le jeu installé, votre sauvegarde reste à l’abri.</p><p id="pwa-state" class="notice"${updates.offlineText() ? '' : ' hidden'}>${esc(updates.offlineText())}</p>${installPrompt ? '<button class="button primary" data-action="install">Installer l’application</button>' : '<button class="button secondary" data-action="install-help">Installer sur iPhone · Comment faire ?</button>'}`,
     ),
     settingsSheet(
       'export',

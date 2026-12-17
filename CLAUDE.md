@@ -27,7 +27,8 @@ ses faits faux.**
 ## Architecture
 
 PWA statique sans dépendance d'exécution ni bundler : modules ES servis tels quels, `index.html`
-charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
+charge `app.js`. Hors ligne via `sw.js`, en deux temps : le jeu (`CORE`) à l'installation, puis les
+images lourdes (`LATER` : `achievement-art/raster`, `instruments`) en fond. Aucun `node_modules` requis.
 
 | Fichier(s) | Rôle |
 | --- | --- |
