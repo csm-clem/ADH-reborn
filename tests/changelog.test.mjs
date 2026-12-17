@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RELEASE_HISTORY, CHANGE_TYPES, CHANGE_ORDER, renderChangelog } from '../changelog.js';
 import { RELEASE, releaseLabel } from '../release.js';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
+import { packageFiles, precacheAssets } from '../tools/assets.mjs';
 test('History is unique, newest first, and every entry has a defined category and a report', async () => {
   const seen = new Set();
   let previous = null;
@@ -37,9 +38,26 @@ test('History is unique, newest first, and every entry has a defined category an
   const ledger = JSON.parse(
       await readFile(new URL('../release-ledger.json', import.meta.url), 'utf8'),
     ),
-    pending = JSON.parse(
-      await readFile(new URL('../pending-changes.json', import.meta.url), 'utf8'),
-    );
+    folder = new URL('../changes/', import.meta.url),
+    names = (await readdir(folder)).filter(n => n.endsWith('.json') && n !== 'release.json'),
+    pending = {
+      changes: await Promise.all(
+        names.map(async n => ({
+          id: n.slice(0, -5),
+          ...JSON.parse(await readFile(new URL(n, folder), 'utf8')),
+        })),
+      ),
+    };
+  await assert.rejects(
+    readFile(new URL('../pending-changes.json', import.meta.url)),
+    /ENOENT/,
+    'pending-changes.json est remplacé par changes/<identifiant>.json',
+  );
+  for (const c of pending.changes) {
+    assert.match(c.id, /^[a-z0-9-]+$/);
+    assert.ok(['feature', 'improvement', 'bug', 'event'].includes(c.type), c.id);
+    assert.ok(typeof c.text === 'string' && c.text.trim(), c.id);
+  }
   assert.deepEqual(RELEASE_HISTORY, ledger.history);
   for (const c of pending.changes.filter(c => !ledger.included_change_ids.includes(c.id)))
     assert.ok(
@@ -52,10 +70,8 @@ test('Journal offers version disclosures and a settings return, and is available
   assert.match(html, /data-action="settings"/);
   assert.equal((html.match(/<details/g) || []).length, RELEASE_HISTORY.length);
   assert.equal((html.match(/ open>/g) || []).length, 1);
-  for (const f of ['sw.js', 'tools/package.mjs'])
-    assert.ok(
-      (await readFile(new URL('../' + f, import.meta.url), 'utf8')).includes('changelog.js'),
-    );
+  assert.ok(packageFiles().includes('changelog.js'));
+  assert.ok(precacheAssets().includes('./changelog.js'));
 });
 
 test('Live version labels always show two components', () => {

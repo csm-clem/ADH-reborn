@@ -1,0 +1,4 @@
+{
+  "type": "bug",
+  "text": "Signaler un bug sans connexion affiche « Connexion indisponible. Votre texte est conservé. » au lieu d’un message technique en anglais."
+}
