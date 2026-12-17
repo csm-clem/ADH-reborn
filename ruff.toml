@@ -1,0 +1,5 @@
+# Mise en forme du Python d'outillage (recettes, déploiement, dessins). Même largeur que Prettier.
+line-length = 100
+
+[format]
+quote-style = "single"

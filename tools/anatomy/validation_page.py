@@ -6,6 +6,7 @@
 Curseur photo/dessin, superposition, gros plans (réglage « closeups » de l'instrument) et vue
 tournée à 180° telle que l'élève la verra. La page n'est pas versionnée : c'est un aperçu.
 """
+
 import base64, json, re, sys
 from pathlib import Path
 
@@ -37,19 +38,22 @@ def view(box, label, rot=False, main=False):
     if main:
         # Identifiants propres à la page (un id en double rendait le curseur inopérant).
         r = (y1 - y0) * 0.06
-        extra = (f'<g id="ph" hidden><clipPath id="ph-clip"><rect id="ph-cut" x="{x0}" y="{y0}" width="{(x1 - x0) / 2}" height="{y1 - y0}"/></clipPath><g clip-path="url(#ph-clip)">{photo_el}</g></g>'
-                 f'<g id="mark" hidden><line y1="{y0}" y2="{y1}" stroke="#fff" stroke-width="3"/><line y1="{y0}" y2="{y1}" stroke="#2551ad" stroke-width="1.4"/>'
-                 f'<circle cy="{(y0 + y1) / 2}" r="{r:.1f}" fill="#2551ad" stroke="#fff" stroke-width="2.5"/>'
-                 f'<path d="M{-r * .25:.1f} {(y0 + y1) / 2 - r * .35:.1f}l{-r * .3:.1f} {r * .35:.1f}l{r * .3:.1f} {r * .35:.1f}M{r * .25:.1f} {(y0 + y1) / 2 - r * .35:.1f}l{r * .3:.1f} {r * .35:.1f}l{-r * .3:.1f} {r * .35:.1f}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>')
+        extra = (
+            f'<g id="ph" hidden><clipPath id="ph-clip"><rect id="ph-cut" x="{x0}" y="{y0}" width="{(x1 - x0) / 2}" height="{y1 - y0}"/></clipPath><g clip-path="url(#ph-clip)">{photo_el}</g></g>'
+            f'<g id="mark" hidden><line y1="{y0}" y2="{y1}" stroke="#fff" stroke-width="3"/><line y1="{y0}" y2="{y1}" stroke="#2551ad" stroke-width="1.4"/>'
+            f'<circle cy="{(y0 + y1) / 2}" r="{r:.1f}" fill="#2551ad" stroke="#fff" stroke-width="2.5"/>'
+            f'<path d="M{-r * 0.25:.1f} {(y0 + y1) / 2 - r * 0.35:.1f}l{-r * 0.3:.1f} {r * 0.35:.1f}l{r * 0.3:.1f} {r * 0.35:.1f}M{r * 0.25:.1f} {(y0 + y1) / 2 - r * 0.35:.1f}l{r * 0.3:.1f} {r * 0.35:.1f}l{-r * 0.3:.1f} {r * 0.35:.1f}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>'
+        )
     return f'<svg{" id=main" if main else ""} viewBox="{x0:g} {y0:g} {x1 - x0:g} {y1 - y0:g}" role="img" aria-label="{label}">{g}{extra}</svg>'
 
 
 full = [vb[0], vb[1], vb[0] + vb[2], vb[1] + vb[3]]
 figs = ''.join(
-    f'<figure class="stage">{view(c["box"], c["text"], c.get("rot", False))}<figcaption>{c["text"]}</figcaption></figure>' for c in CFG['closeups']
+    f'<figure class="stage">{view(c["box"], c["text"], c.get("rot", False))}<figcaption>{c["text"]}</figcaption></figure>'
+    for c in CFG['closeups']
 )
-html = f'''<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{CFG["label"]} vectorisée, à valider</title>
+html = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{CFG['label']} vectorisée, à valider</title>
 <meta name="claude:search" content="Planche de validation d'un instrument vectorisé en SVG à partir d'une photo, sans marque. On compare la photo et le dessin vectoriel avec un curseur ou en superposition, puis on regarde des gros plans et la vue tournée à 180 degrés.">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -75,15 +79,15 @@ ul{{padding-left:20px;max-width:75ch}} li{{margin:4px 0}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">{defs}<defs><g id="ia-art">{art}</g></defs></svg>
 <main>
-<h1>{CFG["label"]} vectorisée</h1>
+<h1>{CFG['label']} vectorisée</h1>
 <p>Le dessin seul, avant toute animation. Chaque contour est relevé sur la photo de l'application, au sous-pixel, puis lissé en courbes. Sans aucune marque. Comparez avec le curseur ou en superposition : les bords doivent tomber sur ceux de la photo.</p>
 <div class="tabs" role="group" aria-label="Affichage">
 <button data-m="vec" aria-pressed="true">Dessin seul</button><button data-m="cmp" aria-pressed="false">Photo ↔ dessin</button><button data-m="ovl" aria-pressed="false">Superposition</button></div>
-<div class="stage">{view(full, CFG["label"], main=True)}</div>
+<div class="stage">{view(full, CFG['label'], main=True)}</div>
 <label id="cutl" hidden>Position du curseur (ou faites glisser sur l'image)<input type="range" id="cutpos" min="0" max="100" step="0.1" value="50"></label>
 <h2>Gros plans</h2>
 <div class="grid">{figs}
-<figure class="stage" style="grid-column:1/-1">{view(full, "Vue tournée à 180 degrés", True)}<figcaption>Vue de l'élève après la rotation : tête à gauche, corde 1 (la plus aiguë) en haut.</figcaption></figure>
+<figure class="stage" style="grid-column:1/-1">{view(full, 'Vue tournée à 180 degrés', True)}<figcaption>Vue de l'élève après la rotation : tête à gauche, corde 1 (la plus aiguë) en haut.</figcaption></figure>
 </div>
 {notes}
 </main>
@@ -102,6 +106,6 @@ pos.addEventListener('input',place);
 function drag(e){{const k=svg.getScreenCTM();if(!k)return;const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(k.inverse()).x;pos.value=Math.max(0,Math.min(100,(x-X0)/W*100));place()}}
 svg.addEventListener('pointerdown',e=>{{if(m!=='cmp')return;svg.setPointerCapture(e.pointerId);drag(e)}});
 svg.addEventListener('pointermove',e=>{{if(m==='cmp'&&svg.hasPointerCapture(e.pointerId))drag(e)}});
-}}</script></body></html>'''
+}}</script></body></html>"""
 Path(dest).write_text(html)
 print(dest, len(html) // 1024, 'Ko')

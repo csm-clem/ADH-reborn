@@ -4,6 +4,7 @@ Tout est calculé depuis la photo de l'app (instruments/<id>.webp) et le fichier
 l'instrument : aucun fichier intermédiaire hors du dépôt. Coordonnées « photo » = pixels de la
 photo redressée ; coordonnées « monde » = photo × SCALE (unités du SVG livré).
 """
+
 import math, re
 import numpy as np
 import cv2
@@ -30,7 +31,9 @@ def rotate(rgb, alpha, deg, center):
         return rgb, alpha
     M = cv2.getRotationMatrix2D(center, deg, 1.0)
     h, w = alpha.shape
-    f = lambda a, bv: cv2.warpAffine(a, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=bv)
+    f = lambda a, bv: cv2.warpAffine(
+        a, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT, borderValue=bv
+    )
     premult = rgb * alpha[..., None]
     a2 = np.clip(f(alpha, 0), 0, 1)
     p2 = f(premult, (0, 0, 0))
@@ -80,6 +83,7 @@ def dark_peaks(profile, xs, prominence, distance):
 
 def fit_string(H, xa, xb, ya0, yb0, bright_xs, dark_xs, span=(2, 4)):
     """Droite d'une corde : maximise le relief clair (sur la touche) et sombre (sur la plaque)."""
+
     def score(ya, yb):
         f = lambda x: ya + (yb - ya) * (x - xa) / (xb - xa)
         s = 0.0
@@ -88,6 +92,7 @@ def fit_string(H, xa, xb, ya0, yb0, bright_xs, dark_xs, span=(2, 4)):
         if len(dark_xs):
             s += np.median(-map_coordinates(H, [f(dark_xs), dark_xs], order=1))
         return s
+
     best = max(
         (score(ya, yb), ya, yb)
         for ya in np.arange(ya0 - span[0], ya0 + span[0], 0.1)
@@ -131,7 +136,9 @@ def resample(P, h, closed=True):
     L = s[-1]
     n = max(4, int(round(L / h)))
     u = np.linspace(0, L, n, endpoint=not closed)
-    return np.c_[np.interp(u, s, Q[:, 0]), np.interp(u, s, Q[:, 1])], (L / n if closed else L / (n - 1))
+    return np.c_[np.interp(u, s, Q[:, 0]), np.interp(u, s, Q[:, 1])], (
+        L / n if closed else L / (n - 1)
+    )
 
 
 def gsmooth(P, sig, h, closed=True):
@@ -160,8 +167,14 @@ def corners(P, h, scale, thr_deg):
     a = P[(np.arange(n) - k) % n]
     c = P[(np.arange(n) + k) % n]
     v1, v2 = P - a, c - P
-    ang = np.degrees(np.abs(np.arctan2(v1[:, 0] * v2[:, 1] - v1[:, 1] * v2[:, 0], (v1 * v2).sum(1))))
-    idx = [i for i in range(n) if ang[i] > thr_deg and ang[i] == max(ang[(np.arange(i - k, i + k + 1)) % n])]
+    ang = np.degrees(
+        np.abs(np.arctan2(v1[:, 0] * v2[:, 1] - v1[:, 1] * v2[:, 0], (v1 * v2).sum(1)))
+    )
+    idx = [
+        i
+        for i in range(n)
+        if ang[i] > thr_deg and ang[i] == max(ang[(np.arange(i - k, i + k + 1)) % n])
+    ]
     out = []
     for i in idx:
         if not out or i - out[-1] > k:
@@ -191,7 +204,14 @@ def catmull(P, closed, nd=2):
             p0 = P[i - 1] if i > 0 else 2 * P[0] - P[1]
             p3 = P[i + 2] if i + 2 < n else 2 * P[-1] - P[-2]
             p1, p2 = P[i], P[i + 1]
-        d.append('C' + _pt(p1 + (p2 - p0) / 6, nd) + ' ' + _pt(p2 - (p3 - p1) / 6, nd) + ' ' + _pt(p2, nd))
+        d.append(
+            'C'
+            + _pt(p1 + (p2 - p0) / 6, nd)
+            + ' '
+            + _pt(p2 - (p3 - p1) / 6, nd)
+            + ' '
+            + _pt(p2, nd)
+        )
     return d
 
 
@@ -222,7 +242,9 @@ def smooth_path(P, sig, knot, corner_deg=0, scale=1.0, nd=2, h=None):
     return ''.join(d)
 
 
-def mask_path(mask, sig=1.5, knot=3.0, corner_deg=0, scale=0.5, nd=2, min_area=8, pre=0.8, holes=True):
+def mask_path(
+    mask, sig=1.5, knot=3.0, corner_deg=0, scale=0.5, nd=2, min_area=8, pre=0.8, holes=True
+):
     """Masque → chemin SVG (règle evenodd : les trous restent des trous)."""
     out = []
     for P in contours(mask, pre):
@@ -271,7 +293,20 @@ def extend(value, region):
     return value[iy, ix]
 
 
-def posterize(rgb, region, value, levels, sig=1.5, knot=3.0, scale=0.5, smooth=1.5, min_area=6, nd=1, bleed=0, base=True):
+def posterize(
+    rgb,
+    region,
+    value,
+    levels,
+    sig=1.5,
+    knot=3.0,
+    scale=0.5,
+    smooth=1.5,
+    min_area=6,
+    nd=1,
+    bleed=0,
+    base=True,
+):
     """Paliers emboîtés d'une matière : base = région entière, puis une couche par seuil de value
     (clairs : value ≥ t ; sombres : value ≤ t), chacune remplie de la couleur moyenne de la photo
     dans sa tranche. Emboîtés, les paliers ne laissent aucune fente entre eux.
@@ -281,7 +316,10 @@ def posterize(rgb, region, value, levels, sig=1.5, knot=3.0, scale=0.5, smooth=1
     inside = region > 0.5
     if bleed:
         value = extend(value, inside)
-        grow = cv2.dilate(inside.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * bleed + 1,) * 2)).astype(bool)
+        grow = cv2.dilate(
+            inside.astype(np.uint8),
+            cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * bleed + 1,) * 2),
+        ).astype(bool)
     else:
         grow = inside
     v = gaussian_filter(value, smooth) if smooth else value
@@ -289,14 +327,22 @@ def posterize(rgb, region, value, levels, sig=1.5, knot=3.0, scale=0.5, smooth=1
     if vals.size == 0:
         return []
     med = float(np.median(vals))
-    layers = [(mask_path(region, sig, knot, 0, scale, nd, min_area), hexcol(rgb[inside].mean(0)))] if base else []
+    layers = (
+        [(mask_path(region, sig, knot, 0, scale, nd, min_area), hexcol(rgb[inside].mean(0)))]
+        if base
+        else []
+    )
     lights = sorted(t for t in levels if t >= med)
     darks = sorted((t for t in levels if t < med), reverse=True)
     for seq, light in ((darks, False), (lights, True)):
         for i, t in enumerate(seq):
             m = grow & ((v >= t) if light else (v <= t))
             nxt = seq[i + 1] if i + 1 < len(seq) else None
-            band = inside & m & ~((v >= nxt) if light else (v <= nxt)) if nxt is not None else inside & m
+            band = (
+                inside & m & ~((v >= nxt) if light else (v <= nxt))
+                if nxt is not None
+                else inside & m
+            )
             if band.sum() < 3:
                 continue
             d = mask_path(m, sig, knot, 0, scale, nd, min_area)
@@ -338,7 +384,11 @@ def optimize_d(d, nd=1):
                 t2 = t2[1:]
             elif t2.startswith('-0.'):
                 t2 = '-' + t2[2:]
-            if s and not t2.startswith('-') and not (t2.startswith('.') and '.' in re.split(r'[ -]', s)[-1]):
+            if (
+                s
+                and not t2.startswith('-')
+                and not (t2.startswith('.') and '.' in re.split(r'[ -]', s)[-1])
+            ):
                 s += ' '
             s += t2
         out.append(cmd.lower() + s)
@@ -366,7 +416,15 @@ def lens(cy, xa, xb, th, n=9, skew=0.0, nd=2):
     c = np.array([cy(x) for x in xs])
     up = np.c_[xs, c - h]
     lo = np.c_[xs, c + h][::-1]
-    return 'M' + _pt(up[0], nd) + ''.join(catmull(up, False, nd)) + 'L' + _pt(lo[0], nd) + ''.join(catmull(lo, False, nd)) + 'Z'
+    return (
+        'M'
+        + _pt(up[0], nd)
+        + ''.join(catmull(up, False, nd))
+        + 'L'
+        + _pt(lo[0], nd)
+        + ''.join(catmull(lo, False, nd))
+        + 'Z'
+    )
 
 
 def grain_lenses(seed, x0, x1, top, bottom, specs, slope=(0.0, 0.0)):
@@ -385,12 +443,38 @@ def grain_lenses(seed, x0, x1, top, bottom, specs, slope=(0.0, 0.0)):
             per = rnd.uniform(40, 160)
             ph = rnd.uniform(0, 6.3)
             drift = rnd.uniform(-0.6, 0.6) + rnd.uniform(*slope) * L
-            cy = lambda X, f=f, amp=amp, per=per, ph=ph, drift=drift, xa=xa, L=L: top(X) + (bottom(X) - top(X)) * f + amp * math.sin(X / per * 6.283 + ph) + drift * (X - xa) / L
-            layers.setdefault((col, rnd.choice(ops)), []).append(lens(cy, xa, xa + L, rnd.uniform(tmin, tmax), n=max(6, int(L / 14)), skew=rnd.uniform(-0.25, 0.25)))
-    return ''.join(f'<path d="{"".join(ds)}" fill="{c}" fill-opacity="{o}"/>' for (c, o), ds in layers.items())
+            cy = lambda X, f=f, amp=amp, per=per, ph=ph, drift=drift, xa=xa, L=L: (
+                top(X)
+                + (bottom(X) - top(X)) * f
+                + amp * math.sin(X / per * 6.283 + ph)
+                + drift * (X - xa) / L
+            )
+            layers.setdefault((col, rnd.choice(ops)), []).append(
+                lens(
+                    cy,
+                    xa,
+                    xa + L,
+                    rnd.uniform(tmin, tmax),
+                    n=max(6, int(L / 14)),
+                    skew=rnd.uniform(-0.25, 0.25),
+                )
+            )
+    return ''.join(
+        f'<path d="{"".join(ds)}" fill="{c}" fill-opacity="{o}"/>' for (c, o), ds in layers.items()
+    )
 
 
-def iso_grain(seed, box, groups, spacing=(5.0, 11.0), warp=((26.0, 90.0), (7.0, 26.0)), seg=(40.0, 220.0), gap=(4.0, 30.0), axis=0, nd=1):
+def iso_grain(
+    seed,
+    box,
+    groups,
+    spacing=(5.0, 11.0),
+    warp=((26.0, 90.0), (7.0, 26.0)),
+    seg=(40.0, 220.0),
+    gap=(4.0, 30.0),
+    axis=0,
+    nd=1,
+):
     """Veinage par lignes de niveau d'un champ doucement déformé (coordonnées monde) : les fibres
     coulent dans le sens de axis (0 = x), ondulent et se referment en « cathédrales » là où le champ
     forme une bosse. Lignes coupées en brins de longueur seg, séparés de gap.
@@ -421,7 +505,7 @@ def iso_grain(seed, box, groups, spacing=(5.0, 11.0), warp=((26.0, 90.0), (7.0, 
             k = rnd.randint(0, int(gap[1]))
             while k < len(P) - 10:
                 L = int(rnd.uniform(*seg))
-                Q = P[k:k + L]
+                Q = P[k : k + L]
                 k += L + int(rnd.uniform(*gap))
                 if len(Q) < 10:
                     continue
@@ -432,8 +516,11 @@ def iso_grain(seed, box, groups, spacing=(5.0, 11.0), warp=((26.0, 90.0), (7.0, 
                     if r <= acc:
                         break
                 out[gi].append('M' + _pt(Q[0], nd) + ''.join(catmull(Q, False, nd)))
-    return ''.join(f'<path d="{"".join(ds)}" fill="none" stroke="{groups[i][0]}" stroke-opacity="{groups[i][1]}" stroke-width="{groups[i][2]}" stroke-linecap="round"/>'
-                   for i, ds in out.items() if ds)
+    return ''.join(
+        f'<path d="{"".join(ds)}" fill="none" stroke="{groups[i][0]}" stroke-opacity="{groups[i][1]}" stroke-width="{groups[i][2]}" stroke-linecap="round"/>'
+        for i, ds in out.items()
+        if ds
+    )
 
 
 # ---------------------------------------------------------------- champs lisses (vernis)
@@ -505,7 +592,16 @@ def rim_residual(img, model, Q, D, ok, R=30.0, sig_s=10.0, dd=0.5, fade=8.0):
         k /= k.sum()
         r = min(r, len(a) - 1)
         E = np.concatenate([a[-r:], a, a[:r]]) if r else a
-        return np.apply_along_axis(lambda c: np.convolve(c, k[len(k) // 2 - r : len(k) // 2 + r + 1] / k[len(k) // 2 - r : len(k) // 2 + r + 1].sum(), 'valid'), 0, E)
+        return np.apply_along_axis(
+            lambda c: np.convolve(
+                c,
+                k[len(k) // 2 - r : len(k) // 2 + r + 1]
+                / k[len(k) // 2 - r : len(k) // 2 + r + 1].sum(),
+                'valid',
+            ),
+            0,
+            E,
+        )
 
     out = np.zeros((H, W, 3), np.float32)
     from scipy.ndimage import gaussian_filter as gf
@@ -515,7 +611,10 @@ def rim_residual(img, model, Q, D, ok, R=30.0, sig_s=10.0, dd=0.5, fade=8.0):
     dist, ii = tree.query(np.c_[xs, ys])
     den0 = blur(w, sig_s)
     for c in range(3):
-        res = (map_coordinates(img[..., c], [Y, X], order=1) - map_coordinates(model[..., c], [Y, X], order=1)) * w
+        res = (
+            map_coordinates(img[..., c], [Y, X], order=1)
+            - map_coordinates(model[..., c], [Y, X], order=1)
+        ) * w
         num, den = blur(res, sig_s), den0.copy()
         for k in range(1, 5):
             bad = den < 0.3
@@ -524,11 +623,15 @@ def rim_residual(img, model, Q, D, ok, R=30.0, sig_s=10.0, dd=0.5, fade=8.0):
             num = np.where(bad, blur(res, sig_s * 3**k), num)
             den = np.where(bad, blur(w, sig_s * 3**k), den)
         rs = gf(num / np.maximum(den, 1e-3), (0, 0.8 / dd)) * np.clip((R - ds) / fade, 0, 1)[None]
-        out[ys, xs, c] = map_coordinates(rs, [ii.astype(np.float32), np.clip(dist / dd, 0, len(ds) - 1)], order=1)
+        out[ys, xs, c] = map_coordinates(
+            rs, [ii.astype(np.float32), np.clip(dist / dd, 0, len(ds) - 1)], order=1
+        )
     return out
 
 
-def overlay_levels(base, target, value, region, levels, alpha=0.5, sig=1.5, knot=0.35, scale=0.5, nd=1, min_area=10):
+def overlay_levels(
+    base, target, value, region, levels, alpha=0.5, sig=1.5, knot=0.35, scale=0.5, nd=1, min_area=10
+):
     """Calques translucides emboîtés {value ≥ t} (t > 0, clairs) ou {value ≤ t} (t < 0, sombres),
     dont la couleur est calculée pour que la superposition sur base rejoigne target dans chaque
     tranche. Renvoie [(d, couleur, opacité)] dans l'ordre de peinture."""
@@ -539,7 +642,11 @@ def overlay_levels(base, target, value, region, levels, alpha=0.5, sig=1.5, knot
         for i, t in enumerate(seq):
             m = region & ((value >= t) if side > 0 else (value <= t))
             nxt = seq[i + 1] if i + 1 < len(seq) else None
-            band = m & ~(((value >= nxt) if side > 0 else (value <= nxt)) if nxt is not None else np.zeros_like(m))
+            band = m & ~(
+                ((value >= nxt) if side > 0 else (value <= nxt))
+                if nxt is not None
+                else np.zeros_like(m)
+            )
             if band.sum() < 20:
                 continue
             C, Tg = comp[band].mean(0), target[band].mean(0)
@@ -619,7 +726,10 @@ def fit_closed(Q, tol=0.3, nd=2, scale=1.0, max_gap=60.0):
         out.append(a)
         if seg[b] - seg[a] > max_gap:
             k = int((seg[b] - seg[a]) // max_gap)
-            out += [int(np.searchsorted(seg, seg[a] + (seg[b] - seg[a]) * j / (k + 1))) for j in range(1, k + 1)]
+            out += [
+                int(np.searchsorted(seg, seg[a] + (seg[b] - seg[a]) * j / (k + 1)))
+                for j in range(1, k + 1)
+            ]
     idx = sorted(set(i % n for i in out))
     for _ in range(6):
         K = Q[idx]
@@ -633,7 +743,9 @@ def fit_closed(Q, tol=0.3, nd=2, scale=1.0, max_gap=60.0):
                 continue
             ref = E[a : b + 1]
             curve = _bez_pts(p1, c1, c2, p2, max(8, (b - a)))
-            dmin = np.min(np.hypot(*(ref[:, None, :] - curve[None]).transpose(2, 0, 1)), axis=1).max()
+            dmin = np.min(
+                np.hypot(*(ref[:, None, :] - curve[None]).transpose(2, 0, 1)), axis=1
+            ).max()
             if dmin > tol:
                 add.append((a + b) // 2 % n)
         if not add:
@@ -691,7 +803,10 @@ def color_ramp(img, ok, region, axis=None, deg=2, nstops=7, bin_px=12.0, min_px=
     deg = min(deg, len(T) - 1)
     pc = [np.polyfit(T, C[:, k], deg, w=Wt) for k in range(3)]
     offs = np.linspace(0, 1, nstops)
-    stops = [(round(float(o), 3), hexcol(np.array([np.polyval(pc[k], o) for k in range(3)]))) for o in offs]
+    stops = [
+        (round(float(o), 3), hexcol(np.array([np.polyval(pc[k], o) for k in range(3)])))
+        for o in offs
+    ]
     cx, cy = rx.mean(), ry.mean()
     tc = cx * n[0] + cy * n[1]
     p0 = (cx + n[0] * (t0 - tc), cy + n[1] * (t0 - tc))
@@ -703,8 +818,11 @@ def ramp_svg(gid, ramp, scale=0.5, nd=2):
     """<linearGradient> en coordonnées du dessin pour un résultat de color_ramp."""
     (x0, y0), (x1, y1), stops = ramp
     f = lambda v: _f(v * scale, nd)
-    return (f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="{f(x0)}" y1="{f(y0)}" x2="{f(x1)}" y2="{f(y1)}">'
-            + ''.join(f'<stop offset="{o:g}" stop-color="{c}"/>' for o, c in stops) + '</linearGradient>')
+    return (
+        f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="{f(x0)}" y1="{f(y0)}" x2="{f(x1)}" y2="{f(y1)}">'
+        + ''.join(f'<stop offset="{o:g}" stop-color="{c}"/>' for o, c in stops)
+        + '</linearGradient>'
+    )
 
 
 def field_fit(F, t, sig=2.0, tol=0.3, scale=0.5, nd=1, min_area=20):
@@ -726,7 +844,12 @@ def bridge(Q, box, pad=4.0, tension=0.7):
     effacer, bouton de sangle…) est remplacée par une courbe d'Hermite tangente au contour de
     part et d'autre."""
     x0, y0, x1, y1 = box
-    inside = (Q[:, 0] >= x0 - pad) & (Q[:, 0] <= x1 + pad) & (Q[:, 1] >= y0 - pad) & (Q[:, 1] <= y1 + pad)
+    inside = (
+        (Q[:, 0] >= x0 - pad)
+        & (Q[:, 0] <= x1 + pad)
+        & (Q[:, 1] >= y0 - pad)
+        & (Q[:, 1] <= y1 + pad)
+    )
     if not inside.any():
         return Q
     n = len(Q)
@@ -741,6 +864,11 @@ def bridge(Q, box, pad=4.0, tension=0.7):
     L = np.hypot(*(B - A))
     tA, tB = tA / np.hypot(*tA) * L * tension, tB / np.hypot(*tB) * L * tension
     t = np.linspace(0, 1, max(3, int(L)))[:, None]
-    h00, h10, h01, h11 = 2 * t**3 - 3 * t**2 + 1, t**3 - 2 * t**2 + t, -2 * t**3 + 3 * t**2, t**3 - t**2
+    h00, h10, h01, h11 = (
+        2 * t**3 - 3 * t**2 + 1,
+        t**3 - 2 * t**2 + t,
+        -2 * t**3 + 3 * t**2,
+        t**3 - t**2,
+    )
     C = h00 * A + h10 * tA + h01 * B + h11 * tB
     return np.vstack([Q[: a + 1], C[1:-1], Q[b:]])

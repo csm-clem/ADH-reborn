@@ -6,6 +6,7 @@ touchable au dos d'une carte de Succès ; interrupteur « Astuces » de Réglage
 aria-checked) qui coupe les balises. Captures au format de l'écran dans les quatre apparences.
 Le signal « deux touches à côté de la cible » est couvert par tests/tips.test.mjs (nearMiss).
 """
+
 from playwright.sync_api import sync_playwright
 import json
 import os
@@ -31,7 +32,9 @@ SEED = """async({theme,tips,passed})=>{
 
 
 def open_app(browser, theme='light', url='', tips=True, size=(390, 844), passed=False):
-    ctx = browser.new_context(service_workers='block', viewport={'width': size[0], 'height': size[1]})
+    ctx = browser.new_context(
+        service_workers='block', viewport={'width': size[0], 'height': size[1]}
+    )
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -50,7 +53,7 @@ def nav(page, action):
 def seen(page, tip_id):
     return page.evaluate(
         "async id=>{const {STATE_KEY}=await import('./release.js');"
-        "return (JSON.parse(localStorage.getItem(STATE_KEY)).guidance?.seen||{})[id]||null}",
+        'return (JSON.parse(localStorage.getItem(STATE_KEY)).guidance?.seen||{})[id]||null}',
         tip_id,
     )
 
@@ -70,8 +73,8 @@ def open_exercise(browser, theme='light', tips=True):
     H['seed'](page, 'guitar6', module)
     page.evaluate(
         "async o=>{const {STATE_KEY}=await import('./release.js');"
-        "const s=JSON.parse(localStorage.getItem(STATE_KEY));"
-        "localStorage.setItem(STATE_KEY,JSON.stringify({...s,...o,sound:false}))}",
+        'const s=JSON.parse(localStorage.getItem(STATE_KEY));'
+        'localStorage.setItem(STATE_KEY,JSON.stringify({...s,...o,sound:false}))}',
         {'theme': theme, 'tips': tips},
     )
     page.reload()
@@ -92,7 +95,11 @@ with sync_playwright() as p:
     for theme in THEMES:
         # 1. États vides : un titre, une phrase, une action.
         ctx, page, errors = open_app(browser, theme)
-        for action, label in [('stats', 'progres'), ('achievements', 'succes'), ('arcade', 'arcade')]:
+        for action, label in [
+            ('stats', 'progres'),
+            ('achievements', 'succes'),
+            ('arcade', 'arcade'),
+        ]:
             nav(page, action)
             first = page.locator('.first-use').first
             first.wait_for()
@@ -114,11 +121,11 @@ with sync_playwright() as p:
         term.click()
         bubble = page.locator('.tip-bubble[role="dialog"]')
         bubble.wait_for()
-        assert page.evaluate("document.activeElement.dataset.tip") == 'ok'
+        assert page.evaluate('document.activeElement.dataset.tip') == 'ok'
         page.screenshot(path=str(OUT / f'{theme}-terme.png'))
         page.keyboard.press('Escape')
         assert page.locator('.tip-bubble').count() == 0
-        assert page.evaluate("document.activeElement.dataset.term") == term_id
+        assert page.evaluate('document.activeElement.dataset.term') == term_id
         assert seen(page, 'term:' + term_id)['how'] == 'read'
         assert 'is-known' in term.get_attribute('class')
         assert not errors, errors
@@ -132,7 +139,9 @@ with sync_playwright() as p:
         d = dot.bounding_box()
         cx, cy = d['x'] + d['width'] / 2, d['y'] + d['height'] / 2
         # Sur le bord haut droit du bouton rond.
-        assert settings['x'] + settings['width'] / 2 < cx <= settings['x'] + settings['width'] + 2, (d, settings)
+        assert (
+            settings['x'] + settings['width'] / 2 < cx <= settings['x'] + settings['width'] + 2
+        ), (d, settings)
         assert settings['y'] - 2 <= cy < settings['y'] + settings['height'] / 2, (d, settings)
         assert dot.get_attribute('aria-label').startswith('Nouveau : ')
         assert seen(page, 'tip:accidentals')['n'] == 1
@@ -164,10 +173,13 @@ with sync_playwright() as p:
     assert page.evaluate('document.activeElement.id') == 'setting-tips'
     page.evaluate("document.querySelector('#setting-tips').scrollIntoView({block:'center'})")
     page.screenshot(path=str(OUT / 'reglages-astuces-coupees.png'))
-    assert page.evaluate(
-        "async()=>{const {STATE_KEY}=await import('./release.js');"
-        "return JSON.parse(localStorage.getItem(STATE_KEY)).tips}"
-    ) is False
+    assert (
+        page.evaluate(
+            "async()=>{const {STATE_KEY}=await import('./release.js');"
+            'return JSON.parse(localStorage.getItem(STATE_KEY)).tips}'
+        )
+        is False
+    )
     ctx.close()
     ctx, page, errors = open_exercise(browser, tips=False)
     page.wait_for_timeout(800)
@@ -194,4 +206,6 @@ with sync_playwright() as p:
 
     browser.close()
 
-print('Astuces contextuelles : états vides, terme, balise, interrupteur, Explorer, 4 apparences : OK')
+print(
+    'Astuces contextuelles : états vides, terme, balise, interrupteur, Explorer, 4 apparences : OK'
+)

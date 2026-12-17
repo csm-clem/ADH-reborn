@@ -6,6 +6,7 @@ certificate (Authority Information Access), so a renewal under another intermedi
 not break publication. Every added certificate must chain to a system root; nothing is
 trusted on its own, and hostname checking and CERT_REQUIRED stay enabled.
 """
+
 import ftplib, ssl, subprocess, tempfile, urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
@@ -111,5 +112,7 @@ def verified_context(host=None, port=21):
         context.load_verify_locations(cafile=str(chain))
     if not context.check_hostname or context.verify_mode != ssl.CERT_REQUIRED:
         raise RuntimeError('Vérification TLS désactivée')
-    print('Intermédiaires officiels vérifiés contre les racines système ; validation TLS stricte conservée.')
+    print(
+        'Intermédiaires officiels vérifiés contre les racines système ; validation TLS stricte conservée.'
+    )
     return context

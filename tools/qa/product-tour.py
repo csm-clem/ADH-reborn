@@ -5,6 +5,7 @@ fin sur la séance, « Plus tard » limité à deux propositions, rien pour un j
 relance depuis Réglages › Aide, clavier seul, quatre formats et quatre apparences (captures au
 format de l'écran dans ADH_QA_OUTPUT).
 """
+
 from playwright.sync_api import sync_playwright
 import os
 from pathlib import Path
@@ -45,7 +46,10 @@ def check_step(page, label):
     page.wait_for_timeout(900)  # défilement doux et transformation (0,55 s)
     g = geometry(page)
     s, b = g['spot'], g['bubble']
-    assert b['l'] >= 0 and b['t'] >= 0 and b['r'] <= g['vw'] + 1 and b['b'] <= g['vh'] + 1, (label, g)
+    assert b['l'] >= 0 and b['t'] >= 0 and b['r'] <= g['vw'] + 1 and b['b'] <= g['vh'] + 1, (
+        label,
+        g,
+    )
     # La cible (anneau compris) doit être visible au moins en partie.
     assert s['b'] > 0 and s['t'] < g['vh'] and s['r'] > 0 and s['l'] < g['vw'], (label, g)
     overlap_w = min(s['r'], b['r']) - max(s['l'], b['l'])
@@ -165,7 +169,7 @@ with sync_playwright() as p:
     page.goto(BASE)
     page.evaluate(
         "async()=>{const {makeProfile}=await import('./core.js'),{STATE_KEY}=await import('./release.js');"
-        "const raw=JSON.parse(localStorage.getItem(STATE_KEY));delete raw.guidance;"
+        'const raw=JSON.parse(localStorage.getItem(STATE_KEY));delete raw.guidance;'
         "localStorage.setItem(STATE_KEY,JSON.stringify({...raw,profile:makeProfile('guitar6','E2 A2 D3 G3 B3 E4'),beginnerGuide:true}))}"
     )
     page.reload()

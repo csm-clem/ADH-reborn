@@ -24,6 +24,7 @@ jobs:
       - run: python3 tests/environments_test.py
       - run: npm run verify:release
       - run: npm run format:check
+      - run: pip install ruff==0.16.9 && ruff format --check .
   ui-visual:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

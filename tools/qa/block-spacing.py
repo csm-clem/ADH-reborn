@@ -5,6 +5,7 @@ dont l'un au moins est encadré (fond ou bordure), pointeur hors des blocs. Éch
 chevauchement compris. Vérifie aussi que la
 première leçon tient sur une hauteur d'écran de téléphone, en vertical et en horizontal.
 """
+
 from pathlib import Path
 import json, os
 from playwright.sync_api import sync_playwright
@@ -19,9 +20,9 @@ MIN_GAP = 8
 # (navigation-ux.py, défilement restauré).
 GROUPS = ['.setting-row', '.srow', '.lesson-row', '.guided-stage > summary']
 
-SEED = '''async(theme)=>{const{makeProfile}=await import('./core.js'),{initialState}=await import('./state.js'),{initialPilotStore}=await import('./pilot.js');const raw=JSON.stringify({...initialState(),profile:makeProfile('guitar6'),sound:false,beginnerGuide:true,theme});localStorage.setItem('fretboard-trainer:settings',raw);localStorage.setItem('fretboard-trainer:pilot:stable',JSON.stringify(initialPilotStore()));localStorage.setItem('adh-reborn:state:v1',raw);}'''
+SEED = """async(theme)=>{const{makeProfile}=await import('./core.js'),{initialState}=await import('./state.js'),{initialPilotStore}=await import('./pilot.js');const raw=JSON.stringify({...initialState(),profile:makeProfile('guitar6'),sound:false,beginnerGuide:true,theme});localStorage.setItem('fretboard-trainer:settings',raw);localStorage.setItem('fretboard-trainer:pilot:stable',JSON.stringify(initialPilotStore()));localStorage.setItem('adh-reborn:state:v1',raw);}"""
 
-DETECT = '''(groups)=>{
+DETECT = """(groups)=>{
  const vis=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return r.width>0&&r.height>0&&s.display!=='none'&&s.visibility!=='hidden'&&!['absolute','fixed'].includes(s.position)};
  const framed=e=>{const s=getComputedStyle(e),p=e.parentElement&&getComputedStyle(e.parentElement);
   const fill=(s.backgroundColor!=='rgba(0, 0, 0, 0)'&&s.backgroundColor!=='transparent'&&(!p||p.backgroundColor!==s.backgroundColor))||s.backgroundImage!=='none';
@@ -39,7 +40,7 @@ DETECT = '''(groups)=>{
    if(Math.min(A.right,B.right)-Math.max(A.left,B.left)<8||A.height<16||B.height<16)continue;
    const gap=B.top-A.bottom;if(gap<GAP)out.push({gap:Math.round(gap),a:name(a),b:name(b)});}
  }
- return out;}'''.replace('GAP', str(MIN_GAP))
+ return out;}""".replace('GAP', str(MIN_GAP))
 
 failures = []
 screens = 0
@@ -112,6 +113,8 @@ with sync_playwright() as p:
         c.close()
     b.close()
 
-(OUT / 'verification.json').write_text(json.dumps({'screens': screens, 'failures': failures}, indent=2))
+(OUT / 'verification.json').write_text(
+    json.dumps({'screens': screens, 'failures': failures}, indent=2)
+)
 print(json.dumps({'screens': screens, 'failures': len(failures)}))
 assert not failures, json.dumps(failures[:12], ensure_ascii=False)
