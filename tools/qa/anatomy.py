@@ -116,6 +116,19 @@ with sync_playwright() as p:
             q.locator('[data-anatomy-tap="-1"]').click()
             q.wait_for_timeout(300)
             assert q.evaluate(full_segs) == before, (before, q.evaluate(full_segs))
+            # Appui tenu sur le bord droit : pause pendant l'appui, reprise au relâcher, sans
+            # changer d'étape (comme des « stories »).
+            box = q.locator('[data-anatomy-tap="1"]').bounding_box()
+            q.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+            q.mouse.down()
+            q.wait_for_timeout(600)
+            pause_label = q.locator('[data-anatomy-action=pause]').get_attribute('aria-label')
+            assert pause_label == 'Reprendre', pause_label
+            q.mouse.up()
+            q.wait_for_timeout(200)
+            pause_label = q.locator('[data-anatomy-action=pause]').get_attribute('aria-label')
+            assert pause_label == 'Mettre en pause', pause_label
+            assert q.evaluate(full_segs) == before, ('appui tenu', before, q.evaluate(full_segs))
             q.locator('[data-anatomy-nav=skip]').click()
         else:
             q.locator('[data-anatomy-nav=skip]').click()

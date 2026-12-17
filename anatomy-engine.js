@@ -31,6 +31,8 @@ const RIPPLE_PX = 18;
 // orange, liseré blanc) : le même à tout zoom (retour du 14 déc. : contour trop serré).
 const HL_PAD_PX = 2;
 let padSeq = 0;
+// Appui tenu sur l'image au-delà de ce délai : pause, comme des « stories ».
+const HOLD_MS = 250;
 const SKIP_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5v13l8.5-6.5zm9 0v13l8.5-6.5z"/></svg>';
 
@@ -546,6 +548,8 @@ class AnatomyScene {
     root.addEventListener('click', e => {
       if (e.target.closest('[data-anatomy-speed]')) return this.setSpeed(this.speed === 2 ? 1 : 2);
       const tap = e.target.closest('[data-anatomy-tap]');
+      // Un appui tenu a mis la visite en pause : le lâcher ne change pas d'étape.
+      if (tap && this.swallowTap) return (this.swallowTap = false);
       if (tap) return this.stepBy(Number(tap.dataset.anatomyTap));
       const b = e.target.closest('[data-anatomy-action]');
       if (!b) return;
@@ -553,6 +557,35 @@ class AnatomyScene {
       const action = b.dataset.anatomyAction;
       if (action === 'pause') this.togglePause();
     });
+    if (this.mode === 'tour') this.bindHold(root.querySelector('.anatomy-stage'));
+  }
+  /**
+   * Comme des « stories » : garder le doigt (ou le clic) appuyé sur l'image met la visite en
+   * pause, le relâcher la relance. Un appui bref reste un toucher (étape précédente ou suivante).
+   * Sans effet si la visite est finie ou déjà en pause par le bouton.
+   */
+  bindHold(stage) {
+    if (!stage) return;
+    const release = () => {
+      clearTimeout(this.holdTimer);
+      if (!this.held) return;
+      this.held = false;
+      this.swallowTap = true;
+      if (this.paused) this.togglePause();
+    };
+    stage.addEventListener('pointerdown', e => {
+      if (!e.isPrimary || e.button > 0 || this.done || this.paused) return;
+      clearTimeout(this.holdTimer);
+      this.swallowTap = false;
+      this.holdTimer = setTimeout(() => {
+        if (!this.alive() || this.done || this.paused) return;
+        this.held = true;
+        this.togglePause();
+      }, HOLD_MS);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'pointerleave'])
+      stage.addEventListener(type, release);
+    stage.addEventListener('contextmenu', e => this.held && e.preventDefault());
   }
   async start() {
     live.add(this);
@@ -604,6 +637,7 @@ class AnatomyScene {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    clearTimeout(this.holdTimer);
     this.gen++;
     for (const task of [...this.tasks]) task(this.time);
     this.tasks = [];

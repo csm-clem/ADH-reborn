@@ -110,6 +110,7 @@ La scène est un bandeau large qui ne bouge jamais pendant une page ; tout le re
 - États des boutons : nomenclature de `docs/DESIGN-SYSTEM.md` [V].
 - Barre de progression comme des « stories » (Clément, 14 décembre 2026) : en haut de l'image (8 px du bord), 3 px de haut, un segment arrondi par étape du scénario ; le segment en cours se remplit au rythme de l'étape (durées mesurées par une exécution à vide du scénario, `tourDurations`) ; le dégradé `--anatomy-bar` court d'un bord à l'autre de la barre, à travers les segments [C].
 - Toucher le tiers gauche de l'image revient à l'étape précédente, le tiers droit passe à la suivante ; le tiers central ne fait rien. Les étapes sautées s'exécutent instantanément, pour retrouver cadrage et numéros. Barre et zones n'existent que pendant la visite : en question, on répond par les boutons sous la scène [C].
+- Appui tenu sur l'image (doigt ou clic, au-delà de 250 ms, `HOLD_MS`) : la visite se met en pause, et repart au relâcher, comme des « stories » (Clément, 17 décembre 2026). Un appui bref reste un toucher ; le relâcher d'un appui tenu ne change pas d'étape [C].
 
 ### Pastilles
 
@@ -302,7 +303,7 @@ Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 
 - [ ] Numéros de corde effacés avant les numéros de case, toutes les pastilles dans la scène (portrait 320 px compris)
 - [ ] Paysage : légende centrée, rien de masqué ni collé
 - [ ] Coût de dessin sous les seuils
-- [ ] Barre stories en haut, touchers aux bords, segments au rythme des étapes
+- [ ] Barre stories en haut, touchers aux bords, appui tenu = pause, segments au rythme des étapes
 - [ ] Une capture par mode d'apparence (Atelier, Studio nuit, Inclusif-contrasté, Papier) + une en gris : surbrillance, pastilles et textes lisibles
 
 ## Particularités des autres photos
