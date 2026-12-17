@@ -7,6 +7,7 @@ import { artworkRaster } from '../achievement-raster.js';
 import { ACHIEVEMENTS } from '../achievement-rules.js';
 import { melodyById } from '../melodies.js';
 import { rewardFor } from '../reward-music.js';
+import { packageFiles } from '../tools/assets.mjs';
 
 test('Approved skins and all 59 raster artworks are intact, packaged and available offline', async () => {
   const manifest = JSON.parse(
@@ -27,7 +28,7 @@ test('Approved skins and all 59 raster artworks are intact, packaged and availab
     assert.ok(artworkRaster(def));
     if (!asset.id.startsWith('music-')) assert.match(achievementArtwork(def), /raster\/.*\.webp/);
   }
-  const pack = await readFile(new URL('../tools/package.mjs', import.meta.url), 'utf8');
+  const pack = packageFiles();
   for (const module of ['achievement-raster.js', 'achievement-skins.css']) {
     assert.ok(pack.includes(module));
     assert.ok(sw.includes('./' + module));

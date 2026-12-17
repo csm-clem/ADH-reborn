@@ -9,6 +9,7 @@ import { initialState } from '../state.js';
 import { questionsFor } from '../pilot.js';
 import { renderAchievementUnlock } from '../achievement-unlock.js';
 import { collectJavaScriptFiles } from '../tools/check-syntax.mjs';
+import { packageFiles, precacheAssets } from '../tools/assets.mjs';
 const profile = makeProfile('guitar6');
 function pilot() {
   return new PilotController({
@@ -74,11 +75,6 @@ test('Wood decoration is shared vector markup below the strings, without expensi
 });
 test('New celebration module is syntax checked, packaged and precached', async () => {
   assert.ok((await collectJavaScriptFiles()).includes('achievement-unlock.js'));
-  for (const f of ['sw.js', 'tools/package.mjs'])
-    assert.ok(
-      (await readFile(new URL('../' + f, import.meta.url), 'utf8')).includes(
-        'achievement-unlock.js',
-      ),
-      f,
-    );
+  assert.ok(packageFiles().includes('achievement-unlock.js'));
+  assert.ok(precacheAssets().includes('./achievement-unlock.js'));
 });

@@ -9,6 +9,7 @@
     "test:verbose": "node --test tests/*.test.mjs",
     "verify": "node tools/verify-local.mjs",
     "check": "node tools/check-syntax.mjs",
+    "assets": "node tools/assets.mjs",
     "package": "node tools/package.mjs",
     "verify:release": "node tools/verify-release.mjs",
     "release": "node tools/release.mjs",

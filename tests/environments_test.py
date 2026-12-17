@@ -3,7 +3,7 @@ import sys,tempfile,json,unittest,os,io,ftplib,zipfile,urllib.error
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT/'tools'));sys.path.insert(0,str(ROOT/'tools/deploy'))
-from environments import make_sandbox,promote,files_from_zip,archive_files,next_iteration,normalize_release,lab_version,remote_iteration
+from environments import load_pending,make_sandbox,promote,files_from_zip,archive_files,next_iteration,normalize_release,lab_version,remote_iteration
 from ftps import deploy,prefixes
 class FTP:
  def __init__(self):self.files={'update.json':b'{"version":"0.37.0"}','index.html':b'LIVE'};self.folder=''
@@ -110,4 +110,19 @@ class EnvironmentTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'interdit'):deploy(FTP(),forged,forged_meta,'sandbox')
  def test_live_workflow_has_no_push_trigger(self):
   text=(ROOT/'.github/workflows/deploy-dft.yml').read_text();self.assertIn('workflow_dispatch:',text);self.assertNotIn('\n  push:',text)
+ def test_pending_changes_are_one_file_each_in_date_order(self):
+  folder=self.root/'changes';folder.mkdir()
+  (folder/'release.json').write_text('{"target_release":"0.38.0","title":"Next"}')
+  (folder/'zeta-20261201.json').write_text('{"type":"bug","text":"Z"}')
+  (folder/'alpha-20261202.json').write_text('{"type":"feature","text":"A"}')
+  (folder/'README.md').write_text('notes')
+  pending=load_pending(self.root)
+  self.assertEqual([c['id'] for c in pending['changes']],['zeta-20261201','alpha-20261202'])
+  self.assertEqual(pending['target_release'],'0.38.0')
+  (folder/'Bad_Id.json').write_text('{"type":"bug","text":"x"}')
+  with self.assertRaisesRegex(ValueError,'invalide'):load_pending(self.root)
+  (folder/'Bad_Id.json').unlink();(self.root/'pending-changes.json').write_text('{}')
+  with self.assertRaisesRegex(ValueError,'remplacé'):load_pending(self.root)
+ def test_repository_pending_changes_load(self):
+  pending=load_pending();self.assertTrue(pending['title']);normalize_release(pending['target_release'])
 if __name__=='__main__':unittest.main()
