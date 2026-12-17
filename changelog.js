@@ -7,12 +7,8 @@ export const CHANGE_TYPES = Object.freeze({
   event: ['🎉', 'Événements'],
 });
 import { LIVE_RELEASES } from './release-history.js';
+import { esc } from './html.js';
 export const RELEASE_HISTORY = Object.freeze(LIVE_RELEASES.map(e => Object.freeze(e)));
-const esc = s =>
-  String(s).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
 /** Order inside a release: features, then improvements, then fixes. Events head the release. */
 export const CHANGE_ORDER = Object.freeze(['event', 'feature', 'improvement', 'bug']);
 const FILTERS = [

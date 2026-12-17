@@ -1,3 +1,4 @@
+import { esc } from './html.js';
 /** Per-run Arcade history. Never reconstruct missing runs from personal bests. */
 export const HISTORY_LIMIT = 1000;
 export function historyEntry(run) {
@@ -32,11 +33,6 @@ export function validateHistory(entries) {
       throw Error('Point de trajectoire invalide.');
   return entries;
 }
-const esc = s =>
-  String(s).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
 const date = n => new Date(n).toLocaleString('fr-FR');
 function chart(entries, key, label, unit = '') {
   const values = entries.filter(e => e[key] !== null);

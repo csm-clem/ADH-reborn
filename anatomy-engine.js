@@ -1,5 +1,6 @@
 import { icon } from './ui-icons.js';
 import { anatomyInstrument } from './anatomy-instruments.js';
+import { esc } from './html.js';
 /**
  * Moteur commun des visites animées « anatomie de l'instrument » (cours « Votre instrument »).
  * Trois couches (docs/ANIMATIONS.md, Template) :
@@ -246,11 +247,6 @@ export function anatomyTarget(page) {
   };
 }
 
-const esc = v =>
-  String(v).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
 /** Balisage de la scène. Son contenu appartient au script (data-children-owned). */
 export function anatomyMarkup(page) {
   const tour = page.visual === 'anatomy-tour',

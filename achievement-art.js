@@ -1,10 +1,6 @@
 import { artworkRaster } from './achievement-raster.js';
 import { rewardFor } from './reward-music.js';
-const esc = v =>
-  String(v ?? '').replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 /** A curated composition for each work; pitches/durations always come from the audio timeline. */
 const MUSIC_ART = Object.freeze({
   'feel-good-inc': { colors: ['#DFB26B', '#96534F', '#233C49'], object: 'steps', code: 'FG / INC' },

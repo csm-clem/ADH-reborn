@@ -11,11 +11,7 @@ import {
   anatomyRecall,
   mountAnatomy,
 } from './anatomy-engine.js';
-const esc = v =>
-  String(v).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 
 export class CourseController {
   constructor({ pilot, getState, render, home, playSequence, icon }) {

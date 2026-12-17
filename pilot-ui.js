@@ -71,11 +71,7 @@ import {
 } from './pilot.js';
 import { ActiveClock } from './clock.js';
 import { storageService } from './services/storage-service.js';
-const esc = value =>
-  String(value).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 const equal = (a, b) => a && b && a.string === b.string && a.fret === b.fret;
 const spot = (p, profile) =>
   `corde ${profile.tuning.length - p.string}, ${p.fret ? 'case ' + p.fret : 'à vide'}`;

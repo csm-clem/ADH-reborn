@@ -1,11 +1,7 @@
 import { DEMO_RULES } from './demo-rules.js';
 import { miniatureNeck } from './neck-view.js';
 import { noteName, pitchLabel } from './core.js';
-const esc = v =>
-  String(v).replace(
-    /[&<>"']/g,
-    c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
+import { esc } from './html.js';
 /** First pitch question: says what the octave digit means, with two notes of the exercise. */
 function octaveExample(module, notation) {
   const midis = [...new Set((module.pool || []).map(p => p.midi))].sort((a, b) => a - b);

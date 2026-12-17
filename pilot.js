@@ -393,7 +393,26 @@ const validPosition = (p, profile) =>
   p.fret >= 0 &&
   p.fret <= 24 &&
   p.midi === profile.tuning[p.string] + p.fret;
-export function validatePilotStore(value) {
+/**
+ * Une étape par changement de format : PILOT_MIGRATIONS[n] transforme une sauvegarde de version n
+ * en version n + 1. Tout changement de PILOT_VERSION ajoute son étape ici et fige une sauvegarde
+ * de l'ancienne version dans tests/fixtures/ (voir tests/pilot-migration.test.mjs).
+ */
+export const PILOT_MIGRATIONS = {};
+export function migratePilotStore(value, migrations = PILOT_MIGRATIONS, target = PILOT_VERSION) {
+  let store = value;
+  while (store && Number.isInteger(store.version) && store.version < target) {
+    const step = migrations[store.version];
+    if (typeof step !== 'function') break;
+    const next = step(store);
+    if (!next || next.version !== store.version + 1)
+      throw new Error('Migration de sauvegarde incohérente.');
+    store = next;
+  }
+  return store;
+}
+export function validatePilotStore(input) {
+  const value = migratePilotStore(input);
   if (
     !value ||
     value.version !== PILOT_VERSION ||
