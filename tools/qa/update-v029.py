@@ -69,7 +69,7 @@ with sync_playwright() as p:
         'progress_identical': True,
         'errors': errors,
     }
-    Path('docs/v0.29/verification-mise-a-jour.json').write_text(json.dumps(result, indent=2))
+    Path('work/ci/migration.json').write_text(json.dumps(result, indent=2))
     print(json.dumps(result))
     b.close()
 server.shutdown()
