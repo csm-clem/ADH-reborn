@@ -319,6 +319,19 @@ export function scrollingNeckGeometry(
   };
 }
 
+/** Share of fret 1 given to the open-string target, so a finger aimed at the nut still lands on it. */
+export const OPEN_HIT_BLEED = 0.25;
+
+/** Horizontal hit span of a fret: the open target spills over the first quarter of fret 1. */
+export function neckHitSpan(g, fret) {
+  const [left, right] = fret === 0 ? [0, g.nut] : g.bounds(fret),
+    frets = g.visibleFrets || [];
+  if (fret > 1 || !frets.includes(0) || !frets.includes(1)) return [left, right];
+  const [a, b] = g.bounds(1),
+    bleed = (b - a) * OPEN_HIT_BLEED;
+  return fret === 0 ? [left, right + bleed] : [left + bleed, right];
+}
+
 /** Hit regions use the same scale and outer margins as the drawing. */
 export function neckHitBox(g, string) {
   const rows = g.visibleStrings || g.ys.map((_, s) => s),

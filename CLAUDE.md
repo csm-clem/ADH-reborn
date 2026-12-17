@@ -51,7 +51,7 @@ charge `app.js`. Hors ligne via `sw.js`. Aucun `node_modules` requis.
 | `*.css` | `tokens.css` (variables), `components.css` (états des boutons, source unique), un CSS par écran |
 | `tests/*.test.mjs` | Tests Node (`node:test`), ~300 |
 | `tests/*_test.py` | `environments_test.py`, `deploy_economy_test.py` |
-| `tools/qa/*.py` | Recettes Playwright (47, toutes en CI ; répartition dans `tools/qa/README.md`) |
+| `tools/qa/*.py` | Recettes Playwright (48, toutes en CI ; répartition dans `tools/qa/README.md`) |
 | `tools/package.mjs`, `tools/release.mjs`, `tools/environments.py` | Paquet, release, essais lab |
 | `tools/deploy/` | FTPS o2switch (`ftps.py`, `tls_chain.py`) |
 | `tools/anatomy/` | Dessins d'anatomie : vectorisation (`<id>.py`, `lib.py`, `parts.py`), rastérisation (`raster.py`), page de validation |

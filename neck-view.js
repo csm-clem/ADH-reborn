@@ -5,6 +5,7 @@ import {
   NECK_STYLE,
   pitchLabel,
   neckHitBox,
+  neckHitSpan,
   fretDistance,
   noteName,
 } from './core.js';
@@ -146,7 +147,7 @@ export function miniatureNeck(
       ? g.visibleStrings
           .flatMap(string =>
             g.visibleFrets.map(fret => {
-              const [left, right] = fret === 0 ? [0, g.nut] : g.bounds(fret),
+              const [left, right] = neckHitSpan(g, fret),
                 box = neckHitBox(g, string);
               return `<g role="button" tabindex="0" data-lesson-string="${string}" data-lesson-fret="${fret}" aria-label="Corde ${profile.tuning.length - string}, ${fret ? 'case ' + fret : 'à vide'}"><rect x="${left}" y="${box.y}" width="${right - left}" height="${box.height}" fill="transparent"/></g>`;
             }),
