@@ -623,3 +623,48 @@
   --switch-disabled-line: #bdbdbd;
   --switch-disabled-thumb: #a8a8a8;
 }
+
+/* Contrôle segmenté (choix en pastilles, validé le 17 déc. 2026) : rail gris, pastille blanche
+   comme sur iOS ; Contrasté et Papier : pastille noire, texte blanc. */
+:root {
+  --seg-rail: #eceff3;
+  --seg-rail-line: rgb(51 60 78 / 0.14);
+  --seg-thumb: #fff;
+  --seg-thumb-line: rgb(51 60 78 / 0.18);
+  --seg-thumb-shadow: 0 1px 2px rgb(20 24 32 / 0.14), 0 3px 8px rgb(20 24 32 / 0.08);
+  --seg-ink: var(--ink);
+  --seg-on-ink: var(--ink);
+  --seg-hover: rgb(51 60 78 / 0.07);
+  --seg-ring: var(--ink);
+  --seg-lens-opacity: 62%;
+}
+:root[data-theme='dark'] {
+  --seg-rail: rgb(0 0 0 / 0.28);
+  --seg-rail-line: rgb(255 255 255 / 0.1);
+  --seg-thumb: color-mix(in srgb, #fff 17%, var(--surface));
+  --seg-thumb-line: rgb(255 255 255 / 0.16);
+  --seg-thumb-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 3px 8px rgb(0 0 0 / 0.25);
+  --seg-hover: rgb(255 255 255 / 0.07);
+}
+:root[data-theme='accessible'] {
+  --seg-rail: #fff;
+  --seg-rail-line: #111827;
+  --seg-thumb: #111827;
+  --seg-thumb-line: #111827;
+  --seg-thumb-shadow: none;
+  --seg-on-ink: #fff;
+  --seg-hover: rgb(17 24 39 / 0.1);
+  --seg-ring: #111827;
+  --seg-lens-opacity: 100%;
+}
+:root[data-theme='paper'] {
+  --seg-rail: #fff;
+  --seg-rail-line: #222;
+  --seg-thumb: #111;
+  --seg-thumb-line: #111;
+  --seg-thumb-shadow: none;
+  --seg-on-ink: #fff;
+  --seg-hover: rgb(0 0 0 / 0.08);
+  --seg-ring: #111;
+  --seg-lens-opacity: 100%;
+}

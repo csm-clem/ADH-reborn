@@ -6,6 +6,8 @@ import {
   switchControl,
   setSwitch,
   segmentedControl,
+  setSegmented,
+  slideSegmentedAcross,
 } from './ui-actions.js';
 import { icon } from './ui-icons.js';
 import { accidentalsArticle } from './spelling-guide.js';
@@ -455,7 +457,7 @@ ROOT.addEventListener('click', e => {
       const key = button.dataset.action.slice(4);
       if (state[key] !== button.dataset.value) {
         appStore.update({ [key]: button.dataset.value });
-        render();
+        slideSegmentedAcross(ROOT, render);
       }
       ROOT.querySelector(`[data-action="${button.dataset.action}"][aria-checked="true"]`)?.focus();
       break;
@@ -1141,11 +1143,8 @@ ROOT.addEventListener('click', e => {
         appStore.update({ [pref]: b.dataset.value });
         refresh();
       }
-      // No re-render of the window: only the chosen pill changes, focus stays on it.
-      for (const r of b.parentElement.querySelectorAll('[role="radio"]')) {
-        r.setAttribute('aria-checked', String(r === b));
-        r.tabIndex = r === b ? 0 : -1;
-      }
+      // No re-render of the window: the thumb slides, focus stays on the chosen option.
+      setSegmented(b);
     }
   });
   d.addEventListener('close', () => {

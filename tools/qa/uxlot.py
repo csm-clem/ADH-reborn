@@ -102,7 +102,7 @@ with sync_playwright() as p:
     assert q.locator('.hud-tools button:not(.tutorial-help)').count() == 3
     q.locator('[data-pilot-action=exit]').click()
     q.locator('.sidebar [data-action=achievements]').click()
-    q.locator('[data-success-action=layout]').click()
+    q.locator('[data-success-action=layout][data-value=album]').click()
     assert (
         q.locator('.is-album').evaluate(
             'e=>getComputedStyle(e).gridTemplateColumns.split(" ").length'
