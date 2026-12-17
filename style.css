@@ -856,7 +856,7 @@ input[type='checkbox'] {
   color: var(--ink);
 }
 dialog::backdrop {
-  background: #1f1c3b99;
+  background: var(--dialog-veil);
   backdrop-filter: blur(3px);
 }
 .rules-dialog p {

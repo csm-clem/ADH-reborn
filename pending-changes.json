@@ -123,6 +123,16 @@
       "text": "Interrupteurs aux couleurs de la marque : orange quand le réglage est activé, blanc à pastille ardoise quand il est coupé, bien distinct d’un interrupteur indisponible ; bordure de survol plus fine."
     },
     {
+      "id": "fenetres-charte-signalement-20261216",
+      "type": "improvement",
+      "text": "Fenêtre « Signaler un bug » aux couleurs de l’application : même cadre que les autres fenêtres, confirmation en vert, bouton « Envoyer ». Toutes les fenêtres partagent désormais le même voile et le même arrondi."
+    },
+    {
+      "id": "storage-persist-20261216",
+      "type": "improvement",
+      "text": "Vos progrès sont mieux protégés : l’application demande au navigateur de ne pas effacer ses données (utile surtout sur iPhone)."
+    },
+    {
       "id": "corde-a-vide-toucher-20261216",
       "type": "improvement",
       "text": "Manche : la zone à toucher d’une corde à vide déborde sur le premier quart de la case 1, pour viser plus facilement au doigt, dans les exercices, les leçons et l’Explorer."

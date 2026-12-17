@@ -405,65 +405,29 @@
   background: #101720;
   border-color: #536076;
 }
-.bug-report label {
-  display: block;
-  font-weight: 650;
-  font-size: 0.875rem;
-  margin: 12px 0 6px;
-}
-.bug-report textarea {
-  width: 100%;
-  min-height: 100px;
-  resize: vertical;
-  border: 1px solid var(--quiet-border);
-  border-radius: var(--radius-field);
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  padding: 12px;
-}
-.bug-report > .button {
-  margin: 14px 0 10px;
-}
-.bug-report > small {
-  display: block;
-  max-width: 64ch;
-}
-.bug-dialog {
-  width: min(600px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  background: var(--surface);
-  color: var(--ink);
+/* Signalement : fenêtre dialog.sheet partagée (components.css) ; seuls le formulaire et ses champs
+   sont propres à cette fenêtre. */
+.bug-sheet {
+  width: min(92vw, 560px);
   overflow: auto;
 }
-.bug-dialog::backdrop {
-  background: #18202b99;
-  backdrop-filter: blur(5px);
-}
-.bug-report > header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-.bug-report h2 {
-  margin: 0;
-}
-.bug-report .eyebrow {
-  margin: 0 0 8px;
-}
-.bug-report p {
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-.bug-report input[type='email'] {
-  width: 100%;
+.bug-report label {
+  display: block;
+  font-weight: 600;
+  margin: var(--space-2) 0 calc(-1 * var(--space-2));
 }
 .bug-report label small {
+  font-size: 0.875rem;
   font-weight: 400;
+  color: var(--muted);
+}
+.bug-report textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+.bug-report input[type='email'],
+.bug-report textarea {
+  width: 100%;
 }
 .bug-honeypot {
   position: absolute;
@@ -473,8 +437,8 @@
   clip-path: inset(50%);
 }
 .bug-context {
-  margin-top: 16px;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 .bug-context summary {
   min-height: 44px;
@@ -484,25 +448,21 @@
 .bug-context dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 6px 12px;
+  gap: var(--space-1) var(--space-3);
 }
 .bug-context dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
 .bug-privacy {
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .bug-error {
   color: var(--danger);
-  min-height: 0;
 }
-.bug-report .button-row {
-  margin-top: 16px;
-}
-.bug-report textarea:focus-visible {
-  outline: 2px solid var(--purple);
-  outline-offset: 2px;
+.bug-error:empty {
+  display: none;
 }
 
 /* Journal: native disclosure controls, readable history on every theme. */
@@ -570,9 +530,13 @@
   }
 }
 
-.guide-dialog h1,
-.guide-dialog h2,
-.bug-dialog h2 {
+.guide-dialog h1 {
   font-size: clamp(21px, 3vw, 26px);
+  line-height: 1.2;
+}
+/* Titre de fenêtre : le même partout que dans dialog.sheet. */
+.guide-dialog h2 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
   line-height: 1.2;
 }

@@ -311,3 +311,20 @@ test('A correct answer, point cue and life cue overlap without cancelling the an
   assert.equal(cues[3].at, cues[0].at);
   await f.engine.dispose();
 });
+test('Persistent storage is requested once and reported without throwing (DATA-01)', async () => {
+  const make = nav => createStorageService({ getStorage: () => null, getNavigator: () => nav });
+  let asked = 0;
+  const storage = granted => ({
+    persisted: async () => false,
+    persist: async () => (asked++, granted),
+  });
+  assert.equal(await make({ storage: storage(true) }).requestPersistence(), 'granted');
+  assert.equal(await make({ storage: storage(false) }).requestPersistence(), 'denied');
+  assert.equal(asked, 2);
+  const already = { persisted: async () => true, persist: async () => assert.fail('re-asked') };
+  assert.equal(await make({ storage: already }).requestPersistence(), 'granted');
+  assert.equal(await make({}).requestPersistence(), 'unsupported');
+  assert.equal(await make(undefined).requestPersistence(), 'unsupported');
+  const broken = { persist: async () => Promise.reject(new Error('x')) };
+  assert.equal(await make({ storage: broken }).requestPersistence(), 'denied');
+});
