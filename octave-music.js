@@ -1,6 +1,6 @@
 /** Reference passages, with per-work audit status in music-audit.js. Source voices are explicit; generic chord accompaniments are disabled.
  * Each exercise takes a genuine prefix; its reward completes the named passage, not the entire song.
- * Exact source/passage and rhythm simplifications: v0.19/repertoire.md dans l’archive privée (dft-roadmap, archive/adh-reborn-docs).
+ * Exact source/passage and rhythm simplifications: docs/v0.19/repertoire.md, retiré de l’arbre le 17 décembre 2026 (git show 0a3b46e:docs/v0.19/repertoire.md).
  */
 const repeated = (notes, n) => Array.from({ length: n }, () => notes).flat();
 export const OCTAVE_MUSIC = [

@@ -1,6 +1,6 @@
 /** Fail closed: compatibility with a neck does not establish musical accuracy.
  * Pending passages are retained for correction but never assigned or played as rewards.
- * Current findings and limitations: docs/CHANGES-v0.27.md; earlier audit: v0.20/audit-musical.md dans l’archive privée (dft-roadmap, archive/adh-reborn-docs).
+ * Current findings and limitations: docs/CHANGES-v0.27.md; earlier audit: docs/v0.20/audit-musical.md, retiré de l’arbre le 17 décembre 2026 (git show 0a3b46e:docs/v0.20/audit-musical.md).
  */
 export const MUSIC_ARRANGEMENT_VERSION = 9;
 const checked = Object.freeze([
