@@ -2065,6 +2065,12 @@
   background: var(--anatomy-bar) no-repeat;
   clip-path: inset(0 100% 0 0);
 }
+/* Appui tenu = pause : ni loupe, ni menu, ni sélection sur l'image pendant l'appui. */
+.anatomy.is-tour .anatomy-stage {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .anatomy-tap {
   position: absolute;
   top: 0;
