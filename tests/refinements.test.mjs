@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ActiveClock } from '../clock.js';
-import { pluckedString } from '../sound.js';
+import { renderNote } from '../sound.js';
+import { renderInstrumentNote } from '../instrument-sound.js';
 import { fretDistance, neckGeometry, fitNeck } from '../core.js';
 test('Paused and nested orientation/gesture intervals never count as thinking time', () => {
   let now = 0;
@@ -42,20 +43,16 @@ test('Fret positions follow equal temperament and case widths decrease geometric
   assert.equal(g.width, g.frets[1] + (g.frets[2] - g.frets[1]) * 0.5);
   assert.equal(neckGeometry(8, 4).ys.length, 8);
 });
-test('Plucked string has a decaying envelope, pitch periodicity, and bounded finite samples', () => {
-  let seed = 1;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
+test('A modelled string has a decaying envelope, pitch periodicity, and bounded finite samples', () => {
   const sr = 44100,
     hz = 110,
-    samples = pluckedString(hz, sr, 1.6, random);
+    samples = renderNote('strat', 45, sr, 1.6);
   const rms = (from, to) =>
     Math.sqrt(samples.slice(from, to).reduce((sum, v) => sum + v * v, 0) / (to - from));
   assert.equal(samples.length, 70560);
   assert.ok(samples.every(v => Number.isFinite(v) && Math.abs(v) <= 1));
-  assert.ok(rms(1000, 3000) > rms(55000, 57000) * 2);
+  // An electric string sustains: about 2 dB lost after 1.2 s on the open A.
+  assert.ok(rms(1000, 3000) > rms(55000, 57000) * 1.1);
   const correlation = lag => {
     let sum = 0;
     for (let i = 5000; i < 12000; i++) sum += samples[i] * samples[i + lag];
@@ -65,7 +62,7 @@ test('Plucked string has a decaying envelope, pitch periodicity, and bounded fin
     candidates = Array.from({ length: 11 }, (_, i) => Math.round(period) - 5 + i);
   const best = candidates.reduce((a, b) => (correlation(a) > correlation(b) ? a : b));
   assert.ok(Math.abs(best - period) <= 2, `period ${best}, expected ${period}`);
-  assert.throws(() => pluckedString(0));
+  assert.throws(() => renderInstrumentNote('unknown', 45));
 });
 test('All positions fit without horizontal panning and outer string margins stay narrow', () => {
   for (const strings of [4, 5, 6, 7, 8])

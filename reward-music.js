@@ -28,7 +28,7 @@ const PHRASES = {
       [36, 2],
       [35, 1, 1],
     ],
-    voice: 'guitar-driven',
+    voice: 'lespaul',
     chords: [
       [40, 47, 52],
       [40, 47, 52],
@@ -275,7 +275,7 @@ const IMMIGRANT_VOCAL = [
   { midi: 73, start: 15.5, beats: 0.5 },
   { midi: 72, start: 16, beats: 4 },
   { midi: 73, start: 20, beats: 1.5 },
-].map(e => ({ ...e, voice: 'guitar-clean', velocity: 0.78 }));
+].map(e => ({ ...e, voice: 'strat', velocity: 0.78 }));
 // Six measures from the supplied score. Vocal rests/ties are represented by
 // absolute starts and durations; the final sixteenth on “We” is excluded.
 /** One melodic timeline supplies both the exercise excerpt and the complete reward. */
@@ -302,7 +302,7 @@ export function rewardFor(melody) {
       start: beat,
       beats,
       velocity: 1,
-      voice: p.voice || 'guitar-clean',
+      voice: p.voice || 'strat',
     };
     beat += beats + restAfter;
     return e;

@@ -8,7 +8,7 @@ import { initialPilotStore, pilotPlan, practiceActivities, questionsFor } from '
 import { achievementContext } from '../achievement-rules.js';
 import { simulatedCompletion } from '../debug-mode.js';
 import { newerVersion, updateTarget } from '../services/update-service.js';
-import { drivenString, instrumentVoice } from '../sound.js';
+import { renderNote, instrumentVoice } from '../sound.js';
 import { rewardFor } from '../reward-music.js';
 import { melodiesForPlan, melodyById } from '../melodies.js';
 import { PilotController } from '../pilot-ui.js';
@@ -148,13 +148,14 @@ test('Background pause preserves active audio, while an explicit pause still sto
   }
 });
 test('Distorted guitar is selectable and finite, but source riffs retain their original timbre and register', () => {
-  assert.equal(instrumentVoice('guitar6', 'guitar-driven'), 'guitar-driven');
-  const samples = drivenString(110, 8000, 0.1, () => 0.5);
+  assert.equal(instrumentVoice('guitar6', 'lespaul'), 'lespaul');
+  assert.equal(instrumentVoice('guitar6', 'guitar-driven'), 'lespaul');
+  const samples = renderNote('lespaul', 45, 8000, 0.1);
   assert.equal(samples.length, 800);
   assert.ok(samples.every(v => Number.isFinite(v) && Math.abs(v) < 1));
   assert.ok(samples.some(v => Math.abs(v) > 0.1));
   for (const id of ['smoke-water', 'iron-man', 'seven-nation'])
-    assert.ok(rewardFor(melodyById(id, 12)).events.every(e => e.voice === 'guitar-driven'));
+    assert.ok(rewardFor(melodyById(id, 12)).events.every(e => e.voice === 'lespaul'));
   assert.equal(rewardFor(melodyById('higher-ground', 24)).events[0].midi, 28);
   assert.equal(rewardFor(melodyById('my-sharona')).events[0].midi, 31);
   const assigned = melodiesForPlan(plan);

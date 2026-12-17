@@ -40,6 +40,7 @@ import { APP_NAME, RELEASE, CHANNEL, BUILD_ID, DISPLAY_VERSION, releaseLabel } f
 import { PilotController } from './pilot-ui.js';
 import { OnboardingController } from './onboarding.js';
 import { esc } from './html.js';
+import { VOICE_OPTIONS } from './sound.js';
 const ROOT = document.querySelector('#app');
 bindChangelog(ROOT);
 if (CHANNEL === 'sandbox') document.title = 'DFT · Bac à sable · ' + DISPLAY_VERSION;
@@ -273,10 +274,7 @@ function settings() {
     'Son',
     `${switchRow({ id: 'setting-sound', action: 'mute-global', checked: state.sound, label: 'Son', hint: 'Notes, démonstrations et mélodies' })}<div class="srow"><label class="srow-label" for="setting-voice">Son de l’instrument</label><div class="voice-controls"><select id="setting-voice">${[
       ['auto', 'Automatique'],
-      ['guitar-acoustic', 'Guitare acoustique'],
-      ['guitar-clean', 'Guitare électrique clean'],
-      ['guitar-driven', 'Guitare électrique saturée'],
-      ['bass-electric', 'Basse électrique clean'],
+      ...VOICE_OPTIONS,
     ]
       .map(
         ([value, label]) =>
