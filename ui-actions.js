@@ -80,6 +80,7 @@ export function slideSegmentedAcross(root, fn) {
 export function bindSegmented(doc = globalThis.document) {
   const radios = seg => [...seg.querySelectorAll('[role="radio"]:not(:disabled)')];
   const key = e => {
+    swallow = null;
     const b = e.target.closest?.('.seg [role="radio"]');
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!b || !step) return;
@@ -89,29 +90,41 @@ export function bindSegmented(doc = globalThis.document) {
     next.focus();
     next.click();
   };
-  let drag = null;
+  let drag = null,
+    swallow = null;
   const down = e => {
+    swallow = null;
     const b = e.target.closest?.('.seg [role="radio"][aria-checked="true"]');
     const seg = b?.parentElement,
       thumb = seg?.querySelector('.seg-thumb');
     if (!b || b.disabled || e.button > 0 || !thumb) return;
     const items = radios(seg);
-    drag = { seg, items, i: items.indexOf(b), w: thumb.offsetWidth || 1, x: e.clientX, d: 0 };
+    drag = {
+      seg,
+      items,
+      i: items.indexOf(b),
+      w: thumb.offsetWidth || 1,
+      x: e.clientX,
+      d: 0,
+      id: e.pointerId,
+    };
     seg.classList.add('is-pressed');
-    seg.setPointerCapture?.(e.pointerId);
   };
   const target = () => Math.round(drag.i + drag.d / drag.w);
   const move = e => {
     if (!drag) return;
     const dx = e.clientX - drag.x;
     if (!drag.moved && Math.abs(dx) < 4) return;
+    // Le rail ne capture le pointeur qu'une fois le glissement commencé : un simple toucher
+    // reste un clic ordinaire sur l'option (toucher la note choisie la retire, dans Explorer).
+    if (!drag.moved) drag.seg.setPointerCapture?.(drag.id);
     drag.moved = true;
     drag.seg.classList.add('is-dragging');
     drag.d = Math.max(-drag.i * drag.w, Math.min((drag.items.length - 1 - drag.i) * drag.w, dx));
     drag.seg.style.setProperty('--drag', `${drag.d}px`);
     drag.items.forEach((r, k) => r.classList.toggle('is-target', k === target()));
   };
-  const up = () => {
+  const up = e => {
     if (!drag) return;
     const { seg, items, moved, i } = drag,
       to = target();
@@ -119,15 +132,26 @@ export function bindSegmented(doc = globalThis.document) {
     seg.style.removeProperty('--drag');
     items.forEach(r => r.classList.remove('is-target'));
     drag = null;
-    if (moved && to !== i) items[to]?.click();
+    if (!moved || e.type === 'pointercancel') return;
+    // Après un glissement, le clic natif éventuel est ignoré ; l'option d'arrivée reçoit le sien.
+    swallow = seg;
+    if (to !== i) items[to]?.click();
+  };
+  const click = e => {
+    if (!swallow || !e.isTrusted || !swallow.contains(e.target)) return;
+    swallow = null;
+    e.stopPropagation();
+    e.preventDefault();
   };
   doc.addEventListener('keydown', key);
+  doc.addEventListener('click', click, true);
   doc.addEventListener('pointerdown', down);
   doc.addEventListener('pointermove', move);
   doc.addEventListener('pointerup', up);
   doc.addEventListener('pointercancel', up);
   return () => {
     doc.removeEventListener('keydown', key);
+    doc.removeEventListener('click', click, true);
     doc.removeEventListener('pointerdown', down);
     doc.removeEventListener('pointermove', move);
     doc.removeEventListener('pointerup', up);

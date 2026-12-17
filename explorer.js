@@ -1,5 +1,6 @@
 import { miniatureNeck, layoutMiniature, bindScrollableNeck } from './neck-view.js';
 import { pitchLabel, noteName, notationFor, fretDistance } from './core.js';
+import { segmentedControl, slideSegmentedAcross } from './ui-actions.js';
 
 const LAST_FRET = 24,
   NATURALS = [0, 2, 4, 5, 7, 9, 11],
@@ -89,18 +90,17 @@ export class ExplorerController {
       label: 'Manche, de la case 0 à la case 24',
     });
   }
+  /** « Où est… ? » : contrôle segmenté des 7 notes naturelles (ou des 5 altérées). */
   chips() {
     const s = this.host.state(),
       notation = notationFor(s);
-    return (
-      (this.altered ? ALTERED : NATURALS)
-        .map(
-          pc =>
-            `<button class="button quiet-button explorer-chip" data-explorer-note="${pc}" aria-pressed="${this.target === pc}">${esc(noteName(pc, notation))}</button>`,
-        )
-        .join('') +
-      `<button class="button quiet-button explorer-chip explorer-chip-alt" data-explorer-alt aria-pressed="${this.altered}" aria-label="Notes altérées">♯♭</button>`
-    );
+    return segmentedControl({
+      attribute: 'data-explorer-note',
+      action: 'pick',
+      label: this.altered ? 'Où est… ? Notes altérées' : 'Où est… ?',
+      value: this.target == null ? null : String(this.target),
+      options: (this.altered ? ALTERED : NATURALS).map(pc => [String(pc), noteName(pc, notation)]),
+    });
   }
   status() {
     const s = this.host.state(),
@@ -116,7 +116,7 @@ export class ExplorerController {
   }
   render() {
     const s = this.host.state();
-    return `<section class="explorer-page"><div class="explorer-head"><h1>Explorer</h1><div class="explorer-tools"><button class="button quiet-button explorer-names" data-explorer-names aria-pressed="${this.names}">Noms</button><button class="icon-button sound-toggle" data-action="mute-global" aria-label="${s.sound ? 'Couper le son' : 'Activer le son'}" aria-pressed="${!s.sound}">${this.host.icon(s.sound ? 'sound' : 'mute')}</button></div></div><p class="explorer-lead">Touchez une case, ou choisissez une note pour la voir partout.</p><div class="explorer-chips" role="group" aria-label="Où est… ?">${this.chips()}</div><div class="explorer-neck-frame"><div class="explorer-neck" role="region" aria-label="Manche défilable horizontalement" data-scroll-end="false">${this.neck()}</div></div><div class="explorer-out" role="status">${this.status()}</div></section>`;
+    return `<section class="explorer-page"><div class="explorer-head"><h1>Explorer</h1><div class="explorer-tools"><button class="button quiet-button explorer-names" data-explorer-names aria-pressed="${this.names}">Noms</button><button class="button quiet-button explorer-alt" data-explorer-alt aria-pressed="${this.altered}" aria-label="Notes altérées" title="Notes altérées">♯♭</button><button class="icon-button sound-toggle" data-action="mute-global" aria-label="${s.sound ? 'Couper le son' : 'Activer le son'}" aria-pressed="${!s.sound}">${this.host.icon(s.sound ? 'sound' : 'mute')}</button></div></div><p class="explorer-lead">Touchez une case, ou choisissez une note pour la voir partout.</p><div class="explorer-chips">${this.chips()}</div><div class="explorer-neck-frame"><div class="explorer-neck" role="region" aria-label="Manche défilable horizontalement" data-scroll-end="false">${this.neck()}</div></div><div class="explorer-out" role="status">${this.status()}</div></section>`;
   }
   /** Fits the neck to the free width and height, so the whole page stays on one screen. */
   layout() {
@@ -162,7 +162,9 @@ export class ExplorerController {
     if (!viewport) return this.host.render();
     const focused = root.querySelector('.explorer-page')?.contains(document.activeElement);
     viewport.innerHTML = this.neck();
-    root.querySelector('.explorer-chips').innerHTML = this.chips();
+    const chips = root.querySelector('.explorer-chips');
+    slideSegmentedAcross(chips, () => (chips.innerHTML = this.chips()));
+    root.querySelector('[data-explorer-alt]')?.setAttribute('aria-pressed', String(this.altered));
     root.querySelector('.explorer-out').innerHTML = this.status();
     const names = root.querySelector('[data-explorer-names]');
     names?.setAttribute('aria-pressed', String(this.names));
@@ -194,7 +196,7 @@ export class ExplorerController {
       if (first) this.host.play(first.midi);
       this.reveal(first);
     }
-    this.update(`[data-explorer-note="${pitchClass}"]`);
+    this.update(`[data-explorer-note][data-value="${pitchClass}"]`);
   }
   /** Brings the lowest position into view when it sits outside the visible part. */
   reveal(position) {
@@ -230,7 +232,7 @@ export class ExplorerController {
     root.addEventListener('click', e => {
       if (!this.host.active()) return;
       const chip = e.target.closest('[data-explorer-note]');
-      if (chip) return this.choose(+chip.dataset.explorerNote);
+      if (chip) return this.choose(+chip.dataset.value);
       if (e.target.closest('[data-explorer-alt]')) {
         this.altered = !this.altered;
         return this.update('[data-explorer-alt]');
