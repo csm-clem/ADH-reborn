@@ -103,6 +103,7 @@ step('syntax', 'node tools/check-syntax.mjs');
 step('test', 'node --test --test-reporter=spec tests/*.test.mjs');
 step('environments', 'python3 tests/environments_test.py');
 step('deploy-economy', 'python3 tests/deploy_economy_test.py');
+step('deploy-purge', 'python3 tests/deploy_purge_test.py');
 step('release-check', 'node tools/verify-release.mjs');
 step('format', 'npx --yes prettier@3.10.2 --check . --log-level warn');
 // Python : contrôlé si ruff est installé (pip install ruff==0.16.9) ; la CI le contrôle toujours.

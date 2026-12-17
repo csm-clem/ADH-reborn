@@ -1,6 +1,7 @@
 """FTPS constrained to a sandbox prefix, or an explicitly promoted live archive."""
 
 import argparse, ftplib, os, zipfile, json, hashlib, io, re, sys, html, time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 from tls_chain import verified_context
 
@@ -162,6 +163,181 @@ def transfer_files(ftp, prefix, files, meta, channel, verify_only=False, force_f
     return manifest, report
 
 
+KEEP_BUILDS = 30
+KEEP_DAYS = 7
+PURGE_LIMIT = 3
+MAX_BUILD_ENTRIES = 3000
+
+
+def now_utc():
+    return datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def build_number(item):
+    return int(item['build_id'][1:].split('-')[0])
+
+
+def published_at(ftp, item):
+    """Date de publication d'un essai : celle de l'historique, sinon celle du fichier sur le serveur."""
+    if item.get('published_at'):
+        return datetime.strptime(item['published_at'], '%Y-%m-%dT%H:%M:%SZ').replace(
+            tzinfo=timezone.utc
+        )
+    try:
+        answer = ftp.voidcmd('MDTM /lab/builds/' + item['build_id'] + '/build.json')
+        return datetime.strptime(answer.split()[1][:14], '%Y%m%d%H%M%S').replace(
+            tzinfo=timezone.utc
+        )
+    except (ftplib.Error, ValueError, IndexError):
+        return None
+
+
+def protected_builds(ftp):
+    """Essais intouchables : le bac à sable courant et la source de la version live."""
+    kept = set()
+    for name, key in (('lab/build.json', 'build_id'), ('promotion-receipt.json', 'promoted_from')):
+        raw = read_remote(ftp, name)
+        if raw:
+            kept.add(json.loads(raw).get(key))
+    return kept - {None}
+
+
+def purge_plan(ftp, history, keep=KEEP_BUILDS, days=KEEP_DAYS, limit=PURGE_LIMIT, now=None):
+    """Essais à supprimer : interrompus d'abord, puis les plus anciens, hors essais protégés."""
+    now = now or datetime.now(timezone.utc)
+    kept = protected_builds(ftp)
+    builds = history['builds']
+    for item in builds:
+        if not BUILD_RE.fullmatch(item.get('build_id', '')):
+            raise ValueError('Identifiant d’historique invalide')
+    ready = sorted(
+        (x for x in builds if x.get('status', 'ready') == 'ready'), key=build_number, reverse=True
+    )
+    plan = [x['build_id'] for x in builds if x.get('status') == 'purging']
+    for item in reversed(ready[keep:]):
+        if len(plan) >= limit:
+            break
+        if item['build_id'] in kept or item['build_id'] in plan:
+            continue
+        date = published_at(ftp, item)
+        if date is None or now - date < timedelta(days=days):
+            continue
+        plan.append(item['build_id'])
+    return [x for x in plan if x not in kept][:limit]
+
+
+def list_build(ftp, build_id):
+    """Inventaire du dossier d'un essai archivé : (fichiers, dossiers), sans rien modifier."""
+    if not BUILD_RE.fullmatch(build_id):
+        raise ValueError('Identifiant interdit')
+    base = '/lab/builds/' + build_id
+    root(ftp)
+    files, folders = [], []
+
+    def walk(path, depth):
+        if depth > 8:
+            raise ValueError('Arborescence inattendue')
+        for name, facts in ftp.mlsd(path, facts=['type']):
+            kind = facts.get('type', '').lower()
+            if kind in ('cdir', 'pdir') or name in ('.', '..'):
+                continue
+            if '/' in name or '\\' in name:
+                raise ValueError('Nom de fichier inattendu')
+            if kind == 'dir':
+                walk(path + '/' + name, depth + 1)
+            elif kind == 'file':
+                files.append(path + '/' + name)
+            else:
+                raise ValueError('Entrée inattendue dans un essai : ' + kind)
+            if len(files) + len(folders) > MAX_BUILD_ENTRIES:
+                raise ValueError('Essai trop volumineux : suppression refusée')
+        folders.append(path)
+
+    try:
+        walk(base, 0)
+    except ftplib.error_perm as e:
+        if str(e).startswith('550'):
+            return [], []  # dossier déjà supprimé
+        raise
+    for path in files + folders:
+        if not path.startswith(base + '/') and path != base:
+            raise ValueError('Chemin hors de l’essai')
+    return files, folders
+
+
+def remove_build(ftp, build_id, listing=None):
+    """Supprime le dossier d'un essai archivé, et rien d'autre. Retourne le nombre de fichiers."""
+    # Tout est inventorié avant la première suppression : une anomalie arrête sans rien retirer.
+    files, folders = listing or list_build(ftp, build_id)
+    for path in files:
+        ftp.delete(path)
+    for path in folders:
+        ftp.rmd(path)
+    return len(files)
+
+
+def purge(ftp, apply=False, keep=KEEP_BUILDS, days=KEEP_DAYS, limit=PURGE_LIMIT, now=None):
+    """Retire les copies d'essais anciennes ; leur numéro reste réservé dans l'historique."""
+    root(ftp)
+    before = read_remote(ftp, 'update.json')
+    raw = read_remote(ftp, 'lab/versions.json')
+    history = json.loads(raw) if raw else {'schema': 1, 'builds': []}
+    if history.get('schema') != 1 or not isinstance(history.get('builds'), list):
+        raise ValueError('Historique des essais illisible : arrêt sans suppression')
+    plan = purge_plan(ftp, history, keep, days, limit, now)
+    report = {'apply': apply, 'planned': plan, 'removed': [], 'files': 0}
+    if apply and plan:
+        # Inventaire complet avant toute écriture : un serveur qui ne sait pas lister, ou une
+        # entrée inattendue, arrête la purge sans rien changer.
+        listings = {build_id: list_build(ftp, build_id) for build_id in plan}
+        for item in history['builds']:
+            if item['build_id'] in plan:
+                item['status'] = 'purging'
+        # Le lien disparaît de l'historique avant la suppression : jamais de lien vers un essai entamé.
+        write_history(ftp, history)
+        for build_id in plan:
+            report['files'] += remove_build(ftp, build_id, listings[build_id])
+            report['removed'].append(build_id)
+            for item in history['builds']:
+                if item['build_id'] == build_id:
+                    item['status'] = 'purged'
+                    item['purged_at'] = now_utc()
+        write_history(ftp, history)
+        root(ftp)
+        if read_remote(ftp, 'update.json') != before:
+            raise ValueError('Le manifeste live a changé pendant la purge')
+    report['kept'] = sum(1 for x in history['builds'] if x.get('status', 'ready') == 'ready')
+    print('DFT_PURGE ' + json.dumps(report), flush=True)
+    return report
+
+
+def history_page(history):
+    rows = ''.join(
+        '<li><a class="button secondary" href="./builds/'
+        + item['build_id']
+        + '/">v'
+        + html.escape(lab_version(item))
+        + '</a><p>Prochaine release v'
+        + html.escape(release_name(item['version']))
+        + ' · <small>'
+        + html.escape(item['build_id'])
+        + '</small></p></li>'
+        for item in history['builds']
+        if item.get('status', 'ready') == 'ready'
+    )
+    page = (
+        '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>DFT · Historique des essais</title><link rel="stylesheet" href="./tokens.css"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./components.css"></head><body><main class="content" style="max-width:900px;margin:auto"><h1>Historique des essais</h1><p>Chaque lien ouvre une copie conservée du bac à sable. Le live reste indépendant.</p><p><a class="button primary" href="./">Bac à sable courant</a></p><ul style="list-style:none;padding:0;display:grid;gap:16px">'
+        + rows
+        + '</ul></main></body></html>'
+    )
+    return page
+
+
+def write_history(ftp, history):
+    upload(ftp, 'lab', 'versions.json', json.dumps(history, indent=2).encode())
+    upload(ftp, 'lab', 'versions.html', history_page(history).encode())
+
+
 def deploy(ftp, archive, meta, channel, force_full=False):
     targets = prefixes(meta, channel)
     if hashlib.sha256(Path(archive).read_bytes()).hexdigest() != meta['sha256']:
@@ -223,34 +399,15 @@ def deploy(ftp, archive, meta, channel, force_full=False):
         for item in history['builds']:
             if not BUILD_RE.fullmatch(item.get('build_id', '')):
                 raise ValueError('Identifiant d’historique invalide')
-        history['builds'] = [{**meta, 'status': 'ready'}] + [
+        history['builds'] = [{**meta, 'status': 'ready', 'published_at': now_utc()}] + [
             x for x in history['builds'] if x['build_id'] != meta['build_id']
         ]
-        rows = ''.join(
-            '<li><a class="button secondary" href="./builds/'
-            + item['build_id']
-            + '/">v'
-            + html.escape(lab_version(item))
-            + '</a><p>Prochaine release v'
-            + html.escape(release_name(item['version']))
-            + ' · <small>'
-            + html.escape(item['build_id'])
-            + '</small></p></li>'
-            for item in history['builds']
-            if item.get('status', 'ready') == 'ready'
-        )
-        page = (
-            '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>DFT · Historique des essais</title><link rel="stylesheet" href="./tokens.css"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./components.css"></head><body><main class="content" style="max-width:900px;margin:auto"><h1>Historique des essais</h1><p>Chaque lien ouvre une copie conservée du bac à sable. Le live reste indépendant.</p><p><a class="button primary" href="./">Bac à sable courant</a></p><ul style="list-style:none;padding:0;display:grid;gap:16px">'
-            + rows
-            + '</ul></main></body></html>'
-        )
-        upload(ftp, 'lab', 'versions.json', json.dumps(history, indent=2).encode())
-        upload(ftp, 'lab', 'versions.html', page.encode())
+        write_history(ftp, history)
         root(ftp)
         if read_remote(ftp, 'update.json') != before:
             raise ValueError('Le manifeste live a changé pendant le transfert')
     print(
-        f'DFT {channel} : {len(files)} fichiers statiques par copie, TLS strict. script de signalement seul côté serveur, aucune suppression. Live inchangé.'
+        f'DFT {channel} : {len(files)} fichiers statiques par copie, TLS strict. script de signalement seul côté serveur, aucune suppression pendant le transfert. Live inchangé.'
         if channel == 'sandbox'
         else f'DFT live {meta["version"]} : {len(files)} fichiers statiques promus, TLS strict, aucune suppression.'
     )
@@ -259,13 +416,21 @@ def deploy(ftp, archive, meta, channel, force_full=False):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--channel', choices=['sandbox', 'live'], required=True)
-    p.add_argument('--archive', required=True)
+    p.add_argument('--archive')
+    p.add_argument('--apply', action='store_true', help='avec --purge : supprimer réellement')
     mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--purge', action='store_true')
     mode.add_argument('--verify-reuse', action='store_true')
     mode.add_argument('--full', action='store_true')
     a = p.parse_args()
-    archive = Path(a.archive)
-    meta = json.loads(archive.with_suffix('.json').read_text())
+    if a.purge:
+        if a.channel != 'sandbox':
+            raise ValueError('Purge réservée au lab')
+    else:
+        if not a.archive:
+            p.error('--archive est requis')
+        archive = Path(a.archive)
+        meta = json.loads(archive.with_suffix('.json').read_text())
     host = os.environ['DFT_FTP_HOST']
     assert host == 'gout.o2switch.net', 'Hôte inattendu'
     ftp = ftplib.FTP_TLS(context=verified_context(host), timeout=60)
@@ -281,7 +446,9 @@ def main():
             in {'wp-admin', 'wp-content', 'wp-config.php', 'public_html', 'media.lecompositeur.com'}
             for x in ftp.nlst()
         ), 'Racine trop large'
-        if a.verify_reuse:
+        if a.purge:
+            purge(ftp, apply=a.apply)
+        elif a.verify_reuse:
             if a.channel != 'sandbox':
                 raise ValueError('Vérification réservée au lab')
             prefixes(meta, a.channel)

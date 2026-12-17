@@ -6,7 +6,7 @@ Décision de Clément — 27 octobre 2026. Le développement est expérimental ;
 |---|---|
 | `https://media.lecompositeur.com/DFT/` | Live, conservé tant qu’aucune promotion n’est autorisée. |
 | `https://media.lecompositeur.com/DFT/lab/` | Copie complète courante pour expérimenter, avec tous les parcours implémentés. |
-| `https://media.lecompositeur.com/DFT/lab/builds/<identifiant>/` | Copie immuable d’un essai précis ; consulter une ancienne itération sans modifier le live. |
+| `https://media.lecompositeur.com/DFT/lab/builds/<identifiant>/` | Copie immuable d’un essai précis, conservée au moins 7 jours ; consulter une ancienne itération sans modifier le live. |
 
 Les copies sont disponibles via leurs URL, avec `noindex,nofollow` pour le bac à sable. L’accès FTP existant reste limité à DFT : aucune permission plus large n’est nécessaire.
 
@@ -19,6 +19,8 @@ Les copies sont disponibles via leurs URL, avec `noindex,nofollow` pour le bac �
 5. Le workflow vérifie en HTTPS les deux copies et le live inchangé. Les archives sont aussi conservées comme artefacts GitHub Actions et sont téléchargeables via `lab/builds/<identifiant>/application.zip`.
 
 Dans les Paramètres du bac à sable, **Historique des essais** ouvre la liste des copies conservées.
+
+Depuis le 17 décembre 2026, les copies anciennes sont retirées du serveur : un essai disparaît s’il a plus de 7 jours **et** s’il n’est plus parmi les 30 derniers (`KEEP_DAYS`, `KEEP_BUILDS` dans `tools/deploy/ftps.py`), à raison de 3 par publication. Ne sont jamais retirés : le bac à sable courant et l’essai dont provient la version live (`promotion-receipt.json`). Un essai retiré garde sa ligne et son numéro dans `lab/versions.json` (statut `purged`) ; il n’est plus consultable ni promouvable depuis le serveur, son archive reste dans les artefacts GitHub Actions tant qu’ils existent. Contrôle sans suppression : `python tools/deploy/ftps.py --channel sandbox --purge` (ajouter `--apply` pour supprimer). Tests : `tests/deploy_purge_test.py`.
 
 Les releases sont nommées **v0.x** et les essais qui préparent la suivante **v0.x.y**. Exemple : live v0.45, essais v0.46.1 à v0.46.10, puis publication v0.46. Le compteur y avance à chaque nouvel essai et repart à 1 pour la release suivante. Le numéro global du workflow et l’identifiant technique de l’archive ne déterminent pas ce compteur. Une relance du même build conserve sa version.
 

@@ -25,6 +25,7 @@ jobs:
         run: |
           python3 tests/environments_test.py
           python3 tests/deploy_economy_test.py
+          python3 tests/deploy_purge_test.py
           npm run release
       - name: Construire un essai indépendant et déterministe
         env:
@@ -89,6 +90,18 @@ jobs:
                   assert e.code==422 and 'au moins 10' in answer['error'],(url,e.code,answer)
           print('Script des signalements publié et en service (bac à sable et essai archivé).')
           PY
+      # Les essais de plus de 7 jours, au-delà des 30 derniers, sont retirés du serveur (3 par
+      # exécution). Le bac à sable courant et la source du live ne sont jamais touchés. Un échec
+      # ici n'invalide pas l'essai publié : il est signalé par une alerte.
+      - name: Retirer les essais anciens du serveur
+        continue-on-error: true
+        env:
+          DFT_FTP_HOST: ${{ secrets.DFT_FTP_HOST }}
+          DFT_FTP_USERNAME: ${{ secrets.DFT_FTP_USERNAME }}
+          DFT_FTP_PASSWORD: ${{ secrets.DFT_FTP_PASSWORD }}
+        run: |
+          python tools/deploy/ftps.py --channel sandbox --purge --apply \
+            || { echo "::warning::Purge des anciens essais non effectuée (voir le journal)"; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
