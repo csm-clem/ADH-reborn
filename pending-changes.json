@@ -126,6 +126,11 @@
       "id": "fenetres-charte-signalement-20261216",
       "type": "improvement",
       "text": "Fenêtre « Signaler un bug » aux couleurs de l’application : même cadre que les autres fenêtres, confirmation en vert, bouton « Envoyer ». Toutes les fenêtres partagent désormais le même voile et le même arrondi."
+    },
+    {
+      "id": "storage-persist-20261216",
+      "type": "improvement",
+      "text": "Vos progrès sont mieux protégés : l’application demande au navigateur de ne pas effacer ses données (utile surtout sur iPhone)."
     }
   ]
 }
