@@ -9,13 +9,17 @@ with sync_playwright() as p:
     page = c.new_page()
     page.goto('http://localhost:4173/')
     page.evaluate(
-        """async()=>{const {initialState}=await import('./state.js'),{makeProfile}=await import('./core.js'),{initialPilotStore}=await import('./pilot.js');const profile=makeProfile('guitar6'),s=initialPilotStore();s.profiles[profile.key]={profile,attempts:[],later:[],session:null};localStorage.setItem('fretboard-trainer:settings',JSON.stringify({...initialState(),profile,beginnerGuide:true}));localStorage.setItem('fretboard-trainer:pilot:stable',JSON.stringify(s));await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;}"""
+        """async()=>{const {initialState}=await import('./state.js'),{makeProfile}=await import('./core.js'),{initialPilotStore}=await import('./pilot.js');const profile=makeProfile('guitar6'),s=initialPilotStore();s.profiles[profile.key]={profile,attempts:[],later:[],session:null};localStorage.setItem('fretboard-trainer:settings',JSON.stringify({...initialState(),profile,beginnerGuide:true}));localStorage.setItem('fretboard-trainer:pilot:stable',JSON.stringify(s));await navigator.serviceWorker.register('./sw.js?release='+(await import('./release.js')).UPDATE_VERSION,{updateViaCache:'none'});await navigator.serviceWorker.ready;}"""
     )
     page.reload()
     page.wait_for_function('!!navigator.serviceWorker.controller')
-    assets = page.evaluate(
-        """async()=>{const out=[];for(const name of await caches.keys()){const cache=await caches.open(name);for(const request of await cache.keys()){let path=new URL(request.url).pathname;if(path.includes('/achievement-art/raster/')||(path.startsWith('/achievement-finishes/')&&path.endsWith('.webp')))out.push(path)}}return [...new Set(out)]}"""
-    )
+    # Les images des cartes arrivent en fond après l'installation du jeu : attendre le jeu complet.
+    listed = """async()=>{const out=[];for(const name of await caches.keys()){const cache=await caches.open(name);for(const request of await cache.keys()){let path=new URL(request.url).pathname;if(path.includes('/achievement-art/raster/')||(path.startsWith('/achievement-finishes/')&&path.endsWith('.webp')))out.push(path)}}return [...new Set(out)]}"""
+    for _ in range(120):
+        assets = page.evaluate(listed)
+        if len(assets) >= 64:
+            break
+        page.wait_for_timeout(500)
     assert len(assets) == 64, len(assets)
     c.set_offline(True)
     page.reload()

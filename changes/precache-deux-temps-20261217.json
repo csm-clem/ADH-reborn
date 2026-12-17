@@ -1,0 +1,4 @@
+{
+  "type": "improvement",
+  "text": "Le jeu est prêt à fonctionner sans connexion bien plus vite au premier lancement : les images des cartes et des instruments se chargent ensuite, en arrière-plan."
+}

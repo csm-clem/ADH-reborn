@@ -273,23 +273,43 @@ const ASSETS=[
 ];
 const ASSET_HASHES={};
 const HASH_KEY=new URL('./__asset_hashes__',self.registration.scope).href;
+// Deux temps : le jeu (CORE) est installé d'un bloc ; les images lourdes (LATER : cartes et
+// instruments) sont reprises de la version précédente, sinon chargées en fond après l'activation.
+const DEFERRED=/^\.\/(?:achievement-art\/raster|instruments)\//;
+const CORE=ASSETS.filter(path=>!DEFERRED.test(path)),LATER=ASSETS.filter(path=>DEFERRED.test(path));
+const digestOf=async body=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',body)),v=>v.toString(16).padStart(2,'0')).join('');
+const offlineState=async()=>{const cache=await caches.open(CACHE),held=new Set((await cache.keys()).map(request=>request.url)),missing=LATER.filter(path=>!held.has(new URL(path,self.registration.scope).href));return{missing,loaded:LATER.length-missing.length,total:LATER.length};};
+const announce=async(loaded,total)=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'OFFLINE_PROGRESS',version:WORKER_RELEASE,loaded,total});};
+let warming=null;
+const warm=()=>warming||(warming=(async()=>{try{
+ const cache=await caches.open(CACHE),state=await offlineState();let cursor=0,loaded=state.loaded;
+ await announce(loaded,state.total);
+ const load=async()=>{while(cursor<state.missing.length){const path=state.missing[cursor++],url=new URL(path,self.registration.scope);
+  const response=await fetch(new Request(url,{cache:'no-cache'}));if(!response.ok)throw new Error('Fichier incomplet : '+path);const body=await response.arrayBuffer();
+  if(ASSET_HASHES[path]&&await digestOf(body)!==ASSET_HASHES[path])throw new Error('Fichier de version incohérente : '+path);
+  await cache.put(url,new Response(body,{status:response.status,statusText:response.statusText,headers:response.headers}));loaded++;if(loaded%4===0||loaded===state.total)await announce(loaded,state.total);
+ }};
+ await Promise.all(Array.from({length:3},load));
+}finally{warming=null;}})());
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const pinned=new URL(self.location.href).searchParams.get('release');if(pinned&&pinned!==WORKER_RELEASE)throw new Error('La mise à jour attend votre accord.');
  const old=[];for(const name of await caches.keys())if(name!==CACHE&&name.startsWith(CACHE.split('-v')[0]+'-v')&&name.endsWith(':'+self.registration.scope)){const cache=await caches.open(name),meta=await cache.match(HASH_KEY);if(meta)try{old.push({cache,hashes:await meta.json()});}catch{}}
- let done=0,cursor=0;const responses=new Array(ASSETS.length);
- const report=async()=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'UPDATE_PROGRESS',version:WORKER_RELEASE,loaded:done,total:ASSETS.length});};
- const load=async()=>{while(cursor<ASSETS.length){const i=cursor++,path=ASSETS[i],url=new URL(path,self.registration.scope);let response;
+ let done=0,cursor=0;const responses=new Array(CORE.length);
+ const report=async()=>{for(const client of await self.clients.matchAll({includeUncontrolled:true}))client.postMessage({type:'UPDATE_PROGRESS',version:WORKER_RELEASE,loaded:done,total:CORE.length});};
+ const load=async()=>{while(cursor<CORE.length){const i=cursor++,path=CORE[i],url=new URL(path,self.registration.scope);let response;
   if(ASSET_HASHES[path])for(const prior of old)if(prior.hashes[path]===ASSET_HASHES[path]){response=await prior.cache.match(url);if(response)break;}
-  if(!response){response=await fetch(new Request(url,{cache:'reload'}));if(!response.ok)throw new Error('Fichier incomplet : '+path);const body=await response.arrayBuffer();if(ASSET_HASHES[path]){const digest=await crypto.subtle.digest('SHA-256',body),hex=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');if(hex!==ASSET_HASHES[path])throw new Error('Fichier de version incohérente : '+path);}response=new Response(body,{status:response.status,statusText:response.statusText,headers:response.headers});}
-  responses[i]=response;done++;if(done%8===0||done===ASSETS.length)await report();
+  if(!response){response=await fetch(new Request(url,{cache:'reload'}));if(!response.ok)throw new Error('Fichier incomplet : '+path);const body=await response.arrayBuffer();if(ASSET_HASHES[path]){if(await digestOf(body)!==ASSET_HASHES[path])throw new Error('Fichier de version incohérente : '+path);}response=new Response(body,{status:response.status,statusText:response.statusText,headers:response.headers});}
+  responses[i]=response;done++;if(done%8===0||done===CORE.length)await report();
  }};
  await Promise.all(Array.from({length:8},load));
- const release=await responses[ASSETS.indexOf('./release.js')].clone().text();
+ const release=await responses[CORE.indexOf('./release.js')].clone().text();
  if(release.match(/export const UPDATE_VERSION=['"]([^'"]+)['"]/)[1]!==WORKER_RELEASE)throw new Error('Version incohérente : installation annulée.');
- const cache=await caches.open(CACHE);await Promise.all(ASSETS.map((path,i)=>cache.put(new URL(path,self.registration.scope),responses[i])));await cache.put(HASH_KEY,Response.json(ASSET_HASHES));
+ const cache=await caches.open(CACHE);await Promise.all(CORE.map((path,i)=>cache.put(new URL(path,self.registration.scope),responses[i])));await cache.put(HASH_KEY,Response.json(ASSET_HASHES));
+ // Images lourdes inchangées : copie locale depuis la version précédente, sans téléchargement.
+ for(const path of LATER)if(ASSET_HASHES[path])for(const prior of old)if(prior.hashes[path]===ASSET_HASHES[path]){const url=new URL(path,self.registration.scope),response=await prior.cache.match(url);if(response){await cache.put(url,response);break;}}
 })()));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith('adh-reborn-')||key.startsWith('fretboard-trainer-'))&&key.endsWith(`:${self.registration.scope}`)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
-self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')self.skipWaiting();if(event.data?.type==='GET_VERSION')event.ports[0]?.postMessage({version:WORKER_RELEASE});});
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith('adh-reborn-')||key.startsWith('fretboard-trainer-'))&&key.endsWith(`:${self.registration.scope}`)&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()).then(()=>{warm().catch(()=>{});})));
+self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')self.skipWaiting();if(event.data?.type==='GET_VERSION')event.ports[0]?.postMessage({version:WORKER_RELEASE});if(event.data?.type==='WARM_OFFLINE')event.waitUntil(warm().catch(()=>{}));});
 self.addEventListener('fetch',event=>{
   if(/\/(?:repair\.(?:html|js)|(?:latest|update)\.json)$/.test(new URL(event.request.url).pathname))return;
   if(new URL(event.request.url).pathname.includes('/api/'))return;

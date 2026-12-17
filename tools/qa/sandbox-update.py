@@ -68,6 +68,21 @@ with sync_playwright() as p:
         """async()=>{const {storageService}=await import('./services/storage-service.js'),{initialState}=await import('./state.js'),{makeProfile}=await import('./core.js'),{initialPilotStore}=await import('./pilot.js');const profile=makeProfile('guitar6');storageService.saveSettings({...initialState(),profile,sound:false,beginnerGuide:true});const s=initialPilotStore();s.profiles[profile.key]={profile,attempts:[],later:[],navigation:{branch:'targeted',route:'z1',chapter:null}};storageService.savePilot(s);localStorage.setItem('fretboard-trainer:settings','LIVE-SETTINGS');localStorage.setItem('fretboard-trainer:pilot:stable','LIVE-PROGRESS');}"""
     )
     q.reload()
+    # Précache en deux temps : le jeu d'abord, puis les images lourdes en fond. Attendre le
+    # jeu complet, pour vérifier ensuite que la mise à jour le reprend sans le retélécharger.
+    heavy = sum(
+        1
+        for folder in ('achievement-art/raster', 'instruments')
+        for f in (folders[0] / folder).iterdir()
+        if f.is_file()
+    )
+    held = "async()=>{const r=await navigator.serviceWorker.ready,key=(await caches.keys()).find(k=>k.endsWith(':'+r.scope));return (await (await caches.open(key)).keys()).filter(x=>/\\/(achievement-art\\/raster|instruments)\\//.test(new URL(x.url).pathname)).length}"
+    assert heavy > 50, heavy
+    for _ in range(240):
+        if q.evaluate(f'({held})()') == heavy:
+            break
+        q.wait_for_timeout(250)
+    assert q.evaluate(f'({held})()') == heavy
     before = q.evaluate('localStorage.getItem("fretboard-trainer:sandbox:pilot:stable")')
     update_start = len(requests)
     root = folders[1]
@@ -92,6 +107,11 @@ with sync_playwright() as p:
         path.split('?')[0].endswith(('/fonts/jost.ttf',)) for path in requests[update_start:]
     )
     assert reused_fonts
+    heavy_reused = q.evaluate(f'({held})()') == heavy and not any(
+        '/achievement-art/raster/' in path or '/instruments/' in path
+        for path in requests[update_start:]
+    )
+    assert heavy_reused
     assert not any('sw.js?' in path and 'repair=' in path for path in requests[update_start:])
     # Reproduce an already-installed worker containing an old release.js. Repair must
     # replace this stale offline copy without deleting any browser storage.
@@ -113,6 +133,7 @@ with sync_playwright() as p:
                 'from': '0.0.101',
                 'to': new_version,
                 'unchanged_fonts_reused_from_verified_cache': reused_fonts,
+                'heavy_images_carried_over_without_download': heavy_reused,
                 'no_duplicate_repair_install': True,
                 'same_candidate_release': True,
                 'refusal_and_next_launch': True,

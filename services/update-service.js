@@ -34,6 +34,7 @@ export class UpdateController {
     this.deferred = false;
     this.registration = null;
     this.progress = null;
+    this.offline = null;
   }
   async start() {
     if (!('serviceWorker' in navigator)) return;
@@ -58,13 +59,22 @@ export class UpdateController {
           this.progress = e.data;
           this.paintProgress();
         }
+        if (e.data?.type === 'OFFLINE_PROGRESS' && e.data.version === UPDATE_VERSION) {
+          this.offline = { loaded: e.data.loaded, total: e.data.total };
+          this.paintOffline();
+        }
       });
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (this.accepted && !this.reloading) {
           this.reloading = true;
           location.reload();
+        } else {
+          this.warmOffline();
+          this.paintOffline();
         }
       });
+      globalThis.addEventListener?.('online', () => this.warmOffline());
+      this.warmOffline();
       if (r.waiting) this.offerWorker();
       await r.update();
     } catch {}
@@ -153,6 +163,22 @@ export class UpdateController {
       return;
     }
     worker.postMessage({ type: 'ACTIVATE_UPDATE' });
+  }
+  /** Le jeu s'installe d'un bloc ; les images des cartes et des instruments arrivent ensuite. */
+  warmOffline() {
+    navigator.serviceWorker.controller?.postMessage({ type: 'WARM_OFFLINE' });
+  }
+  /** Seul le premier chargement s'annonce ; ensuite la fenêtre Installer ne dit rien de l'état. */
+  offlineText() {
+    return navigator.serviceWorker?.controller
+      ? ''
+      : 'Préparation du jeu sans connexion… Gardez la connexion pendant ce premier chargement.';
+  }
+  paintOffline() {
+    const p = document.getElementById('pwa-state');
+    if (!p) return;
+    p.textContent = this.offlineText();
+    p.hidden = !p.textContent;
   }
   paintProgress() {
     const p = this.dialog?.querySelector('.update-progress');
