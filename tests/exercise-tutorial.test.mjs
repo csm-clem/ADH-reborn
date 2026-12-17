@@ -4,7 +4,7 @@ import { PilotController } from '../pilot-ui.js';
 import { makeProfile } from '../core.js';
 import { initialState } from '../state.js';
 import { initialPilotStore, questionsFor } from '../pilot.js';
-import { ExerciseTutorial, TUTORIAL_KEYS } from '../exercise-tutorial.js';
+import { ExerciseTutorial, TUTORIAL_KEYS, tutorialKey } from '../exercise-tutorial.js';
 
 function setup(seen = {}) {
   const profile = makeProfile('guitar6'),
@@ -28,7 +28,7 @@ test('The « Nommez ! » tutorial is remembered for the whole app in guidance.se
   const { c } = setup();
   const help = c.introduction;
   assert.ok(TUTORIAL_KEYS.includes(help.key));
-  assert.ok(ExerciseTutorial.handles(help));
+  assert.ok(ExerciseTutorial.handles(help, 'practice'));
   assert.equal(setup({ ['tutorial:' + help.key]: { v: 1, at: 1 } }).c.introduction, null);
 });
 
@@ -44,7 +44,7 @@ test('Ending the tutorial, read or skipped, marks it seen with how it ended', ()
   const help = c.introduction;
   c.startCount = () => {};
   c.host.stopAudio = () => {};
-  c.tutorial = { help, replay: false, dispose() {} };
+  c.tutorial = { help, key: tutorialKey(help.key), kind: 'name', replay: false, dispose() {} };
   c.endTutorial('closed');
   assert.deepEqual(marked, [['tutorial:' + help.key, { v: 1, how: 'closed' }]]);
   assert.equal(c.tutorial, null);

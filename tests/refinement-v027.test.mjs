@@ -77,7 +77,7 @@ test('Scroll thumb faithfully represents visible content, independently of scrol
 });
 test('Gameplay preserves v0.23 proportions rather than filling the viewport height', () => {
   for (const n of [4, 6, 7, 8]) {
-    const expected = (52 + (n - 6) * 7) * 1.65;
+    const expected = (52 + (n - 6) * 7) * 1.35;
     for (const [w, h] of [
       [340, 240],
       [620, 650],

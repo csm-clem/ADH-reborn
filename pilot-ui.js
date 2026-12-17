@@ -48,7 +48,7 @@ import { preserveAchievementEvidence } from './achievement-evidence.js';
 import { resultMetrics, personalRecord, comparisonKey, mistakeGroups } from './results.js';
 import { seconds, chosenLabel, mistakeGraphic, shareResult } from './result-ui.js';
 import { introductionFor, helpGraphic, interactionCue } from './learning-help.js';
-import { ExerciseTutorial, TUTORIAL_KEYS } from './exercise-tutorial.js';
+import { ExerciseTutorial, TUTORIAL_KEYS, coveredKeys } from './exercise-tutorial.js';
 import {
   noteName,
   pitchLabel,
@@ -220,9 +220,12 @@ export class PilotController {
    */
   seenHelp() {
     const seen = this.host.getState().guidance?.seen || {};
+    const own = this.data.seenInstructions || [];
     return [
-      ...(this.data.seenInstructions || []),
-      ...TUTORIAL_KEYS.filter(key => seen['tutorial:' + key]),
+      ...own,
+      // Anciennes sauvegardes : une mélodie déjà présentée vaut présentation de la mélodie.
+      ...(own.some(key => key.startsWith('melody-')) ? ['motif'] : []),
+      ...TUTORIAL_KEYS.filter(key => seen['tutorial:' + key]).flatMap(coveredKeys),
     ];
   }
   accidentalsButton() {
@@ -915,6 +918,8 @@ export class PilotController {
     return this.cachedMelody;
   }
   motif() {
+    // Démonstration de la mélodie : une suite d'exemple, jamais la vraie (retour du 17 déc.).
+    if (this.tutorial?.phase === 'demo' && this.tutorial.demoMotif) return this.tutorial.demoMotif;
     const selected = this.melody();
     if (selected) return selected.sequence;
     const sorted = [...this.module.pool].sort((a, b) => a.midi - b.midi);
@@ -937,7 +942,8 @@ export class PilotController {
   }
   neckTap(string, fret) {
     if (!this.session || this.paused || this.count) return;
-    if (this.introduction) return this.lessonTap(string, fret);
+    if (this.tutorial?.tap(string, fret)) return;
+    if (this.introduction && !this.tutorial) return this.lessonTap(string, fret);
     const p = { string, fret, midi: this.profile.tuning[string] + fret };
     if (this.session.stage === 'discovery') {
       if (this.session.discoveryDone) return;
@@ -962,7 +968,10 @@ export class PilotController {
         this.feedback = {
           correct: false,
           position: p,
-          text: `Ici, c’est ${pitchLabel(p.midi, this.notation)}.`,
+          text:
+            this.module.kind === 'opens'
+              ? `Ici, c’est ${pitchLabel(p.midi, this.notation)}. Les cordes à vide sont juste avant le sillet.`
+              : `Ici, c’est ${pitchLabel(p.midi, this.notation)}.`,
         };
       }
       this.session.discoveryAttempts = (this.session.discoveryAttempts || 0) + 1;
@@ -1382,7 +1391,7 @@ export class PilotController {
       return '<p>Cet exercice n’est plus disponible. Retrouvez votre parcours.</p><button data-pilot-action="home" class="button primary">Mon parcours</button>';
     if (this.count && !underLaunch) return this.renderLaunch();
     const intro = this.introduction;
-    if (intro && ExerciseTutorial.handles(intro) && this.session.stage === 'practice') {
+    if (ExerciseTutorial.handles(intro, this.session.stage)) {
       if (!this.tutorial) {
         this.tutorial = new ExerciseTutorial(this, { help: intro });
         this.clock.reset();
@@ -1438,7 +1447,7 @@ export class PilotController {
         ? `<div class="pilot-response-stage">${q.mode === 'name' ? this.wheel() : `<p class="touch-prompt">Touchez ${esc(pitchLabel(q.target.midi, this.notation))} sur le manche.</p>${this.longString ? this.longPositionButtons() : ''}`}</div><button class="text-button" data-pilot-action="hint">Afficher les noms ${this.zone.start === 0 ? 'des cordes à vide' : 'de la case ' + this.zone.start}</button>`
         : family
           ? `<p class="pilot-task">${s.familySelected?.length || 0} position${(s.familySelected?.length || 0) > 1 ? 's' : ''} trouvée${(s.familySelected?.length || 0) > 1 ? 's' : ''}.</p><button class="button primary" data-pilot-action="family-next" ${!s.familyComplete ? 'disabled aria-describedby="family-condition"' : ''}>${s.familyIndex === this.familyPitches.length - 1 ? 'Terminer le diagnostic' : 'Note suivante'}</button>${!s.familyComplete ? '<p id="family-condition" class="disabled-reason">Trouvez toutes les positions pour continuer.</p>' : ''}`
-          : `${this.longString ? this.longPositionButtons() : ''}<p class="melody-caption">${esc(this.melody() ? this.melody().title + ' · extrait' : 'Suite d’entraînement')}</p><button class="button secondary compact" data-pilot-action="replay" ${this.muted ? 'disabled' : ''}>${this.host.icon('play')} Écouter l’exemple en rythme</button><div class="pilot-motif">${this.motif()
+          : `${this.longString ? this.longPositionButtons() : ''}<p class="melody-caption">${esc(this.tutorial?.phase === 'demo' && this.tutorial.demoMotif ? 'Exemple' : this.melody() ? this.melody().title + ' · extrait' : 'Suite d’entraînement')}</p><button class="button secondary compact" data-pilot-action="replay" ${this.muted ? 'disabled' : ''}>${this.host.icon('play')} Écouter l’exemple en rythme</button><div class="pilot-motif">${this.motif()
               .map(
                 (p, i) =>
                   `<span class="${i < s.motifIndex ? 'done' : i === s.motifIndex ? 'current' : ''}">${esc(this.name(p))}<small>Corde ${this.profile.tuning.length - p.string}</small></span>`,
@@ -1446,7 +1455,7 @@ export class PilotController {
               .join(
                 '',
               )}</div><p class="pilot-task">${s.motifIndex} / ${this.motif().length} notes jouées dans l’ordre.</p><button class="text-button" data-pilot-action="motif-again">Rejouer la suite</button>`;
-    return `<main id="main-content" tabindex="-1" data-layout-owned class="game pilot-game ${this.longString ? 'is-long-string' : ''} ${this.scrollNeck ? 'is-scroll-neck' : ''} ${practice && q?.mode === 'name' ? 'is-name' : 'is-touch'} ${this.longString && this.positionsVisible ? 'uses-position-pad' : ''} ${practice ? 'is-practice' : ''} ${this.paused ? 'is-paused' : ''} ${this.tutorial ? 'is-tutorial is-tutorial-' + this.tutorial.phase : ''} ${this.entering ? 'is-entering' : ''} ${this.firstEntry ? 'is-first-entry' : ''} ${this.feedback ? (this.feedback.correct ? 'feedback-correct' : 'feedback-wrong') : ''}">${gameHud({ icon: this.host.icon, attribute: 'data-pilot-action', back: 'Retour au parcours', title: esc(m.title), subtitle: `<span class="game-subtitle">${esc(m.subtitle || '')}</span><span class="game-counter">${practice ? s.index + 1 + ' / ' + s.queue.length : ''}</span>`, muted: this.muted, paused: this.paused, extra: this.accidentalsButton(), help: practice && q?.mode === 'name' && !this.tutorial ? 'tutorial-replay' : null, actions: { back: 'exit', replay: 'restart', fullscreen: 'fullscreen', pause: 'pause', resume: 'resume-pause', mute: 'mute' } })}${this.storageError ? '<p class="notice" role="alert">Sauvegarde indisponible : résultats en mémoire seulement. Exportez-les avant de fermer.</p>' : ''}${this.orientationSuggestion()}<div class="game-progress"><i style="transform:scaleX(${practice ? s.index / s.queue.length : discovery ? 0 : 1})"></i></div><div class="game-body"><section class="question-copy" ${this.paused ? 'inert' : ''}><h1>${esc(title)}</h1><p class="${practice && q?.mode === 'find' ? 'requested-string-label' : ''} ${hint ? '' : 'is-empty'}">${esc(hint)}</p></section><section class="neck-panel" ${this.paused || this.count ? 'inert' : ''}><div data-layout-owned class="neck-viewport" id="pilot-neck" role="region" aria-label="${this.scrollNeck ? 'Manche défilable horizontalement' : 'Manche interactif'}" ${this.positionsVisible && !this.longString ? 'inert' : ''}><div data-layout-owned class="neck-inner" id="pilot-neck-inner">${this.diagram({ reveal, target, discovery, family })}</div></div>${reveal ? `<div class="pilot-legend">${m.pool.map(p => `<span><strong>${esc(pitchLabel(p.midi, this.notation))}</strong> ${esc(spot(p, this.profile))}</span>`).join('')}</div>` : ''}<div class="pilot-position-buttons" role="group" aria-label="Alternative tactile au manche">${this.longString ? '' : this.positionButtons()}</div></section><section class="answer-workspace" ${this.paused || this.count ? 'inert' : ''}><section class="answer-area pilot-answer ${discovery ? 'is-discovery' : ''}">${body}</section></section></div>${this.paused ? `<div class="pilot-pause-layer"><section class="pause-card" role="region" aria-label="Pause"><h2>Pause</h2><button class="button primary" data-pilot-action="resume-pause">${this.host.icon('play')} Continuer</button><button class="button secondary" data-pilot-action="restart">${this.host.icon('replay')} Rejouer</button><button class="button secondary" data-pilot-action="home">Retour au parcours</button></section></div>` : ''}${this.tutorial ? this.tutorial.markup() : ''}</main>`;
+    return `<main id="main-content" tabindex="-1" data-layout-owned class="game pilot-game ${this.longString ? 'is-long-string' : ''} ${this.scrollNeck ? 'is-scroll-neck' : ''} ${practice && q?.mode === 'name' ? 'is-name' : 'is-touch'} ${this.longString && this.positionsVisible ? 'uses-position-pad' : ''} ${practice ? 'is-practice' : ''} ${s.stage === 'motif' ? 'is-motif' : ''} ${this.paused ? 'is-paused' : ''} ${this.tutorial ? 'is-tutorial is-tutorial-' + this.tutorial.phase + ' tutorial-kind-' + this.tutorial.kind : ''} ${this.entering ? 'is-entering' : ''} ${this.firstEntry ? 'is-first-entry' : ''} ${this.feedback ? (this.feedback.correct ? 'feedback-correct' : 'feedback-wrong') : ''}">${gameHud({ icon: this.host.icon, attribute: 'data-pilot-action', back: 'Retour au parcours', title: esc(m.title), subtitle: `<span class="game-subtitle">${esc(m.subtitle || '')}</span><span class="game-counter">${practice ? s.index + 1 + ' / ' + s.queue.length : ''}</span>`, muted: this.muted, paused: this.paused, extra: this.accidentalsButton(), help: (practice || s.stage === 'motif') && !this.tutorial ? 'tutorial-replay' : null, actions: { back: 'exit', replay: 'restart', fullscreen: 'fullscreen', pause: 'pause', resume: 'resume-pause', mute: 'mute' } })}${this.storageError ? '<p class="notice" role="alert">Sauvegarde indisponible : résultats en mémoire seulement. Exportez-les avant de fermer.</p>' : ''}${this.orientationSuggestion()}<div class="game-progress"><i style="transform:scaleX(${practice ? s.index / s.queue.length : discovery ? 0 : 1})"></i></div><div class="game-body"><section class="question-copy" ${this.paused ? 'inert' : ''}><h1>${esc(title)}</h1><p class="${practice && q?.mode === 'find' ? 'requested-string-label' : ''} ${hint ? '' : 'is-empty'}">${esc(hint)}</p></section><section class="neck-panel" ${this.paused || this.count ? 'inert' : ''}><div data-layout-owned class="neck-viewport" id="pilot-neck" role="region" aria-label="${this.scrollNeck ? 'Manche défilable horizontalement' : 'Manche interactif'}" ${this.positionsVisible && !this.longString ? 'inert' : ''}><div data-layout-owned class="neck-inner" id="pilot-neck-inner">${this.diagram({ reveal, target, discovery, family })}</div></div>${reveal ? `<div class="pilot-legend">${m.pool.map(p => `<span><strong>${esc(pitchLabel(p.midi, this.notation))}</strong> ${esc(spot(p, this.profile))}</span>`).join('')}</div>` : ''}<div class="pilot-position-buttons" role="group" aria-label="Alternative tactile au manche">${this.longString ? '' : this.positionButtons()}</div></section><section class="answer-workspace" ${this.paused || this.count ? 'inert' : ''}><section class="answer-area pilot-answer ${discovery ? 'is-discovery' : ''}">${body}</section></section></div>${this.paused ? `<div class="pilot-pause-layer"><section class="pause-card" role="region" aria-label="Pause"><h2>Pause</h2><button class="button primary" data-pilot-action="resume-pause">${this.host.icon('play')} Continuer</button><button class="button secondary" data-pilot-action="restart">${this.host.icon('replay')} Rejouer</button><button class="button secondary" data-pilot-action="home">Retour au parcours</button></section></div>` : ''}${this.tutorial ? this.tutorial.markup() : ''}</main>`;
   }
   /** Fin du tutoriel : « vu » dans tous les cas (Passer compris), puis l'exercice démarre. */
   endTutorial(how) {
@@ -1455,16 +1464,31 @@ export class PilotController {
     t.dispose();
     this.tutorial = null;
     this.host.stopAudio();
+    if (t.kind === 'discovery') {
+      // Encart de découverte : mémoire par instrument, comme l'ancien écran (décision B).
+      this.data.seenInstructions = [
+        ...new Set([...(this.data.seenInstructions || []), t.help.key]),
+      ];
+      this.save();
+      this.emit();
+      return;
+    }
     if (t.replay) {
       this.clock.resume('tutorial');
       this.emit();
       return;
     }
-    this.host.markGuidance?.('tutorial:' + t.help.key, { v: 1, how });
+    this.host.markGuidance?.('tutorial:' + t.key, { v: 1, how });
     this.startCount();
   }
   replayTutorial() {
-    if (!this.session || this.session.stage !== 'practice' || this.feedback || this.count) return;
+    if (
+      !this.session ||
+      !['practice', 'motif'].includes(this.session.stage) ||
+      this.feedback ||
+      this.count
+    )
+      return;
     this.cancelAdvance();
     this.clock.stop('tutorial');
     this.tutorial = new ExerciseTutorial(this, { replay: true, help: { key: 'replay' } });
@@ -1584,7 +1608,7 @@ export class PilotController {
               ? [{ ...this.feedback.position, color: 'var(--note-wrong)', wrong: true }]
               : []),
           ]
-        : [];
+        : this.tutorial?.neckDemos || [];
     return `<svg viewBox="0 0 ${g.width} ${g.height}" role="group" aria-label="Manche de ${count} cordes, ${this.zone.start ? 'cases ' + this.zone.start + ' à ' + this.zone.end : 'à vide jusqu’à la case ' + this.zone.end}">${neckBase(profile, { g, id: 'pilot', activeString: this.module.strings?.length === 1 ? this.module.strings[0] : this.session.stage === 'practice' && q?.mode === 'find' && q.scope === 'string' ? q.target.string : null })}${this.session.stage === 'practice' && q?.mode === 'find' && q.scope === 'string' ? `<g class="requested-string" aria-hidden="true" ${g.startFret ? 'mask="url(#pilot-left-mask)"' : ''}><g ${g.terminal ? 'clip-path="url(#pilot-end)"' : 'mask="url(#pilot-mask)"'}><rect x="${g.boardStart ?? g.nut}" y="${g.ys[q.target.string] - 6}" width="${g.width - (g.boardStart ?? g.nut)}" height="12" rx="${!g.startFret && g.terminal ? 4 : 0}"/></g></g>` : ''}${g.visibleStrings
       .flatMap(string =>
         g.visibleFrets.map(fret => {
@@ -1604,7 +1628,21 @@ export class PilotController {
       )
       .join(
         '',
-      )}${this.aids.includes('open-names') ? this.stringOrder.map(string => this.noteTag({ string, fret: this.zone.start, midi: profile.tuning[string] + this.zone.start }, g)).join('') : ''}${this.echoMarkup(g)}</svg>`;
+      )}${this.aids.includes('open-names') ? this.stringOrder.map(string => this.noteTag({ string, fret: this.zone.start, midi: profile.tuning[string] + this.zone.start }, g)).join('') : ''}${this.echoMarkup(g)}${this.openArrow(g)}</svg>`;
+  }
+  /**
+   * Cache-cache des cordes à vide : une touche hors d'une corde à vide fait apparaître une
+   * flèche vers la corde à vide de la même corde (retour de Clément, 17 déc.).
+   */
+  openArrow(g) {
+    const f = this.feedback;
+    if (this.session?.stage !== 'discovery' || this.module.kind !== 'opens' || !f || f.correct)
+      return '';
+    const y = g.ys[f.position.string],
+      from = g.centers[f.position.fret] - 24,
+      to = g.centers[0] + 6;
+    if (!(from > to)) return '';
+    return `<g class="open-arrow" aria-hidden="true" data-animation-owned><line x1="${from}" y1="${y}" x2="${to + 4}" y2="${y}"/><path d="M${to} ${y} l6 -4 v8 z"/></g>`;
   }
   discoveryCounter() {
     const total = this.module.focus.length,

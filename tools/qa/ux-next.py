@@ -47,16 +47,15 @@ with sync_playwright() as p:
         q.reload()
         q.locator('.chapter-options summary').click()
         q.locator(f'[data-module="{activity}"]').click()
-        svg = q.locator('svg[data-neck-model=true]')
-        assert svg.count() and svg.bounding_box()['height'] >= 239
+        # Plus d'écran plein de découverte (V1-09) : l'encart s'ouvre sur le vrai manche.
+        q.wait_for_selector('.exercise-tutorial.kind-discovery', state='attached')
+        svg = q.locator('#pilot-neck svg')
+        assert svg.count() and svg.bounding_box()['height'] >= 80
         if scope == 'c24s1':
-            visual = q.locator('.lesson-neck-scroll')
-            assert visual.evaluate('e=>e.scrollWidth>e.clientWidth')
-            assert svg.locator('[data-lesson-fret="24"] rect').first.bounding_box()['width'] >= 43.9
-        else:
-            assert q.locator('.lesson-neck-scroll').count() == 0
+            assert q.locator('#pilot-neck').evaluate('e=>e.scrollWidth>e.clientWidth')
+        assert q.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         q.screenshot(path=str(out / f'intro-{scope}.png'))
-        checks.append('realistic fitted or touch-sized scrollable intro ' + scope)
+        checks.append('discovery card over the exercise neck ' + scope)
     h['seed'](q)
     q.locator('[data-pilot-action=beta-branch][data-id=targeted]').click()
     box = q.locator('h1').bounding_box()

@@ -91,7 +91,7 @@ with sync_playwright() as p:
     )
     assert 'position' in q.locator('#discovery-progress').inner_text()
     checks.append('visible discovery condition')
-    # Existing introductory example receives a visual action cue, without a new screen.
+    # Première séance d'un mélange : présentation en une carte, sans écran plein.
     h['seed'](q, 'guitar6', 'note-4')
     q.evaluate(
         """()=>{const key='fretboard-trainer:pilot:stable',s=JSON.parse(localStorage.getItem(key));Object.values(s.profiles)[0].seenInstructions=[];localStorage.setItem(key,JSON.stringify(s))}"""
@@ -99,10 +99,21 @@ with sync_playwright() as p:
     q.reload()
     q.locator('.chapter-options summary').click()
     q.locator('[data-pilot-action=start][data-module="mix-4"]').click()
-    assert q.locator('.interaction-cue').count() == 1
-    assert 'roue' in q.locator('.interaction-cue').inner_text()
-    checks.append('first-use cue in existing intro')
-    q.locator('[data-pilot-action=home]').click()
+    # Le mélange se présente par une seule carte sur l'écran d'exercice (V1-09).
+    q.wait_for_selector('.exercise-tutorial.kind-mix', state='attached')
+    assert 'corse' in q.locator('.exercise-tutorial').text_content()
+    for _ in range(20):  # puis le tutoriel « Nommez ! », passé
+        if not q.locator('.exercise-tutorial').count():
+            break
+        aid = q.locator(
+            '[data-pilot-action=tutorial-skip],[data-pilot-action=tutorial-go]'
+        ).locator('visible=true')
+        if aid.count():
+            aid.first.click()
+        q.wait_for_timeout(300)
+    assert not q.locator('.exercise-tutorial').count()
+    checks.append('mix card on the exercise screen')
+    q.locator('[data-pilot-action=exit]').first.click()
     q.locator('[data-action=settings]:visible').first.click()
     q.locator('[data-sheet=keyboard]').click()
     assert 'Échap' in q.locator('#sheet-keyboard').inner_text()
