@@ -87,7 +87,7 @@ export function neckGeometry(
   let neckWidth =
       visibleStrings.length === 1
         ? 72
-        : (52 + (visibleStrings.length - 6) * 7) * (gameplay ? 1.65 : 1),
+        : (52 + (visibleStrings.length - 6) * 7) * (gameplay ? 1.35 : 1),
     height = neckWidth + 14;
   const nut = margin + (startFret === 0 ? openWidth : lead);
   const offset = startFret ? fretDistance(startFret - 1, scale) : 0;

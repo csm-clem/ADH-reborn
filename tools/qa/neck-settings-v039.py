@@ -68,49 +68,27 @@ with sync_playwright() as p:
         q.reload()
         q.locator('.chapter-options summary').click()
         q.locator(f'[data-module="{activity}"]').click()
-        q.wait_for_timeout(150)
-        svg = q.locator('svg[data-neck-model=true]')
-        content = q.locator('.instruction-content')
-        assert svg.bounding_box()['height'] >= 239
-        if activity.startswith('c24'):
-            frame = q.locator('.lesson-neck-scroll')
-            assert frame.evaluate(
-                'e=>Math.abs(e.scrollWidth-Math.max(e.clientWidth,e.querySelector("svg").getBoundingClientRect().width))<2'
+        # Plus d'écran plein de découverte (V1-09) : l'encart s'ouvre sur le vrai manche, qui
+        # suit les redimensionnements sans débordement horizontal.
+        q.wait_for_selector('.exercise-tutorial.kind-discovery', state='attached')
+        for size in [(390, 844), (2560, 1080), (844, 390)]:
+            q.set_viewport_size({'width': size[0], 'height': size[1]})
+            q.wait_for_timeout(250)
+            svg = q.locator('#pilot-neck svg')
+            box = svg.bounding_box()
+            # Le manche remplit sa colonne (12 cases) ou défile (24 cases), jamais écrasé.
+            assert box['height'] >= 80 and box['width'] >= min(size[0] * 0.45, 1000), (
+                activity,
+                size,
+                box,
             )
-            last = svg.locator('[data-lesson-fret="24"] rect').first
-            assert last.bounding_box()['width'] >= 43.9
-        else:
-            assert q.locator('.lesson-neck-scroll').count() == 0
-            assert svg.bounding_box()['width'] >= content.bounding_box()['width'] * 0.85
-        q.evaluate(
-            'window.qaLessonSVG=document.querySelector("svg[data-neck-model=true]");[...qaLessonSVG.querySelectorAll("[data-lesson-string]")].find(e=>Number(e.dataset.lessonString)===0&&Number(e.dataset.lessonFret)===5).focus()'
-        )
-        q.set_viewport_size({'width': 390, 'height': 844})
-        q.wait_for_timeout(200)
-        assert q.evaluate('qaLessonSVG.isConnected'), activity
-        assert q.evaluate('document.activeElement.dataset.lessonFret==="5"'), activity
-        if activity.startswith('c24'):
-            assert q.locator('.lesson-neck-scroll').evaluate('e=>e.scrollWidth>e.clientWidth+1')
-        else:
-            assert svg.bounding_box()['width'] <= 390
-        assert q.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-        q.set_viewport_size({'width': 2560, 'height': 1080})
-        q.wait_for_timeout(200)
-        for selector in ['.new-exercise-label', '.discovery-direction']:
-            box = q.locator(selector).bounding_box()
-            assert abs(box['x'] + box['width'] / 2 - 1280) < 2, (selector, box)
-        reason = q.locator('.lesson-actions .disabled-reason').bounding_box()
-        action = q.locator('[data-pilot-action=help-next]').bounding_box()
-        assert reason['y'] >= action['y'] + action['height'] - 1, (reason, action)
-        assert q.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            assert q.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (
+                activity,
+                size,
+            )
+            assert q.locator('.exercise-tutorial').count(), (activity, size)
         q.screenshot(path=str(out / (activity + '.png')))
-        checks.append(
-            {
-                'wide_intro': activity,
-                'height': svg.bounding_box()['height'],
-                'width': content.bounding_box()['width'],
-            }
-        )
+        checks.append({'discovery_card': activity, 'height': svg.bounding_box()['height']})
     assert not errors, errors
     (out / 'verification.json').write_text(
         json.dumps({'checks': checks, 'errors': errors}, indent=2)

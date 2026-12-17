@@ -160,6 +160,7 @@ jobs:
           python tools/qa/result-motion.py
           python tools/qa/result-motion-arcade.py
           python tools/qa/uxlot.py
+          python tools/qa/exercise-tutorials.py
           python tools/qa/launch-screen-motion.py
           python tools/qa/launch-integrated.py
           python tools/qa/game-controls.py

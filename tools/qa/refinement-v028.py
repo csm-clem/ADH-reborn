@@ -51,7 +51,7 @@ with sync_playwright() as p:
             )
             expected = (
                 52 + ({'guitar6': 6, 'guitar8': 8, 'bass4': 4}[instrument] - 6) * 7
-            ) * 1.65 + 14
+            ) * 1.35 + 14
             assert abs(sizes['h'] - expected) < 1e-4, (instrument, sizes)
             button = page.locator('.answer-wheel button').first
             button.hover()

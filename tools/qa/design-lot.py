@@ -73,11 +73,12 @@ with sync_playwright() as p:
     assert 'F2' in result['selected']
     assert result['correct'] == 0
     assert result.get('events') is None
+    # Plus d'écran plein de découverte (V1-09) : l'encart se pose sur le manche de l'exercice.
     page.evaluate(
-        """()=>{const c=window.designQA;c.data.seenInstructions=[];c.lessonTrial=null;c.host.showPilot();c.lessonTap(0,2);}"""
+        """()=>{const c=window.designQA;c.data.seenInstructions=[];c.lessonTrial=null;c.host.showPilot();}"""
     )
-    assert 'F♯2' in page.locator('.instruction-page .discovery-direction').inner_text()
-    assert page.locator('.instruction-page .note-tag[data-string="0"][data-fret="2"]').count() == 1
+    page.wait_for_selector('.exercise-tutorial.kind-discovery', state='attached')
+    assert not page.locator('.instruction-page').count()
     page.wait_for_timeout(500)
     page.screenshot(path=str(out / 'context-exploration-desktop.png'))
     # Mobile functional mockups share the actual scoring modules.

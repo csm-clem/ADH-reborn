@@ -84,23 +84,44 @@
   overflow: hidden;
   position: relative;
 }
-.tutorial-stories i::after {
-  content: '';
+/* Un seul dégradé sur toute la largeur (retour du 17 déc.) : chaque barre en montre sa part.
+   b découvre la barre de gauche à droite ; u, à contre-sens, garde le dégradé immobile. */
+.tutorial-stories b,
+.tutorial-stories u {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+}
+.tutorial-stories b {
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  transform: translateX(-100%);
+}
+.tutorial-stories u {
+  left: calc(-1 * var(--x, 0px));
+  width: var(--w, 100vw);
   background: var(--guide-bar);
-  transform-origin: left;
-  transform: scaleX(0);
+  transform: translateX(var(--s, 100%));
 }
-.tutorial-stories i.is-done::after {
-  transform: scaleX(1);
+.tutorial-stories i.is-done b,
+.tutorial-stories i.is-done u {
+  transform: none;
 }
-.tutorial-stories i.is-current::after {
+.tutorial-stories i.is-current b {
   animation: tutorial-fill var(--step-ms) linear forwards;
+}
+.tutorial-stories i.is-current u {
+  animation: tutorial-unfill var(--step-ms) linear forwards;
 }
 @keyframes tutorial-fill {
   to {
-    transform: scaleX(1);
+    transform: none;
+  }
+}
+@keyframes tutorial-unfill {
+  to {
+    transform: none;
   }
 }
 .tutorial-scrim {
@@ -295,9 +316,10 @@
     animation: none;
     transform: translate(0, 0);
   }
-  .tutorial-stories i.is-current::after {
+  .tutorial-stories i.is-current b,
+  .tutorial-stories i.is-current u {
     animation: none;
-    transform: scaleX(0.5);
+    transform: none;
   }
 }
 
@@ -331,4 +353,94 @@
    pour que le manche ne bouge pas quand elle arrive. */
 .pilot-game .question-copy p.is-empty::before {
   content: '\00a0';
+}
+
+/* Retrouver : la consigne (note + corde) reste lisible pendant l'essai. */
+.is-tutorial-try.tutorial-kind-find .question-copy {
+  opacity: 1;
+}
+/* Pastille posée par le doigt de la démonstration : elle apparaît quand il touche. */
+.fret-hit.tutorial-pop > circle.pilot-marker,
+.fret-hit.tutorial-pop > g,
+.fret-hit.tutorial-pop > text {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tutorial-pop 320ms 700ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes tutorial-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+/* Mélodie (suite d'exemple) : notes jouées en couleur, la fausse en rouge, puis tout repart. */
+.pilot-motif > span {
+  transition:
+    background-color 200ms,
+    border-color 200ms,
+    color 200ms;
+}
+.pilot-motif > span.tutorial-done {
+  background: var(--note-correct);
+  color: var(--on-note, #fff);
+  border-color: var(--note-correct);
+}
+.pilot-motif > span.tutorial-wrong {
+  background: var(--note-wrong);
+  color: var(--on-note, #fff);
+  border-color: var(--note-wrong);
+  animation: tutorial-shake 380ms ease;
+}
+/* Encart de découverte : aucun voile, rien n'est atténué, le manche reste touchable. */
+.kind-discovery .tutorial-card {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  border: 1px solid color-mix(in srgb, var(--guide-card-ink) 14%, transparent);
+}
+.kind-discovery .tutorial-card h2 {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.kind-discovery .tutorial-actions {
+  justify-content: flex-end;
+  min-height: 0;
+  margin-top: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fret-hit.tutorial-pop > *,
+  .pilot-motif > span {
+    transition: none;
+    animation: none;
+  }
+}
+/* Découverte : le titre cerclé, sans voile. */
+.tutorial-ring.is-title {
+  border-radius: 14px;
+}
+/* Mélodie, lancement : le bouton d'écoute reste net sous le voile. */
+.is-tutorial-go.tutorial-kind-motif .game-body,
+.is-tutorial-go.tutorial-kind-motif .game-header {
+  opacity: 1;
+}
+/* Flèche d'aide du cache-cache des cordes à vide. */
+.open-arrow {
+  stroke: var(--guide-ring);
+  fill: var(--guide-ring);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  pointer-events: none;
+  animation: open-arrow-nudge 900ms ease-in-out 3;
+}
+@keyframes open-arrow-nudge {
+  50% {
+    transform: translateX(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .open-arrow {
+    animation: none;
+  }
+}
+.pilot-motif > span.tutorial-done small,
+.pilot-motif > span.tutorial-wrong small {
+  color: inherit;
 }
