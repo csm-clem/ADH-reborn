@@ -30,7 +30,7 @@ pour masquer une divergence). Puis trois jobs parallèles, chacun limité à 30 
 | Job | Recettes |
 | --- | --- |
 | `instrument-tour` | `anatomy.py`, `no-dead-end.py` |
-| `courses-and-game` | `beta-browser.py`, `full-curriculum.py`, `niveau-zero.py`, `course-curriculum.py`, `gameplay-ux.py`, `octave-wheel.py` |
+| `courses-and-game` | `beta-browser.py`, `full-curriculum.py`, `niveau-zero.py`, `course-curriculum.py`, `gameplay-ux.py`, `octave-wheel.py`, `orphans.py` |
 | `beta-and-production` | toutes les autres, puis `beta-offline.py` sur `dist/`, `card-skins-offline.py` et `production-smoke.py` |
 
 `sandbox-dft.yml` ne rejoue que `sandbox.py` et `sandbox-update.py`, qui vérifient l’essai
@@ -66,6 +66,9 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
   progrès.
 - `product-tour.py` : visite de l’interface après le premier réglage (4 formats, clavier, 4 apparences, « Plus tard », relance, joueur existant).
 - `accessibility-criteria.py` : critère V1-13, cibles de 44 px (étoiles et record du résultat, résumés des Réglages) et étoiles contrastées à 3:1, pleines ou en contour, dans les 4 apparences.
+- `orphans.py` : aucun mot orphelin (charte, 18 déc. 2026), 12 écrans et toutes les pages du Niveau 0
+  en 320×568, 390×844 et 844×390 (≈ 150 écrans, ≈ 4 min) : mesure les lignes rendues, signale tout
+  texte de 3 mots ou plus finissant sur un mot seul, et toute ponctuation double en début de ligne.
 - `screen-sweep.py` : critère V1-13, 11 écrans (onglets, question, boutons de position, résultat, pause, fenêtre) × 4 apparences × 320×568, 390×844, 844×390, animations réduites : cibles de 44 px, 0 défilement horizontal, 0 animation de plus de 200 ms, Tab avec anneau et sans piège, Échap ; manche lisible en paysage, alerte de sauvegarde sous le jeu.
 - `full-curriculum.py` : critère V1-11, un chapitre de chaque type (cordes à vide, note, corde
   seule, corde 0–24, paire de cordes, plage mixte, dernier chapitre du manche 24 cases) joué par

@@ -33,6 +33,7 @@ import { bugReportPanel, BugReportController, bugConfiguration } from './bug-rep
 import { AchievementsController } from './achievements-ui.js';
 import { themeChoices, themeName } from './themes.js';
 import { renderView } from './dom-view.js';
+import { installTypography } from './typography.js';
 import { noteName, pitchLabel, notationFor, INSTRUMENTS } from './core.js';
 import { appStore } from './services/app-store.js';
 import { storageService } from './services/storage-service.js';
@@ -44,6 +45,8 @@ import { OnboardingController } from './onboarding.js';
 import { esc } from './html.js';
 import { VOICE_OPTIONS } from './sound.js';
 const ROOT = document.querySelector('#app');
+// Aucun mot orphelin, dans tout ce qui s'affiche (charte, 18 déc. 2026).
+installTypography(document.body);
 bindChangelog(ROOT);
 if (CHANNEL === 'sandbox') document.title = 'DFT · Bac à sable · ' + DISPLAY_VERSION;
 appStore.initialize();

@@ -20,5 +20,6 @@ Ces règles complètent `docs/GLOSSAIRE.md` et la règle des termes techniques d
 3. **Une consigne par écran**, à l'impératif, sous le titre, en 12 mots au plus. Un bouton ne répète pas la consigne. Un bouton désactivé dit pourquoi.
 4. **Rouge = erreur, vert = juste.** Aucun autre texte en rouge. Les consignes et liens d'aide en rouge qui existent encore sont à corriger avec le feedback d'erreur (étape 5 du plan).
 5. **Vouvoiement partout.** Phrases de moins de 15 mots pendant le jeu. Les seuils et précautions statistiques vont dans un détail repliable ou dans « Comment c'est calculé ».
+6. **Aucun mot orphelin** (charte Le Compositeur, 18 déc. 2026) : un texte ne finit jamais sur une ligne d'un seul mot, et les signes : ; ! ? % et le guillemet fermant ne commencent jamais une ligne. C'est automatique : `typography.js` pose les espaces insécables sur tout ce qui s'affiche ; écrire les chaînes avec des espaces ordinaires. Vérifié à chaque PR par `tools/qa/orphans.py` (320, 390 et 844 px). Pour un texte qui ne doit pas être touché : `data-no-tie`.
 
 Chiffre d'octave : il suit la notation choisie (Do · Ré · Mi : La3 = 440 Hz ; C · D · E : A4 = 440 Hz). Un texte n'écrit jamais un nom de note avec son chiffre en dur : il passe par `pitchLabel()`.

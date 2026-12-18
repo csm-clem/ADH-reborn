@@ -20,13 +20,16 @@ const nodeKey = n =>
           n.getAttribute('data-lesson-fret')
         : null)
     : null;
+const untied = v => v.replace(/[\u00a0\u202f]/g, ' ');
 const compatible = (a, b) =>
   a &&
   a.nodeType === b.nodeType &&
   (a.nodeType !== 1 || (a.tagName === b.tagName && a.namespaceURI === b.namespaceURI));
 function sync(a, b) {
   if (a.nodeType !== 1) {
-    if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue;
+    // Un texte qui ne diffère que par les insécables posées par typography.js reste tel quel.
+    if (a.nodeValue !== b.nodeValue && untied(a.nodeValue) !== untied(b.nodeValue))
+      a.nodeValue = b.nodeValue;
     return;
   }
   const layoutOwned = a.hasAttribute('data-layout-owned'),

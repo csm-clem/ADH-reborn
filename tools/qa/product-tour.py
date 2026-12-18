@@ -84,7 +84,13 @@ with sync_playwright() as p:
             page.locator('.tour-bubble .button.primary').focus()
             if i < 4:
                 page.keyboard.press('Enter')
-        assert page.locator('.tour-bubble .button.primary').inner_text() == 'Lancer ma séance'
+        assert (
+            page.locator('.tour-bubble .button.primary')
+            .inner_text()
+            .replace('\u00a0', ' ')
+            .replace('\u202f', ' ')
+            == 'Lancer ma séance'
+        )
         page.keyboard.press('Enter')
         page.wait_for_selector('.tour-layer', state='detached')
         page.wait_for_function("document.querySelector('#app').dataset.view!=='home'")
@@ -159,7 +165,10 @@ with sync_playwright() as p:
     page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 2 sur 4"]')
     page.locator('[data-tour=next]').click()
     page.wait_for_selector('.tour-bubble[aria-label="Visite, étape 3 sur 3"]')
-    assert page.locator('#tour-title').inner_text() == 'Prêt à jouer\u202f?'
+    assert (
+        page.locator('#tour-title').inner_text().replace('\u00a0', ' ').replace('\u202f', ' ')
+        == 'Prêt à jouer ?'
+    )
     page.keyboard.press('Escape')
     checks.append('ancre absente : étape sautée sans erreur')
     page.close()

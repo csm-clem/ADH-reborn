@@ -267,6 +267,7 @@ const ASSETS=[
 './tokens.css',
 './trajectory.js',
 './tuning.js',
+'./typography.js',
 './ui-actions.js',
 './ui-icons.js',
 './ui-kit.html',

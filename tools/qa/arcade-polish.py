@@ -28,7 +28,13 @@ with sync_playwright() as p:
     q.reload()
     q.locator('.sidebar [data-action=arcade]').click()
     q.locator('[data-mode=zones-natural]').click()
-    assert q.locator('.launch-screen .launch-message').inner_text() == 'À vous de jouer !'
+    assert (
+        q.locator('.launch-screen .launch-message')
+        .inner_text()
+        .replace('\u00a0', ' ')
+        .replace('\u202f', ' ')
+        == 'À vous de jouer !'
+    )
     launch = q.locator('.launch-message').evaluate(
         'e=>({animation:getComputedStyle(e).animationName,size:getComputedStyle(e).fontSize,bg:getComputedStyle(e.parentElement).backgroundColor})'
     )
@@ -78,7 +84,9 @@ with sync_playwright() as p:
     for row in rows:
         assert row.locator('dd').bounding_box()['x'] < row.locator('dt').bounding_box()['x']
     assert q.locator('#qa-result').get_by_text('Combos', exact=True).count() == 1
-    assert 'Plus long combo' not in q.locator('#qa-result').inner_text()
+    assert 'Plus long combo' not in q.locator('#qa-result').inner_text().replace(
+        '\u00a0', ' '
+    ).replace('\u202f', ' ')
     colors = q.locator('#qa-result .progress-cell[style] summary').evaluate_all(
         'es=>es.map(e=>({bg:getComputedStyle(e).backgroundColor,fg:getComputedStyle(e).color}))'
     )
@@ -90,7 +98,12 @@ with sync_playwright() as p:
     q.wait_for_function(
         "document.querySelector('#qa-result .progress-selection').textContent.includes('Plus rapide')"
     )
-    detail = q.locator('#qa-result .progress-selection').inner_text()
+    detail = (
+        q.locator('#qa-result .progress-selection')
+        .inner_text()
+        .replace('\u00a0', ' ')
+        .replace('\u202f', ' ')
+    )
     assert (
         'Précision' in detail
         and 'Plus rapide' in detail
@@ -104,7 +117,9 @@ with sync_playwright() as p:
     q.locator('#reset-tuning').select_option(keys[1])
     q.locator('[data-action=reset-instrument]').click()
     dialog = q.locator('.reset-progress-dialog')
-    assert 'cet accordage' in dialog.inner_text() and 'autres accordages' in dialog.inner_text()
+    assert 'cet accordage' in dialog.inner_text().replace('\u00a0', ' ').replace(
+        '\u202f', ' '
+    ) and 'autres accordages' in dialog.inner_text().replace('\u00a0', ' ').replace('\u202f', ' ')
     dialog.locator('[data-reset-ack]').check()
     dialog.locator('[data-reset-confirm]').click()
     saved = q.evaluate(
