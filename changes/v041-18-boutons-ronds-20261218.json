@@ -1,4 +1,4 @@
 {
   "type": "improvement",
-  "text": "Les boutons ronds (son, pause, réglages…) ont un fin contour, comme les interrupteurs ; activés, ils passent en orange."
+  "text": "Les boutons ronds (son, pause, réglages…) ont un fin contour, comme les interrupteurs, et passent en orange une fois activés. Au survol, tout bouton s’entoure d’un fin trait ; à l’appui, il s’enfonce sans foncer."
 }

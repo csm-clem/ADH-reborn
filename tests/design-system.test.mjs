@@ -109,6 +109,17 @@ test('Button states follow the validated nomenclature (press ≠ hover, mouse-on
   assert.match(css, /\.icon-button \{[^}]*border-color: var\(--icon-line\)/);
   assert.match(css, /\.icon-button\[aria-pressed='true'\] \{[^}]*background: var\(--icon-on\)/);
   assert.doesNotMatch(css, /icon-button[^{]*\{[^}]*border-color: transparent/);
+  // Pilules (charte, 18 déc. 2026) : secondaire ardoise, fond inchangé au survol et à l'appui.
+  assert.match(css, /\.button\.secondary \{[^}]*background: var\(--pill-secondary\)/);
+  assert.doesNotMatch(css, /\.button[^{]*:hover[^{]*\{[^}]*filter: brightness/);
+  assert.doesNotMatch(css, /\.button[^{]*:active[^{]*\{[^}]*filter: brightness/);
+  for (const t of [
+    '--pill-secondary',
+    '--pill-ring-primary',
+    '--pill-ring-secondary',
+    '--pill-tsh',
+  ])
+    assert.match(tokens, new RegExp(t + ':'));
   for (const t of ['--icon-fill', '--icon-line', '--icon-on', '--icon-on-ink'])
     assert.match(tokens, new RegExp(`${t}: `));
   // The reference board exists in the internal gallery.

@@ -48,9 +48,12 @@ with sync_playwright() as p:
     button.hover()
     hover = button.evaluate('e=>getComputedStyle(e).backgroundImage')
     hover_contrast = contrast()
-    assert (
-        'linear-gradient' in hover and 'rgb(87, 171, 207)' in hover and 'rgb(32, 41, 128)' in hover
-    ), hover
+    # Charte (18 déc. 2026) : au survol, le fond ne change pas ; un anneau 2 + 1 px
+    # à la couleur du niveau entoure le bouton.
+    assert hover == day, hover
+    page.wait_for_timeout(400)  # fin de la transition
+    ring = button.evaluate('e=>getComputedStyle(e).boxShadow')
+    assert 'rgb(233, 70, 71) 0px 0px 0px 3px' in ring, ring
     page.screenshot(path=str(out / 'sunrise-hover.png'))
     page.mouse.move(0, 0)
     page.evaluate('document.documentElement.dataset.theme="dark"')

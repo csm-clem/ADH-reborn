@@ -32,7 +32,7 @@
   color: var(--on-brand);
 }
 .button.secondary {
-  background: var(--secondary-fill, var(--action-secondary));
+  background: var(--pill-secondary);
   border-color: transparent;
   color: #fff;
 }
@@ -104,7 +104,6 @@
 .text-button[data-demo-state='active']:not(:disabled) {
   opacity: 0.72;
 }
-.button:focus-visible,
 .text-button:focus-visible {
   outline: 3px solid var(--purple);
   outline-offset: 3px;
@@ -690,13 +689,6 @@ select:focus-visible {
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button.primary:hover:not(:disabled) {
-    --button_gradient_top_color: var(--button-hover-top);
-    --button_gradient_bottom_color: var(--button-hover-bottom);
-    opacity: 1;
-  }
-}
 .button.primary:not(:disabled) {
   --button_gradient: linear-gradient(
     var(--button_gradient_angle, 180deg),
@@ -704,12 +696,10 @@ select:focus-visible {
     var(--button_gradient_bottom_color) var(--button_gradient_end, 100%)
   );
   background: var(--button_gradient);
-  text-shadow: none;
 }
 :root[data-theme='paper'] .button.primary:not(:disabled),
 :root[data-theme='accessible'] .button.primary:not(:disabled) {
   background: var(--action-fill);
-  text-shadow: none;
 }
 
 .button-count {
@@ -720,8 +710,6 @@ select:focus-visible {
 .button.primary,
 .button.secondary {
   border: 0;
-  box-shadow: none;
-  text-shadow: none;
 }
 
 .change-toolbar {
@@ -866,13 +854,6 @@ select:focus-visible {
     border-color: #fff;
     box-shadow: none;
   }
-  .button.quiet-button:hover:not(:disabled),
-  .button.quiet:hover:not(:disabled) {
-    border-color: var(--ink);
-  }
-  .button.secondary:hover:not(:disabled) {
-    filter: brightness(1.08);
-  }
 }
 .icon-button[data-demo-state='hover']:not(:disabled) {
   border-color: var(--ink);
@@ -927,44 +908,14 @@ select:focus-visible {
   transition-duration: var(--motion-press-in);
 }
 .button.primary:active:not(:disabled),
-.button.secondary:active:not(:disabled),
-.button.primary[data-demo-state='active']:not(:disabled),
-.button.secondary[data-demo-state='active']:not(:disabled) {
-  box-shadow: var(--press-shadow-solid);
-  filter: brightness(0.92);
-}
-.button.primary:active:not(:disabled),
 .button.primary[data-demo-state='active']:not(:disabled) {
   background: var(--button_gradient);
-}
-.button.secondary:active:not(:disabled),
-.button.secondary[data-demo-state='active']:not(:disabled) {
-  background: var(--secondary-fill, var(--action-secondary));
-}
-.button.lime:active:not(:disabled),
-.button.lime[data-demo-state='active']:not(:disabled) {
-  background: var(--lime);
-  filter: brightness(0.94);
 }
 :root[data-theme='paper'] .button.primary:active:not(:disabled),
 :root[data-theme='accessible'] .button.primary:active:not(:disabled),
 :root[data-theme='paper'] .button.primary[data-demo-state='active']:not(:disabled),
 :root[data-theme='accessible'] .button.primary[data-demo-state='active']:not(:disabled) {
   background: var(--action-fill);
-}
-.button.primary[data-demo-state='hover']:not(:disabled) {
-  --button_gradient_top_color: var(--button-hover-top);
-  --button_gradient_bottom_color: var(--button-hover-bottom);
-}
-.button.secondary[data-demo-state='hover']:not(:disabled) {
-  filter: brightness(1.08);
-}
-.button.quiet-button[data-demo-state='hover']:not(:disabled) {
-  border-color: var(--ink);
-}
-.button[data-demo-state='focus'] {
-  outline: 3px solid var(--purple);
-  outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
   .button:active,
@@ -1108,4 +1059,82 @@ select:focus-visible {
   .switch.is-pressed {
     transform: none;
   }
+}
+
+/* Boutons pilules (charte Le Compositeur, validé par Clément le 18 déc. 2026). Même grammaire que les
+   icônes : survol = 2 px d'écart + 1 px de la couleur du niveau, fond inchangé ; focus = 2 + 3 ;
+   appui = 97 % + ombre intérieure, fond inchangé ; désactivé gris. Ombres en listes de longueur
+   fixe (extérieures puis intérieures) pour que tout s'anime. */
+.button:is(.primary, .secondary, .quiet, .quiet-button, .lime) {
+  --pill-c: var(--pill-ring-quiet);
+  --pill-hv: var(--pill-o2);
+  --pill-fc: var(--pill-o2);
+  --pill-pr: var(--pill-i2);
+  box-shadow: var(--pill-hv), var(--pill-fc), var(--pill-pr);
+  filter: none;
+}
+.button.primary {
+  --pill-c: var(--pill-ring-primary);
+  text-shadow: var(--pill-tsh);
+}
+.button.secondary {
+  --pill-c: var(--pill-ring-secondary);
+  text-shadow: var(--pill-tsh);
+}
+@media (hover: hover) and (pointer: fine) {
+  .button:is(.primary, .secondary, .quiet, .quiet-button, .lime):hover:not(:disabled):not(:active) {
+    --pill-hv: 0 0 0 2px var(--switch-gap), 0 0 0 3px var(--pill-c);
+    --button_gradient_top_color: var(--pill-grad-top);
+    --button_gradient_bottom_color: var(--pill-grad-bottom);
+    filter: none;
+  }
+  .button:is(.quiet, .quiet-button):hover:not(:disabled):not([aria-pressed='true']) {
+    border-color: var(--quiet-border);
+  }
+}
+.button:is(.primary, .secondary, .quiet, .quiet-button, .lime)[data-demo-state='hover']:not(
+    :disabled
+  ) {
+  --pill-hv: 0 0 0 2px var(--switch-gap), 0 0 0 3px var(--pill-c);
+  --button_gradient_top_color: var(--pill-grad-top);
+  --button_gradient_bottom_color: var(--pill-grad-bottom);
+  filter: none;
+}
+.button:is(.quiet, .quiet-button)[data-demo-state='hover']:not(:disabled) {
+  border-color: var(--quiet-border);
+}
+.button:is(.primary, .secondary, .quiet, .quiet-button, .lime):focus-visible,
+.button:is(.primary, .secondary, .quiet, .quiet-button, .lime)[data-demo-state='focus'] {
+  --pill-fc: 0 0 0 2px var(--switch-gap), 0 0 0 5px var(--pill-c);
+  outline: 0;
+}
+.button:is(.primary, .secondary, .quiet, .quiet-button, .lime):is(
+    :active,
+    [data-demo-state='active']
+  ):not(:disabled) {
+  --pill-hv: var(--pill-o2);
+  --pill-pr: var(--switch-press);
+  box-shadow: var(--pill-hv), var(--pill-fc), var(--pill-pr);
+  transform: scale(var(--press-scale-pill));
+  filter: none;
+}
+.button.secondary:is(:active, [data-demo-state='active']):not(:disabled) {
+  background: var(--pill-secondary);
+}
+.button:is(.quiet, .quiet-button):is(:active, [data-demo-state='active']):not(:disabled):not(
+    [aria-pressed='true']
+  ) {
+  background: var(--quiet-fill);
+}
+.button.lime:is(:active, [data-demo-state='active']):not(:disabled) {
+  background: var(--lime);
+}
+.button:is(.primary, .secondary, .quiet, .quiet-button, .lime):disabled:not(.is-answer-correct):not(
+    .is-answer-wrong
+  ) {
+  background: var(--switch-disabled);
+  border-color: var(--switch-disabled-line);
+  color: var(--disabled-ink);
+  text-shadow: none;
+  --pill-pr: inset 0 0 0 1px var(--switch-disabled-line), inset 0 0 0 0 transparent;
 }
