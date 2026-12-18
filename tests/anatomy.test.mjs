@@ -14,6 +14,7 @@ import {
   fitRotated,
   mixCamera,
   prepareInstrument,
+  readTime,
   TOURS,
 } from '../anatomy-engine.js';
 import { anatomyInstrument, hasAnatomy } from '../anatomy-instruments.js';
@@ -300,4 +301,12 @@ test('« Où poser les doigts » (gd-02) : chaque étape a sa légende, quatre q
       });
     }
   }
+});
+
+test('chaque texte d’animation reste 200 ms par mot, titre compris (règle du 18 déc. 2026)', () => {
+  assert.equal(readTime({ title: 'Une case', text: 'L’espace entre deux frettes.' }), 6 * 200);
+  // Ponctuation isolée et marques de mot nouveau ne comptent pas ; l’apostrophe lie le mot.
+  assert.equal(readTime('Puis la case : 1, 2, 3, on compte depuis le **sillet**.'), 11 * 200);
+  assert.equal(readTime('Plus loin\u00a0sur le manche…'), 5 * 200);
+  assert.equal(readTime(null), 0);
 });
