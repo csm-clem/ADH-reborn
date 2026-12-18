@@ -106,7 +106,7 @@
 /* Coordinated instrument, feedback and interface palettes. */
 :root {
   --wood: #f6d59c;
-  --neck-ink: #34445f;
+  --neck-ink: #333c4e;
   --neck-string: #5b482e;
   --neck-fret: #80694a;
   --neck-nut: #3d3023;
@@ -308,7 +308,7 @@
   --surface-soft: #eaf0f6;
   --nav-surface: #e9eef5;
   --line: #c7d0dc;
-  --ink: #34445f;
+  --ink: #333c4e;
   --muted: #58657a;
   --brand: #b83b22;
   --purple: #a93620;
