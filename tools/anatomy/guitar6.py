@@ -752,7 +752,7 @@ A(
     '<radialGradient id="ig-gloss"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
 )
 A(
-    '<radialGradient id="ig-dot" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3a3632"/><stop offset=".6" stop-color="#151311"/><stop offset="1" stop-color="#080707"/></radialGradient>'
+    '<filter id="ig-nacre" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".3 .55" numOctaves="2" seed="11" result="n"/><feColorMatrix in="n" type="matrix" values=".62 .25 0 0 -.3  .38 .75 0 0 -.36  .62 .44 0 0 -.3  0 0 0 0 1" result="cs"/><feTurbulence type="turbulence" baseFrequency=".45 .28" numOctaves="2" seed="3" result="v"/><feColorMatrix in="v" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -.12" result="m0"/><feGaussianBlur in="m0" stdDeviation=".08" result="m"/><feComposite in="cs" in2="m" operator="in" result="nac"/><feColorMatrix in="v" type="matrix" values="0 0 0 0 .55  0 0 0 0 .64  0 0 0 0 .7  3.2 0 0 0 -1.45" result="sh"/><feMerge result="all"><feMergeNode in="nac"/><feMergeNode in="sh"/></feMerge><feComposite in="all" in2="SourceAlpha" operator="in" result="clip"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="clip"/></feMerge></filter>'
 )
 A(
     '<radialGradient id="ig-truss" cx=".3" cy=".45" r=".8"><stop offset="0" stop-color="#3b2a1e"/><stop offset=".6" stop-color="#160f0a"/><stop offset="1" stop-color="#0a0705"/></radialGradient>'
@@ -825,9 +825,9 @@ for f_ in frets:
     )
 A('</g></g>')
 A(
-    '<g id="ia-inlays">'
+    '<g id="ia-inlays" filter="url(#ig-nacre)">'
     + ''.join(
-        f'<circle cx="{w(x)}" cy="{w(y)}" r="{w(r)}" fill="url(#ig-dot)"/>' for x, y, r, k in inlays
+        f'<circle cx="{w(x)}" cy="{w(y)}" r="{w(r)}" fill="#0b0a0a"/>' for x, y, r, k in inlays
     )
     + '</g>'
 )

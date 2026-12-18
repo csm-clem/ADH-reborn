@@ -14,6 +14,7 @@ import {
   fitRotated,
   mixCamera,
   prepareInstrument,
+  TOURS,
 } from '../anatomy-engine.js';
 import { anatomyInstrument, hasAnatomy } from '../anatomy-instruments.js';
 
@@ -271,5 +272,32 @@ test('Questions : la consigne ne change pas d’un exemple à l’autre, et un n
     });
     const quiz = anatomyMarkup({ ...c.pages[2], variant: 1 });
     assert.match(quiz, /data-anatomy-variant="1"/, 'nouvel exemple affiché sans re-zoom');
+  }
+});
+
+test('« Où poser les doigts » (gd-02) : chaque étape a sa légende, quatre questions avec aide et exemples', () => {
+  for (const { id } of INSTRUMENTS) {
+    const profile = makeProfile(id),
+      course = betaCourses(profile, betaCatalog(profile)).get('gd-02'),
+      [tour, ...questions] = course.pages,
+      lines = prepareInstrument(anatomyInstrument(id)).captions.fingers;
+    assert.equal(tour.visual, 'anatomy-tour', id);
+    assert.equal(tour.anatomy.tour, 'fingers', id);
+    for (const step of TOURS.fingers)
+      assert.ok(lines[step.caption || step.show], `${id} ${step.show}`);
+    assert.equal(questions.length, 4, id);
+    for (const q of questions) {
+      assert.ok(q.anatomy.help && q.anatomy.examples.length >= 2, `${id} ${q.id}`);
+      q.anatomy.examples.forEach((_, variant) => {
+        const p = coursePage(course, {
+          index: course.pages.indexOf(q),
+          variants: { [q.id]: variant },
+        });
+        assert.ok(
+          p.quiz.choices.some(o => o.value === p.quiz.answer),
+          `${id} ${q.id} exemple ${variant}`,
+        );
+      });
+    }
   }
 });

@@ -50,6 +50,7 @@ Retour de Clément sur la première guitare 6 cordes [C] : des pièces « poster
 - Vernis du corps : dégradé lisse, fonction de la distance au bord adoucie (`lib.tone_curve`, `field_fit`), reflets du bord « déroulés » le long du contour, reflets de vernis en ellipses [V].
 - Bois clair (touche, tête) : dégradé lisse mesuré (`lib.color_ramp`), jamais de paliers tirés de la photo où frettes et cordes ont été effacées : ils salissent la couleur, surtout dans les cases [C]. Veinage discret.
 - Veinage vectoriel du corps et de la tête : lignes de niveau d'un champ déformé (`lib.iso_grain`), hors de tout flou [V].
+- Repères de touche : foncés sur une touche claire, clairs sur une touche foncée (convention de lutherie, Clément, 18 décembre 2026) [C]. Jamais une teinte ni un éclat qui les fasse prendre pour une pastille ardoise. Guitare 6 cordes (érable) : disques noirs à nacre d'abalone sombre (volutes bleu-gris, vert d'eau et violet, veines claires discrètes, peu lumineuses) ; un reflet blanc net, puis un nacre clair, ont été refusés [C]. La nacre est décrite par un filtre de bruit dans le script de dessin, puis cuite en petites images par `nacre.py` : le navigateur ne la calcule jamais [V].
 - Frettes : une seule teinte par instrument, assez sombre (guitare 6 : #4f483f) avec un reflet fin [C].
 - Cordes lisibles en vue entière, à densité 1 : ombre portée sur le bois, âme sombre (#7d848b) et reflet fin ; une corde gris clair sur bois clair disparaît [C]. Contrôle par capture en vue entière.
 
@@ -71,6 +72,7 @@ Curseur photo/dessin, mode superposition, gros plans des zones à risque (tête,
 | `lib.py` | Mesures sur la photo, contours lissés (`fit_closed`), dégradés (`tone_curve`, `color_ramp`), veinage (`iso_grain`) |
 | `parts.py` | Accastillage en formes paramétrées et dégradés partagés |
 | `<id>.py` + `<id>.json` | Script autonome d'un instrument et ses réglages ; écrit `instruments/<id>-anatomy.svg` et `<id>.geometry.json` (valeurs à reporter dans `anatomy-<id>.js`) |
+| `nacre.py <id>` | Cuit la nacre des repères de touche (filtre `#ig-nacre` du script de dessin) en images WebP de 128 px intégrées au SVG ; à lancer entre le script de dessin et `raster.py` |
 | `raster.py <id>` | Images pré-calculées WebP 1024, 2048 et 4096 px (Chromium : variable `CHROMIUM_BIN`) ; à relancer après toute retouche du dessin |
 | `validation_page.py` | Page de validation du dessin |
 
@@ -99,6 +101,7 @@ La scène est un bandeau large qui ne bouge jamais pendant une page ; tout le re
 
 ### Légende
 
+- Cours animé (scénario d'un cours du manche, `FINGERS_TOUR`) : une phrase sans titre, le mot nouveau écrit `**ainsi**` dans le scénario et affiché en couleur (`.anatomy-word`) ; jamais « Terme : définition » (Clément, 17 décembre 2026) [C]. `\n` force un retour à la ligne ; les insécables viennent de `typography.js` [V].
 - Un élément nommé = titre (le terme officiel) + description en mots simples [C]. Titre : police de titre, 1,3 em, couleur `--anatomy-term` du mode (orange #c2410c en Atelier) ; description : 16 px, graisse 600 (14 px en paysage).
 - Place réservée : titre + trois lignes (6 em), 46 caractères de large au plus [V]. Entrée : fondu et montée de 6 px en 320 ms [V].
 
@@ -114,7 +117,9 @@ La scène est un bandeau large qui ne bouge jamais pendant une page ; tout le re
 
 ### Pastilles
 
-- Rayon 10 à 14 px à l'écran quel que soit le zoom (8 px au moins quand la place manque), toujours à l'endroit, fond couleur de surbrillance, liseré et chiffre couleur `--anatomy-halo`, chiffre gras [V].
+- Numéros (corde, case) : rayon 10 à 14 px à l'écran quel que soit le zoom (8 px au moins quand la place manque), toujours à l'endroit, fond couleur de surbrillance, liseré et chiffre couleur `--anatomy-halo`, chiffre gras [V].
+- Pastille de note (où poser le doigt) : la même que dans les jeux, couleur `--note-neutral`. Rayon = 0,3 × écart entre deux cordes à l'écran, borné entre 9 et 12 px (10 px au moins si elle porte un chiffre), pour garder la même présence sur tous les formats ; en jeu, le rayon mesuré va de 8 à 11 px (Clément, 18 décembre 2026) [C]. Elle apparaît et disparaît exactement comme en jeu (`interaction.css` : `dot-enter` 240 ms, `dot-leave` 560 ms à ×1,65 en s'effaçant), sonne à chaque pose et peut glisser d'une position à l'autre (`placeDot`, `dropDot`, `glideDot`, `dotR`) [C].
+- Diagramme du manche : les cordes s'arrêtent exactement là où commence le sillet, jamais dessus ni au-delà. Sur le dessin réaliste, elles continuent jusqu'aux mécaniques (Clément, 18 décembre 2026) [C].
 - Cordes trop serrées pour y poser les numéros : pastilles en colonne à côté du sillet, chacune reliée à sa corde par un trait [V]. La colonne est recalée pour rester dans la scène ; trop haute, elle passe en quinconce. Réglé sur la guitare 8 cordes, en portrait 320 et 390 px et en paysage [C].
 - Avant un changement de cadrage, les pastilles s'effacent (300 ms) ; seuls les numéros dont il est question s'affichent [C].
 
@@ -220,7 +225,7 @@ Ces seuils viennent de la basse sur Chromium ; ils restent à confirmer sur un v
 
 - Règles de AGENTS.md et `docs/GLOSSAIRE.md` : terme expliqué en mots simples, puis toujours le terme officiel ; animation d'explication avant le premier exercice d'un terme avancé ; label `terme:a-expliquer` dans la roadmap [C].
 - Ordre pédagogique : une notion s'appuie sur la précédente. Le sillet est présenté comme la case 0 « à vide » avant les numéros de case et les repères de touche [C].
-- Vouvoiement, `docs/ECRITURE.md` [V]. Espaces insécables avant « : ? ! » [V].
+- Vouvoiement, `docs/ECRITURE.md` [V]. Aucun mot orphelin, insécables avant « : ; ? ! » : posées par `typography.js`, jamais à la main [V].
 - Texte d'un élément : titre = le terme ; description = une phrase, au plus 3 lignes sur téléphone ; démonstratif quand l'élément est montré (« Ce repère de touche a deux points… ») [C].
 - Les légendes qui dépendent de l'instrument (nombre de cordes, cases marquées) sont générées depuis ses données [P].
 - Voix off : non implémentée [C].
@@ -234,6 +239,8 @@ Trois couches [P] :
 - le scénario, décrit en données (`DEFAULT_TOUR` du moteur, ou `tour` dans les données) : quoi montrer, pas comment l'animer.
 
 Ajouter un instrument : `anatomy-<id>.js`, une ligne dans `anatomy-instruments.js`, le dessin et ses trois images dans `instruments/`, ces fichiers dans `sw.js` et `tools/package.mjs`, l'instrument dans `tests/anatomy.test.mjs` et `tools/qa/anatomy.py` (`INSTRUMENTS` ; la visite complète reste sur l'instrument de référence, `ANATOMY_REFERENCE`). Le cours « Votre instrument » prend la visite dès que l'instrument est enregistré.
+
+Un instrument porte plusieurs scénarios (`TOURS` du moteur) : `instrument`, la visite de « Votre instrument », et `fingers`, le cours « Où poser les doigts » (Niveau 0, ex-gd-02, `fingersPages` de `beta-courses.js`). Une page choisit le sien par `anatomy.tour` ; ses questions se posent sur le diagramme du manche, avec des exemples de rechange (`anatomy.examples`) et une aide après une erreur (`anatomy.help`). Le cours fournit `playNote` pour le son des pastilles.
 
 Contrat d'un instrument (valeurs de la basse) :
 
