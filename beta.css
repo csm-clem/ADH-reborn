@@ -2317,3 +2317,285 @@
     --neck-target: clamp(104px, calc(100dvh - 250px), 260px);
   }
 }
+/* « Retrouvez ! » avec les boutons : la grille prend la place du manche (qu'elle couvrait déjà) et
+   grandit jusqu'à montrer toutes les cordes ; le bloc de réponse, presque vide ici, cède la hauteur.
+   Paysage court : la grille passe à gauche, en diagramme d'accord (cordes en colonnes). */
+@media (orientation: portrait), (min-height: 601px) {
+  #main-content.pilot-game:has(.position-grid-panel:not([hidden])) .game-body {
+    grid-template-rows: auto minmax(0, max-content) minmax(88px, 1fr);
+  }
+}
+#main-content.pilot-game .neck-panel:has(.position-grid-panel:not([hidden])) {
+  grid-template-rows: minmax(0, max-content);
+}
+#main-content.pilot-game .neck-panel:has(.position-grid-panel:not([hidden])) .neck-viewport {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+#main-content.pilot-game .pilot-position-buttons:has(.position-grid-panel:not([hidden])) {
+  grid-row: 1 / -1;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column-reverse;
+  min-height: 0;
+}
+#main-content.pilot-game .position-grid-panel:not([hidden]) {
+  position: static;
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+/* Petits téléphones en portrait : rangées resserrées ; de 7 à 8 cordes, cases de 40 px. */
+@media (orientation: portrait) and (max-height: 700px) {
+  #main-content.pilot-game:has(.position-grid-panel:not([hidden])) .game-body {
+    grid-template-rows: auto minmax(0, max-content) auto;
+  }
+  #main-content.pilot-game .position-grid-panel:not([hidden]) {
+    padding: 2px;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid {
+    padding: 4px 6px;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-heading {
+    margin-bottom: 0;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row {
+    margin: 3px 0;
+  }
+  #main-content.pilot-game
+    .position-grid:has(> .position-grid-row:nth-of-type(8))
+    .position-grid-row {
+    margin: 1px 0;
+  }
+  #main-content.pilot-game .position-grid:has(> .position-grid-row:nth-of-type(8)) button {
+    min-height: 40px;
+  }
+  #main-content.pilot-game
+    .position-grid:has(> .position-grid-row:nth-of-type(8))
+    .position-grid-heading {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  #main-content.pilot-game:has(.position-grid-panel:not([hidden])) .game-body {
+    grid-template-columns: minmax(0, max-content) minmax(136px, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  #main-content.pilot-game:has(.position-grid-panel:not([hidden])) .game-body > .question-copy {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+  }
+  #main-content.pilot-game:has(.position-grid-panel:not([hidden])) .game-body > .neck-panel {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    max-height: 100%;
+    min-height: 0;
+    align-self: start;
+    padding: 0;
+  }
+  #main-content.pilot-game .position-grid-panel:not([hidden]) {
+    padding: 2px;
+  }
+  #main-content.pilot-game:has(.position-grid-panel:not([hidden])) .game-body > .answer-workspace {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  #main-content.pilot-game .neck-panel:has(.position-grid-panel:not([hidden])) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  /* Diagramme d'accord : cases en lignes, cordes en colonnes (corde 1 à droite). */
+  #main-content.pilot-game .position-grid-panel .position-grid {
+    display: grid;
+    grid-auto-columns: minmax(44px, 56px);
+    grid-template-rows: auto repeat(var(--position-columns), 44px);
+    gap: 3px 4px;
+    padding: 4px 6px;
+    align-items: center;
+  }
+  #main-content.pilot-game .position-grid-panel :is(.position-grid-heading, .position-grid-row) {
+    display: contents;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-heading > * {
+    grid-column: 1;
+    padding-right: 4px;
+    text-align: right;
+  }
+  /* Les cordes deviennent verticales, derrière les cases. */
+  #main-content.pilot-game .position-grid-panel .position-grid-row::before {
+    position: static;
+    grid-row: 2 / -1;
+    justify-self: center;
+    align-self: stretch;
+    width: 1px;
+    height: auto;
+    z-index: 0;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row button[data-fret='0'] {
+    font-size: 0.6875rem;
+  }
+  #main-content.pilot-game .position-grid-panel .position-string {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.1;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(1)::before,
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(1) > * {
+    grid-column: 2;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(2)::before,
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(2) > * {
+    grid-column: 3;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(3)::before,
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(3) > * {
+    grid-column: 4;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(4)::before,
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(4) > * {
+    grid-column: 5;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(5)::before,
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(5) > * {
+    grid-column: 6;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(6)::before,
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(6) > * {
+    grid-column: 7;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(7)::before,
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(7) > * {
+    grid-column: 8;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(8)::before,
+  #main-content.pilot-game .position-grid-panel .position-grid-row:nth-last-of-type(8) > * {
+    grid-column: 9;
+  }
+  #main-content.pilot-game
+    .position-grid-panel
+    :is(.position-grid-heading, .position-grid-row)
+    > :nth-child(1) {
+    grid-row: 1;
+  }
+  #main-content.pilot-game
+    .position-grid-panel
+    :is(.position-grid-heading, .position-grid-row)
+    > :nth-child(2) {
+    grid-row: 2;
+  }
+  #main-content.pilot-game
+    .position-grid-panel
+    :is(.position-grid-heading, .position-grid-row)
+    > :nth-child(3) {
+    grid-row: 3;
+  }
+  #main-content.pilot-game
+    .position-grid-panel
+    :is(.position-grid-heading, .position-grid-row)
+    > :nth-child(4) {
+    grid-row: 4;
+  }
+  #main-content.pilot-game
+    .position-grid-panel
+    :is(.position-grid-heading, .position-grid-row)
+    > :nth-child(5) {
+    grid-row: 5;
+  }
+  #main-content.pilot-game
+    .position-grid-panel
+    :is(.position-grid-heading, .position-grid-row)
+    > :nth-child(6) {
+    grid-row: 6;
+  }
+  #main-content.pilot-game
+    .position-grid-panel
+    :is(.position-grid-heading, .position-grid-row)
+    > :nth-child(7) {
+    grid-row: 7;
+  }
+  #main-content.pilot-game
+    .position-grid-panel
+    :is(.position-grid-heading, .position-grid-row)
+    > :nth-child(8) {
+    grid-row: 8;
+  }
+}
+/* Paysage très court (320 px) : cases de 40 px. */
+@media (orientation: landscape) and (max-height: 360px) {
+  #main-content.pilot-game .position-grid-panel .position-grid {
+    grid-auto-columns: minmax(40px, 52px);
+    grid-template-rows: auto repeat(var(--position-columns), 40px);
+    gap: 2px 3px;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row button {
+    min-height: 40px;
+  }
+}
+/* Très petits formats (320×568, 568×320) : en-tête et consigne plus bas, cases de 40 px. */
+@media (orientation: portrait) and (max-height: 600px) {
+  #main-content.pilot-game .game-header .hud-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  #main-content.pilot-game .game-header .hud-heading > strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #main-content.pilot-game .game-header .hud-heading > small {
+    flex: none;
+  }
+  #main-content.pilot-game .game-body > .question-copy h1 {
+    font-size: 1.125rem !important;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row {
+    margin: 1px 0;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row button {
+    min-height: 40px;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-heading {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  #main-content.pilot-game .game-header {
+    grid-template-columns: 36px minmax(0, 1fr) repeat(4, 36px);
+    min-height: 36px;
+    height: auto;
+  }
+  #main-content.pilot-game .game-header .icon-button {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+  #main-content.pilot-game .game-body > .question-copy h1 {
+    font-size: 1rem !important;
+  }
+  #main-content.pilot-game .game-body > .question-copy p {
+    font-size: 0.8125rem;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid {
+    grid-template-rows: auto repeat(var(--position-columns), 38px);
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row button {
+    min-height: 38px;
+  }
+  #main-content.pilot-game .position-grid-panel .position-grid-row button[data-fret='0'] {
+    padding: 0 1px;
+    font-size: 0.625rem;
+  }
+  #main-content.pilot-game .position-toggle-slot,
+  #main-content.pilot-game .position-toggle-slot .text-button {
+    height: 38px;
+    min-height: 38px;
+  }
+}

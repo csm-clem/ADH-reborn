@@ -93,3 +93,13 @@
     white-space: nowrap;
   }
 }
+/* « À vide » tient sur une ligne. */
+.position-grid-row button[data-fret='0'] {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+@media (max-width: 340px) {
+  .position-grid-row button[data-fret='0'] {
+    font-size: 0.6875rem;
+  }
+}
