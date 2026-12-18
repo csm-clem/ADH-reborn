@@ -7,6 +7,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(ROOT / 'tools/deploy'))
 from environments import (
     load_pending,
+    rewrite_history,
     make_sandbox,
     promote,
     files_from_zip,
@@ -162,6 +163,34 @@ class EnvironmentTests(unittest.TestCase):
             [['feature', 'First intermediate change'], ['bug', 'Second intermediate change']],
         )
         self.assertEqual(result['promotion']['sandbox_sha256'], meta['sha256'])
+
+    def test_history_rewrite_is_shown_in_the_lab_and_applied_only_at_promotion(self):
+        regrouped = [['event', 'Regrouped published entry']]
+        self.pending['rewrites'] = [{'version': '0.37', 'items': regrouped}]
+        archive, meta = self.build()
+        lab = files_from_zip(archive)
+        self.assertEqual(json.loads(lab['release-ledger.json'])['history'][0]['items'], regrouped)
+        self.assertEqual(json.loads(lab['candidate.json'])['rewrites'][0]['version'], '0.37')
+        self.assertEqual(self.ledger['history'][0]['items'], [['bug', 'Published correction']])
+        live, _ = promote(
+            archive,
+            meta,
+            self.ledger,
+            '0.38.0',
+            'Release',
+            'PUBLIER ' + meta['build_id'],
+            self.root / 'live',
+        )
+        history = json.loads(files_from_zip(live)['release-ledger.json'])['history']
+        self.assertEqual([e['version'] for e in history], ['0.38', '0.37'])
+        self.assertEqual(history[1]['items'], regrouped)
+        self.assertEqual(history[1]['title'], 'Live')
+        self.pending['rewrites'] = [{'version': '0.12', 'items': regrouped}]
+        with self.assertRaisesRegex(ValueError, 'absente'):
+            self.build()
+        self.pending['rewrites'] = [{'version': '0.37', 'items': [['news', 'x']]}]
+        with self.assertRaisesRegex(ValueError, 'invalide'):
+            self.build()
 
     def test_sandbox_upload_never_writes_live_and_snapshots_are_immutable(self):
         archive, meta = self.build()
@@ -320,8 +349,13 @@ class EnvironmentTests(unittest.TestCase):
         (folder / 'zeta-20261201.json').write_text('{"type":"bug","text":"Z"}')
         (folder / 'alpha-20261202.json').write_text('{"type":"feature","text":"A"}')
         (folder / 'README.md').write_text('notes')
+        (folder / 'historique').mkdir()
+        (folder / 'historique' / 'v0.37.json').write_text(
+            '{"version":"0.37","items":[["event","E"]]}'
+        )
         pending = load_pending(self.root)
         self.assertEqual([c['id'] for c in pending['changes']], ['zeta-20261201', 'alpha-20261202'])
+        self.assertEqual(pending['rewrites'], [{'version': '0.37', 'items': [['event', 'E']]}])
         self.assertEqual(pending['target_release'], '0.38.0')
         (folder / 'Bad_Id.json').write_text('{"type":"bug","text":"x"}')
         with self.assertRaisesRegex(ValueError, 'invalide'):
@@ -335,6 +369,8 @@ class EnvironmentTests(unittest.TestCase):
         pending = load_pending()
         self.assertTrue(pending['title'])
         normalize_release(pending['target_release'])
+        ledger = json.loads((ROOT / 'release-ledger.json').read_text())
+        rewrite_history(ledger, pending['rewrites'])
 
 
 if __name__ == '__main__':

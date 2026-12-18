@@ -1,0 +1,69 @@
+{
+  "version": "0.38",
+  "items": [
+    [
+      "event",
+      "Tous les parcours sont ouverts dès l’installation : zones jusqu’à la case 24, chaque corde, duos voisins et cordes mélangées."
+    ],
+    [
+      "feature",
+      "Navigation : fil d’Ariane sur ordinateur, retour au niveau parent sur mobile, balayage pour revenir ou avancer, et le Retour du navigateur suit les pages visitées."
+    ],
+    [
+      "feature",
+      "L’accueil propose la séance à reprendre ou la prochaine étape ; Progrès commence par elle et par votre dernier exercice réussi."
+    ],
+    [
+      "feature",
+      "Les chapitres affichent ＋ À commencer, ▶ En cours ou ✓ Terminé, et signalent la prochaine séance."
+    ],
+    [
+      "feature",
+      "Les pourcentages du manche reflètent vos vingt dernières réponses à chaque position."
+    ],
+    [
+      "feature",
+      "Le journal des modifications se filtre par type, et toutes ses versions se déplient en un geste."
+    ],
+    [
+      "improvement",
+      "Pratique ciblée par Zones, Cordes, Duos et Mélanges, tous visibles à la fois ; chaque groupe de notes enchaîne Découvrir, Nommer et Retrouver."
+    ],
+    [
+      "improvement",
+      "Jeu : le manche au-dessus des réponses sur tous les écrans, la consigne toujours visible, et chaque exercice montre le geste attendu avant de commencer."
+    ],
+    [
+      "improvement",
+      "Apparence : surfaces mieux distinguées dans les quatre apparences, textes plus contrastés, titres hiérarchisés, bois plus naturel en Studio nuit, logo au dégradé sunrise et onglets aux mêmes noms sur chaque appareil."
+    ],
+    [
+      "improvement",
+      "Réglages regroupés par instrument, jeu et son, apparence, sauvegardes et aide, sur une grille adaptée à l’ordinateur."
+    ],
+    [
+      "improvement",
+      "Clavier : naviguez sur le manche et dans Progrès, mettez en pause avec Échap ; le cadre de focus n’apparaît qu’avec Tab."
+    ],
+    [
+      "improvement",
+      "Les cartes de succès suivent le doigt avec un mouvement plus doux."
+    ],
+    [
+      "bug",
+      "Mises à jour plus sûres : elles attendent votre accord, ne se bloquent plus sur les gros fichiers, réutilisent les fichiers inchangés et conservent vos progrès."
+    ],
+    [
+      "bug",
+      "Manches longs : mêmes proportions que le manche court, hauteur lisible, toutes les cordes touchables, défilement sans déplacer la consigne ; le bouton pour continuer une découverte reste visible sur petit écran."
+    ],
+    [
+      "bug",
+      "Rythmes corrigés dans Seven Nation Army, Feel Good Inc. et Around the World ; Immigrant Song retrouve son appel vocal."
+    ],
+    [
+      "bug",
+      "Le raccourci de révision affiche le nom de l’exercice qu’il lance réellement."
+    ]
+  ]
+}

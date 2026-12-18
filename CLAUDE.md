@@ -51,7 +51,7 @@ images lourdes (`LATER` : `achievement-art/raster`, `instruments`) en fond. Aucu
 | `debug-mode.js`, `bug-report.js`, `api/bug-report.php` | Mode débug (reste en live jusqu'à la V1), signalement |
 | `release.js`, `release-history.js`, `sw.js` | Réécrits par le packaging : ne pas formater, ne pas éditer à la main |
 | `tools/assets.mjs` | Listes du paquet et du précache, déduites de l'arborescence. Après ajout ou retrait d'un fichier publié : `npm run assets` (réécrit `ASSETS` de `sw.js`, un test le vérifie) |
-| `changes/` | Changements non publiés : un fichier `<identifiant>.json` par changement, `release.json` pour la release visée (voir `changes/README.md`) |
+| `changes/` | Changements non publiés : un fichier `<identifiant>.json` par thème, `release.json` pour la release visée, `historique/` pour regrouper le texte de versions publiées (voir `changes/README.md`) |
 | `*.css` | `ui.css` déclare les couches (`tokens, base, components, pages, overlays`) : toute feuille s'y importe, aucune n'est liée dans `index.html`. `tokens.css` (variables), `components.css` (états des boutons, source unique), un CSS par écran |
 | `tests/*.test.mjs` | Tests Node (`node:test`), ~330 |
 | `tests/*_test.py` | `environments_test.py`, `deploy_economy_test.py`, `deploy_purge_test.py` |

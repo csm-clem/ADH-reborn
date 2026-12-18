@@ -1,0 +1,69 @@
+{
+  "version": "0.40",
+  "items": [
+    [
+      "event",
+      "« Votre instrument » commence par la visite animée de votre instrument, pour les six instruments : basse 4, 5 et 6 cordes, guitare électrique 6, 7 et 8 cordes. Chaque partie s’allume avec son nom, puis une question par élément."
+    ],
+    [
+      "feature",
+      "Affichage mixte des dièses et bémols, expliqué dans un article ; réinitialisation simplifiée, import illustré et album de succès plus dense."
+    ],
+    [
+      "improvement",
+      "Visite de l’instrument : barre de progression comme des stories (touchez le bord gauche ou droit de l’image pour reculer ou avancer), pause, vitesse ×2, « Passer l’animation » et « Revoir l’animation »."
+    ],
+    [
+      "improvement",
+      "Visite de l’instrument plus fluide et plus lisible : sans saccade, même sur un téléphone d’entrée de gamme, surbrillance légère avec une onde, numéros de corde toujours visibles, couleurs adaptées à chaque apparence."
+    ],
+    [
+      "improvement",
+      "Cours : nouvelles leçons sur le grave, l’aigu et les unissons ; la bonne réponse rebondit en vert, la mauvaise tremble une seconde en rouge avant un nouvel exemple."
+    ],
+    [
+      "improvement",
+      "Textes plus simples : une seule façon de nommer une position, des questions courtes au vouvoiement, une case présentée comme un demi-ton, le chiffre d’octave expliqué à sa première apparition."
+    ],
+    [
+      "improvement",
+      "Do · Ré · Mi est proposé par défaut sur un appareil en français, avec les octaves à la française (corde grave de la guitare : Mi1 ; La du diapason : La3). En C · D · E, rien ne change."
+    ],
+    [
+      "improvement",
+      "Jeu : nouvelle transition de lancement, orange en Arcade et bleue en Parcours ; commandes simplifiées avec pause et relance ; résultats harmonisés, score Arcade progressif et record célébré."
+    ],
+    [
+      "improvement",
+      "Tous les boutons s’enfoncent légèrement sous le doigt ; le survol n’apparaît plus qu’à la souris."
+    ],
+    [
+      "improvement",
+      "Cartes Succès : cinq fonds de collection et 59 nouvelles illustrations, avec reflets sur toute la carte."
+    ],
+    [
+      "improvement",
+      "Téléphone à l’horizontale : le manche et la consigne à gauche, la roue des réponses à droite, sans défiler."
+    ],
+    [
+      "bug",
+      "Manche : les fondus ne couvrent plus de case jouable, la fin du manche est plus réaliste, et la première note reste visible sur un manche de 24 cases."
+    ],
+    [
+      "bug",
+      "Un appui répété ne compte plus deux fois ; les records de série sont propres à chaque instrument et accordage."
+    ],
+    [
+      "bug",
+      "Petits écrans et paysage : la roue des réponses, la carte de résultat, les cartes Succès et les questions sur l’instrument tiennent entières à l’écran, y compris en Inclusif-contrasté."
+    ],
+    [
+      "bug",
+      "Les titres du Niveau 1 nomment la corde réelle (« Le long de la corde 6 ») au lieu de « votre première corde »."
+    ],
+    [
+      "bug",
+      "Visite de l’instrument : enchaîner vite Précédent et Suivant n’affiche plus plusieurs instruments, et la scène ne bouge plus après une bonne réponse."
+    ]
+  ]
+}
