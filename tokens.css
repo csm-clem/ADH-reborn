@@ -268,7 +268,6 @@
   --button_gradient_angle: 90deg;
   --button_gradient_top_color: #ffb230;
   --button_gradient_bottom_color: #ff3839;
-  --secondary-fill: linear-gradient(90deg, #7e898f, #374052);
   --button_gradient: linear-gradient(
     var(--button_gradient_angle, 180deg),
     var(--button_gradient_top_color) var(--button_gradient_start, 0%),
@@ -284,17 +283,14 @@
   --button_gradient_bottom_color: #db485b;
   --button-hover-top: #367f9e;
   --button-hover-bottom: #202980;
-  --secondary-fill: linear-gradient(90deg, #596a7a, #364356);
   --action-fill: var(--button_gradient);
   --on-brand: #fff;
 }
 :root[data-theme='accessible'] {
   --action-fill: #003e8a;
-  --secondary-fill: #111827;
 }
 :root[data-theme='paper'] {
   --action-fill: #2b2b2b;
-  --secondary-fill: #555;
 }
 
 /* One shared glyph treatment for every double check in the application. */
@@ -320,7 +316,6 @@
   --button_gradient_bottom_color: #e94647;
   --button-hover-top: #57abcf;
   --button-hover-bottom: #202980;
-  --secondary-fill: linear-gradient(90deg, #596770, #374052);
 }
 :root[data-theme='dark'] {
   --bg: #131a24;
@@ -336,7 +331,6 @@
   --button_gradient_bottom_color: #e94647;
   --button-hover-top: #57abcf;
   --button-hover-bottom: #202980;
-  --secondary-fill: linear-gradient(90deg, #4f6072, #364356);
 }
 :root[data-theme='accessible'] {
   --bg: #eff1f3;
@@ -348,7 +342,6 @@
   --line: #64748b;
   --brand: #003e8a;
   --purple: #003e8a;
-  --secondary-fill: #111827;
 }
 :root[data-theme='paper'] {
   --bg: #ededed;
@@ -360,7 +353,6 @@
   --line: #858585;
   --brand: #222;
   --purple: #2b2b2b;
-  --secondary-fill: #555;
 }
 /* Realistic wood is shaded independently from the interface's light/dark mode. */
 :root {
@@ -680,4 +672,34 @@
   --icon-on: var(--switch-on);
   --icon-on-ink: #fff;
   --icon-on-dark-line: rgb(255 255 255 / 0.4);
+}
+
+/* Boutons pilules (charte Le Compositeur, validé par Clément le 18 déc. 2026). Le secondaire de
+   l'app est le niveau « tertiaire » de la charte : ardoise (choix du 18 déc. 2026) ; l'orange #f06b46
+   reste réservé à l'état ON. Anneaux de survol et de focus à la couleur du niveau ; ombre de contact
+   sous le texte blanc. --pill-o2 / --pill-i2 : ombres vides de longueur fixe, pour que tout s'anime. */
+:root {
+  --pill-secondary: #333c4e;
+  --pill-ring-primary: #e94647;
+  --pill-ring-secondary: #333c4e;
+  --pill-ring-quiet: var(--ink);
+  --pill-tsh: 0 1px 3px rgb(30 20 30 / 0.45);
+  --pill-grad-top: var(--button_gradient_top_color);
+  --pill-grad-bottom: var(--button_gradient_bottom_color);
+  --pill-o2: 0 0 0 0 transparent, 0 0 0 0 transparent;
+  --pill-i2: inset 0 0 0 0 transparent, inset 0 0 0 0 transparent;
+}
+:root[data-theme='dark'] {
+  --pill-secondary: linear-gradient(90deg, #4f6072, #364356);
+  --pill-ring-secondary: var(--ink);
+}
+:root[data-theme='accessible'] {
+  --pill-secondary: #111827;
+  --pill-ring-primary: #003e8a;
+  --pill-ring-secondary: #111827;
+}
+:root[data-theme='paper'] {
+  --pill-secondary: #555;
+  --pill-ring-primary: #2b2b2b;
+  --pill-ring-secondary: #555;
 }

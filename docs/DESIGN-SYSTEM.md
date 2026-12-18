@@ -52,11 +52,11 @@ Planche de référence : `component-gallery.html?specimen=states` (galerie inter
 
 | État | Bouton rond | Pilule (principal, secondaire, discret) |
 |---|---|---|
-| Défaut | Fond `--icon-fill` (blanc), filet 1 px `--icon-line` (ardoise à 35 %), icône à l’encre : comme l’interrupteur coupé (charte, 18 déc. 2026) | Inchangé |
-| Survol | Le filet passe à l’encre ; ON : double bordure 2 px `--switch-gap` + 1 px `--icon-on`. **Uniquement à la souris** (`@media (hover: hover) and (pointer: fine)`) | Bordure (discret), léger éclaircissement (secondaire), dégradé de survol (principal) |
-| Appui | **Enfoncement** : échelle 92 %, ombre intérieure `--switch-press` ; le fond ne change pas | Enfoncement à 97 %, ombre intérieure, fond assombri |
-| Focus clavier | 3 px d’encre collés au bouton (filet + 2 px intérieurs) ; ON : double bordure 2 px `--switch-gap` + 3 px `--icon-on` | Anneau 3 px décalé de 3 px |
-| Désactivé | Gris de l’interrupteur (`--switch-disabled`, filet `--switch-disabled-line`), icône grise | Gris unique (`--disabled-fill`) |
+| Défaut | Fond `--icon-fill` (blanc), filet 1 px `--icon-line` (ardoise à 35 %), icône à l’encre : comme l’interrupteur coupé (charte, 18 déc. 2026) | Inchangé. Secondaire ardoise `--pill-secondary` (niveau « tertiaire » de la charte, choix de Clément du 18 déc. 2026 ; l’orange reste réservé à l’état ON) ; texte blanc avec l’ombre de contact `--pill-tsh` |
+| Survol | Le filet passe à l’encre ; ON : double bordure 2 px `--switch-gap` + 1 px `--icon-on`. **Uniquement à la souris** (`@media (hover: hover) and (pointer: fine)`) | Double bordure 2 px `--switch-gap` + 1 px de la couleur du niveau (`--pill-ring-*`), fond inchangé, à la souris seulement |
+| Appui | **Enfoncement** : échelle 92 %, ombre intérieure `--switch-press` ; le fond ne change pas | Enfoncement à 97 %, ombre intérieure `--switch-press`, fond inchangé |
+| Focus clavier | 3 px d’encre collés au bouton (filet + 2 px intérieurs) ; ON : double bordure 2 px `--switch-gap` + 3 px `--icon-on` | Double bordure 2 px `--switch-gap` + 3 px de la couleur du niveau |
+| Désactivé | Gris de l’interrupteur (`--switch-disabled`, filet `--switch-disabled-line`), icône grise | Gris de l’interrupteur (`--switch-disabled`, filet `--switch-disabled-line`) |
 | ON (`aria-pressed="true"`) | Fond et bordure `--icon-on` (couleur ON, #f06b46 ; noir en Contrasté et Papier), icône blanche `--icon-on-ink` : comme l’interrupteur activé (choix de Clément, 18 déc. 2026) | Pilule discrète seulement : fond `--ink`, texte `--surface` (filtres du journal, notes et Noms d’Explorer, 15 déc. 2026) |
 | ON désactivé | **Même gris que le désactivé OFF** : l’icône (haut-parleur barré) porte l’état | — |
 
