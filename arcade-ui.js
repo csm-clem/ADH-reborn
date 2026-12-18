@@ -28,9 +28,9 @@ import { esc } from './html.js';
 
 const labels = {
   'zones-natural': 'Zones · Notes naturelles',
-  'zones-chromatic': 'Zones · Notes chromatiques',
+  'zones-chromatic': 'Zones · Toutes les notes',
   'strings-natural': 'Cordes · Notes naturelles',
-  'strings-chromatic': 'Cordes · Notes chromatiques',
+  'strings-chromatic': 'Cordes · Toutes les notes',
 };
 const seconds = n =>
   n === null ? '—' : `${(n / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 3 })} s`;

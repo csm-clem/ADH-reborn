@@ -15,8 +15,12 @@ Ce sont les seuls termes techniques qu'un écran peut afficher sans les explique
 | Pastille | Point posé sur une corde : la note à nommer ou à trouver. | Guide débutant |
 | Position | Un endroit précis du manche : une corde et une case. | Cours « Nom, hauteur et octave » |
 | Zone I, II, III | Groupe de cases travaillé ensemble (0–4, 4–8, 8–12). | Sous-titre de chaque zone (« Cases 0 → 4 ») |
-| Note naturelle | Do, Ré, Mi, Fa, Sol, La, Si, sans dièse ni bémol. | Cours « Les noms des notes » |
+| Note naturelle | Do, Ré, Mi, Fa, Sol, La, Si, sans dièse ni bémol. | **Pas encore expliqué** (constat du 16 déc. 2026) : animation 2 des cours du manche, en préparation |
 | Dièse ♯, bémol ♭ | Note un demi-ton plus haut (♯) ou plus bas (♭). | Découverte de chaque note altérée (« ♯ = dièse ») ; article des Réglages |
+| Demi-ton | L'écart d'une case : la plus petite distance entre deux notes du manche. | Glossaire (décision du 16 déc. 2026 : pas d'animation ; les animations comptent en cases). Affiché dans l'accordage personnalisé et la page Sol–Si |
+| Ton | Deux demi-tons, soit deux cases. « −½ ton » ou « −1 ton » dans un nom d'accordage : toutes les cordes une ou deux cases plus bas que l'accordage standard. | Glossaire (décision du 16 déc. 2026) ; affiché dans les noms d'accordage |
+| Accordage | Les notes données par les cordes à vide ; il se règle avec les mécaniques. | **Pas encore expliqué** (constat du 16 déc. 2026) : animation 2 des cours du manche, en préparation |
+| Accordages peu courants | Drop D, Open G, DADGAD, BEAD… : noms d'usage des guitaristes et bassistes, gardés tels quels (décision du 16 déc. 2026). Drop = la corde grave descendue ; Open = cordes à vide qui forment un accord. | Glossaire ; un cours sur les noms d'accordage, pour joueurs confirmés, viendra plus tard |
 | Chiffre d'octave | Indique la hauteur : Mi1 est plus grave que Mi2. En Do·Ré·Mi, La3 = 440 Hz. En C·D·E, A4 = 440 Hz. | Cours « Nom, hauteur et octave » ; Réglages |
 | Nommer / Retrouver | Les deux sens d'un exercice : donner le nom d'une position, ou toucher la position d'un nom. | Consigne de chaque exercice |
 | Exercice final | Dernier exercice d'une zone ou d'une corde, qui mélange toutes ses notes. | Succès : terme touchable dans les critères des cartes (définition en bulle, depuis le 15 déc. 2026) |

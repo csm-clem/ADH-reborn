@@ -61,9 +61,9 @@ export function trajectoryView(arcade) {
   const history = arcade?.history || [];
   const labels = {
     'zones-natural': 'Zones · Naturelles',
-    'zones-chromatic': 'Zones · Chromatiques',
+    'zones-chromatic': 'Zones · Toutes les notes',
     'strings-natural': 'Cordes · Naturelles',
-    'strings-chromatic': 'Cordes · Chromatiques',
+    'strings-chromatic': 'Cordes · Toutes les notes',
   };
   return `<section class="panel trajectory"><h2>Trajectoire</h2><p>Vos parties Arcade au fil du temps.</p>${
     !history.length
