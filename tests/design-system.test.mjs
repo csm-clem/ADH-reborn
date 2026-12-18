@@ -104,6 +104,13 @@ test('Button states follow the validated nomenclature (press ≠ hover, mouse-on
   // One ON look and one press per family: no local variants (e.g. a filled accent toggle).
   assert.doesNotMatch(css, /\.icon-button\.accent\[aria-pressed/);
   assert.doesNotMatch(css, /\.[\w-]+ \.button:active/);
+  // Round icon buttons keep the charte's 1 px rest line (Clément, 18 Dec 2026) and turn ON orange
+  // like the switch; no rule may hide that line again.
+  assert.match(css, /\.icon-button \{[^}]*border-color: var\(--icon-line\)/);
+  assert.match(css, /\.icon-button\[aria-pressed='true'\] \{[^}]*background: var\(--icon-on\)/);
+  assert.doesNotMatch(css, /icon-button[^{]*\{[^}]*border-color: transparent/);
+  for (const t of ['--icon-fill', '--icon-line', '--icon-on', '--icon-on-ink'])
+    assert.match(tokens, new RegExp(`${t}: `));
   // The reference board exists in the internal gallery.
   assert.match(
     await readFile(new URL('component-gallery.js', root), 'utf8'),

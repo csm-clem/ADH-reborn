@@ -669,3 +669,15 @@
   --seg-ring: #111;
   --seg-lens-opacity: 100%;
 }
+
+/* Boutons-icônes : charte Le Compositeur, « Marque : hiérarchie », ligne Icône (validé le 18 déc.
+   2026). Au repos comme l'interrupteur coupé : fond blanc, filet 1 px ardoise à 35 % (Studio nuit :
+   tuile #333c4e, filet blanc à 40 % ; Contrasté et Papier : filet noir). ON = couleur ON de
+   l'interrupteur activé (#f06b46 ; noir en Contrasté et Papier). Les quatre modes suivent --switch-*. */
+:root {
+  --icon-fill: var(--switch-off);
+  --icon-line: var(--switch-off-line);
+  --icon-on: var(--switch-on);
+  --icon-on-ink: #fff;
+  --icon-on-dark-line: rgb(255 255 255 / 0.4);
+}

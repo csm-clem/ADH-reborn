@@ -52,12 +52,12 @@ Planche de référence : `component-gallery.html?specimen=states` (galerie inter
 
 | État | Bouton rond | Pilule (principal, secondaire, discret) |
 |---|---|---|
-| Défaut | Disque clair sans bordure | Inchangé |
-| Survol | Bordure foncée, **uniquement à la souris** (`@media (hover: hover) and (pointer: fine)`) | Bordure (discret), léger éclaircissement (secondaire), dégradé de survol (principal) |
-| Appui | **Enfoncement** : échelle 92 %, fond plus soutenu, ombre intérieure | Enfoncement à 97 %, ombre intérieure, fond assombri |
-| Focus clavier | Anneau 3 px décalé de 3 px | Idem |
-| Désactivé | Gris unique (`--disabled-fill`), icône grise | Idem |
-| ON (`aria-pressed="true"`) | Fond `--purple-soft`, bordure `--pressed-border`, icône d’accent ; mêmes survol, appui et focus | Pilule discrète seulement : fond `--ink`, texte `--surface` (filtres du journal, notes et Noms d’Explorer, 15 déc. 2026) |
+| Défaut | Fond `--icon-fill` (blanc), filet 1 px `--icon-line` (ardoise à 35 %), icône à l’encre : comme l’interrupteur coupé (charte, 18 déc. 2026) | Inchangé |
+| Survol | Le filet passe à l’encre ; ON : double bordure 2 px `--switch-gap` + 1 px `--icon-on`. **Uniquement à la souris** (`@media (hover: hover) and (pointer: fine)`) | Bordure (discret), léger éclaircissement (secondaire), dégradé de survol (principal) |
+| Appui | **Enfoncement** : échelle 92 %, ombre intérieure `--switch-press` ; le fond ne change pas | Enfoncement à 97 %, ombre intérieure, fond assombri |
+| Focus clavier | 3 px d’encre collés au bouton (filet + 2 px intérieurs) ; ON : double bordure 2 px `--switch-gap` + 3 px `--icon-on` | Anneau 3 px décalé de 3 px |
+| Désactivé | Gris de l’interrupteur (`--switch-disabled`, filet `--switch-disabled-line`), icône grise | Gris unique (`--disabled-fill`) |
+| ON (`aria-pressed="true"`) | Fond et bordure `--icon-on` (couleur ON, #f06b46 ; noir en Contrasté et Papier), icône blanche `--icon-on-ink` : comme l’interrupteur activé (choix de Clément, 18 déc. 2026) | Pilule discrète seulement : fond `--ink`, texte `--surface` (filtres du journal, notes et Noms d’Explorer, 15 déc. 2026) |
 | ON désactivé | **Même gris que le désactivé OFF** : l’icône (haut-parleur barré) porte l’état | — |
 
 Règles :
@@ -66,7 +66,7 @@ Règles :
 - Au doigt, il n’y a pas de survol : l’appui est l’état vu le plus souvent, il ne doit jamais ressembler au survol. Ne jamais signaler un état par une simple baisse d’opacité.
 - Un bouton à deux états (son coupé, etc.) porte `aria-pressed` ; aucune classe parallèle du type `is-muted`.
 - `bindInputModality` installe un écouteur `touchstart` passif : sans lui, Safari iOS n’affiche pas `:active`.
-- Les jetons sont dans `tokens.css` (`--press-*`, `--pressed-*`). Un nouveau bouton reprend ces états ; une page ne les redéfinit pas.
+- Les jetons sont dans `tokens.css` (`--press-*`, `--pressed-*`, `--icon-*`). Le bouton rond n’a qu’un aspect : pas de variante `accent` ni `sound-toggle` colorée. Un nouveau bouton reprend ces états ; une page ne les redéfinit pas.
 
 ## Interrupteur (validé le 15 décembre 2026)
 
