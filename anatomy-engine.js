@@ -922,8 +922,13 @@ class AnatomyScene {
     this.useArt(true);
     await Promise.race([first, new Promise(r => setTimeout(r, 1500))]);
     if (!this.alive()) return;
-    if (this.mode === 'tour') this.play();
-    else this.showQuiz();
+    if (this.mode !== 'tour') return this.showQuiz();
+    // « Passer » touché pendant le chargement : la visite finit au lieu de repartir du début.
+    if (this.skipFirst) {
+      this.started = true;
+      return this.finish();
+    }
+    this.play();
   }
   /** Scène encore à l'écran et pas arrêtée. */
   alive() {
@@ -1949,6 +1954,7 @@ class AnatomyScene {
     });
   }
   async play(from = 0) {
+    this.started = true;
     const gen = ++this.gen;
     this.done = false;
     this.paused = false;
@@ -1989,6 +1995,8 @@ class AnatomyScene {
   }
   /** Fin de visite (ou « Passer ») : basse entière tournée, bouton Suivant disponible. */
   finish() {
+    // Visite pas encore lancée (dessin en chargement) : start() la finira dès qu'il sera prêt.
+    if (!this.started) return void (this.skipFirst = true);
     // Autre scénario que la visite : « Passer » joue instantanément les étapes restantes, pour
     // finir sur leur dernière image (le diagramme du manche).
     if (this.tourName !== 'instrument' && !this.atEnd) return void this.play(this.tour.length);
