@@ -112,8 +112,13 @@ La scène est un bandeau large qui ne bouge jamais pendant une page ; tout le re
 - Dans la barre de navigation : « Passer l'animation » remplace Suivant, « Revoir l'animation » remplace Précédent, symbole à droite du texte [C]. Suivant n'apparaît qu'à la fin de la visite [C].
 - États des boutons : nomenclature de `docs/DESIGN-SYSTEM.md` [V].
 - Barre de progression comme des « stories » (Clément, 14 décembre 2026) : en haut de l'image (8 px du bord), 3 px de haut, un segment arrondi par étape du scénario ; le segment en cours se remplit au rythme de l'étape (durées mesurées par une exécution à vide du scénario, `tourDurations`) ; le dégradé `--anatomy-bar` court d'un bord à l'autre de la barre, à travers les segments [C].
-- Toucher le tiers gauche de l'image revient à l'étape précédente, le tiers droit passe à la suivante ; le tiers central ne fait rien. Les étapes sautées s'exécutent instantanément, pour retrouver cadrage et numéros. Barre et zones n'existent que pendant la visite : en question, on répond par les boutons sous la scène [C].
-- Appui tenu sur l'image (doigt ou clic, au-delà de 250 ms, `HOLD_MS`) : la visite se met en pause, et repart au relâcher, comme des « stories » (Clément, 17 décembre 2026). Un appui bref reste un toucher ; le relâcher d'un appui tenu ne change pas d'étape [C].
+- Gestes sur l'image, pendant la visite seulement (Clément, 18 décembre 2026, remplace l'appui tenu = pause du 17 décembre) [C] :
+  - centre (40 % de la largeur), appui bref ou tenu : pause ou reprise ; pendant la pause, un disque Lecture reste au centre de l'image (tuile `--anatomy-veil`, icône `--anatomy-halo`) ;
+  - bord gauche ou droit (30 % chacun, `EDGE`), appui bref : étape précédente ou suivante ; les étapes sautées s'exécutent instantanément, pour retrouver cadrage et numéros ;
+  - bord tenu au-delà de 250 ms (`HOLD_MS`) : vitesse ×2 jusqu'au relâcher, sans pause ni changement d'étape ; une pastille « ×2 » s'affiche sous la barre pendant l'appui ;
+  - bouton ×2 déjà allumé, ou visite en pause : tenir un bord ne fait rien ;
+  - un doigt qui glisse (plus de 12 px) ne déclenche rien ; les boutons Pause et ×2 restent sous la scène pour le clavier et les lecteurs d'écran.
+- Barre et gestes n'existent que pendant la visite : en question, on répond par les boutons sous la scène [C].
 
 ### Pastilles
 
@@ -340,7 +345,7 @@ Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 
 - [ ] Numéros de corde effacés avant les numéros de case, toutes les pastilles dans la scène (portrait 320 px compris)
 - [ ] Paysage : légende centrée, rien de masqué ni collé
 - [ ] Coût de dessin sous les seuils
-- [ ] Barre stories en haut, touchers aux bords, appui tenu = pause, segments au rythme des étapes
+- [ ] Barre stories en haut, segments au rythme des étapes ; centre touché = pause, bord touché = étape, bord tenu = ×2
 - [ ] Une capture par mode d'apparence (Atelier, Studio nuit, Inclusif-contrasté, Papier) + une en gris : surbrillance, pastilles et textes lisibles
 
 ## Particularités des autres photos

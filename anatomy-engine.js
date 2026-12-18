@@ -31,8 +31,13 @@ const RIPPLE_PX = 18;
 // orange, liseré blanc) : le même à tout zoom (retour du 14 déc. : contour trop serré).
 const HL_PAD_PX = 2;
 let padSeq = 0;
-// Appui tenu sur l'image au-delà de ce délai : pause, comme des « stories ».
+// Pendant la visite : toucher bref au centre = pause ou reprise ; toucher bref sur un bord = étape
+// précédente ou suivante ; appui tenu sur un bord au-delà de ce délai = ×2 tant qu'on tient.
 const HOLD_MS = 250;
+// Largeur de chaque bord, en part de l'image (le centre garde le reste : 40 %).
+const EDGE = 0.3;
+// Au-delà de ce déplacement, l'appui n'est plus un toucher (le doigt glisse ou fait défiler).
+const TAP_SLOP_PX = 12;
 const SKIP_ICON =
   '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5v13l8.5-6.5zm9 0v13l8.5-6.5z"/></svg>';
 
@@ -811,12 +816,11 @@ class AnatomyScene {
     this.labels = root.querySelector('.anatomy-labels');
     this.caption = root.querySelector('.anatomy-caption');
     this.progress = root.querySelector('.anatomy-progress');
-    // Comme des « stories » : toucher le bord gauche de l'image revient à l'étape précédente, le
-    // bord droit passe à la suivante. Seulement pendant la visite : les questions se répondent par
-    // les boutons sous la scène, jamais en touchant l'instrument.
+    // Pendant la visite : disque Lecture au centre quand l'image est en pause, pastille « ×2 » sous
+    // la barre tant qu'un bord est tenu (gestes : bindHold). Purement visuels : les boutons sous la scène restent.
     this.progress?.insertAdjacentHTML(
       'afterend',
-      '<button type="button" class="anatomy-tap" data-anatomy-tap="-1" aria-label="Étape précédente"></button><button type="button" class="anatomy-tap" data-anatomy-tap="1" aria-label="Étape suivante"></button>',
+      `<span class="anatomy-paused" aria-hidden="true">${icon('play')}</span><span class="anatomy-boost" aria-hidden="true">×2<svg viewBox="0 0 24 24"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z"/></svg></span>`,
     );
     this.time = 0;
     this.paused = false;
@@ -824,14 +828,12 @@ class AnatomyScene {
     this.tasks = [];
     this.anims = [];
     this.speed = 1;
+    this.baseSpeed = 1;
     this.prevCamera = lastCamera?.id === this.inst.id ? lastCamera.cam : null;
     this.cam = { ...this.whole(0) };
     root.addEventListener('click', e => {
-      if (e.target.closest('[data-anatomy-speed]')) return this.setSpeed(this.speed === 2 ? 1 : 2);
-      const tap = e.target.closest('[data-anatomy-tap]');
-      // Un appui tenu a mis la visite en pause : le lâcher ne change pas d'étape.
-      if (tap && this.swallowTap) return (this.swallowTap = false);
-      if (tap) return this.stepBy(Number(tap.dataset.anatomyTap));
+      if (e.target.closest('[data-anatomy-speed]'))
+        return this.setSpeed(this.baseSpeed === 2 ? 1 : 2);
       const b = e.target.closest('[data-anatomy-action]');
       if (!b) return;
       e.preventDefault();
@@ -841,32 +843,50 @@ class AnatomyScene {
     if (this.mode === 'tour') this.bindHold(root.querySelector('.anatomy-stage'));
   }
   /**
-   * Comme des « stories » : garder le doigt (ou le clic) appuyé sur l'image met la visite en
-   * pause, le relâcher la relance. Un appui bref reste un toucher (étape précédente ou suivante).
-   * Sans effet si la visite est finie ou déjà en pause par le bouton.
+   * Gestes sur l'image, pendant la visite seulement (décision de Clément, 18 décembre 2026) :
+   * - centre (40 %), appui bref ou tenu : pause ou reprise ;
+   * - bord gauche ou droit (30 % chacun), appui bref : étape précédente ou suivante ;
+   * - bord tenu au-delà de HOLD_MS : ×2 jusqu'au relâcher, sans changer d'étape. Si le bouton ×2
+   *   est déjà allumé, ou si la visite est en pause, un bord tenu ne fait rien.
+   * Un doigt qui glisse (défilement) ne déclenche rien. Rien non plus une fois la visite finie.
    */
   bindHold(stage) {
     if (!stage) return;
-    const release = () => {
+    let down = null;
+    const release = e => {
       clearTimeout(this.holdTimer);
-      if (!this.held) return;
-      this.held = false;
-      this.swallowTap = true;
-      if (this.paused) this.togglePause();
+      const d = down;
+      down = null;
+      if (!d) return;
+      if (this.held) {
+        this.held = false;
+        this.root.classList.remove('is-boosted');
+        return this.applySpeed();
+      }
+      if (e.type !== 'pointerup' || this.done || !this.alive()) return;
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > TAP_SLOP_PX) return;
+      if (!d.side) return this.togglePause();
+      if (performance.now() - d.t < HOLD_MS) this.stepBy(d.side);
     };
     stage.addEventListener('pointerdown', e => {
-      if (!e.isPrimary || e.button > 0 || this.done || this.paused) return;
+      if (!e.isPrimary || e.button > 0 || this.done) return;
+      if (e.target.closest('.is-touchable')) return;
       clearTimeout(this.holdTimer);
-      this.swallowTap = false;
+      const r = stage.getBoundingClientRect(),
+        side =
+          e.clientX < r.left + r.width * EDGE ? -1 : e.clientX > r.right - r.width * EDGE ? 1 : 0;
+      down = { x: e.clientX, y: e.clientY, t: performance.now(), side };
+      if (!side || this.paused || this.baseSpeed === 2) return;
       this.holdTimer = setTimeout(() => {
-        if (!this.alive() || this.done || this.paused) return;
+        if (!this.alive() || this.done || this.paused || !down) return;
         this.held = true;
-        this.togglePause();
+        this.root.classList.add('is-boosted');
+        this.applySpeed();
       }, HOLD_MS);
     });
-    for (const type of ['pointerup', 'pointercancel', 'pointerleave'])
-      stage.addEventListener(type, release);
-    stage.addEventListener('contextmenu', e => this.held && e.preventDefault());
+    stage.addEventListener('pointerup', release);
+    for (const type of ['pointercancel', 'pointerleave']) stage.addEventListener(type, release);
+    stage.addEventListener('contextmenu', e => down && e.preventDefault());
   }
   async start() {
     live.add(this);
@@ -902,8 +922,13 @@ class AnatomyScene {
     this.useArt(true);
     await Promise.race([first, new Promise(r => setTimeout(r, 1500))]);
     if (!this.alive()) return;
-    if (this.mode === 'tour') this.play();
-    else this.showQuiz();
+    if (this.mode !== 'tour') return this.showQuiz();
+    // « Passer » touché pendant le chargement : la visite finit au lieu de repartir du début.
+    if (this.skipFirst) {
+      this.started = true;
+      return this.finish();
+    }
+    this.play();
   }
   /** Scène encore à l'écran et pas arrêtée. */
   alive() {
@@ -1929,6 +1954,7 @@ class AnatomyScene {
     });
   }
   async play(from = 0) {
+    this.started = true;
     const gen = ++this.gen;
     this.done = false;
     this.paused = false;
@@ -1969,6 +1995,8 @@ class AnatomyScene {
   }
   /** Fin de visite (ou « Passer ») : basse entière tournée, bouton Suivant disponible. */
   finish() {
+    // Visite pas encore lancée (dessin en chargement) : start() la finira dès qu'il sera prêt.
+    if (!this.started) return void (this.skipFirst = true);
     // Autre scénario que la visite : « Passer » joue instantanément les étapes restantes, pour
     // finir sur leur dernière image (le diagramme du manche).
     if (this.tourName !== 'instrument' && !this.atEnd) return void this.play(this.tour.length);
@@ -1988,9 +2016,14 @@ class AnatomyScene {
   }
   setSpeed(v) {
     if (this.mode !== 'tour') return;
-    this.speed = v;
-    for (const a of this.anims) a.playbackRate = v;
+    this.baseSpeed = v;
+    this.applySpeed();
     this.root.querySelector('[data-anatomy-speed]')?.setAttribute('aria-pressed', String(v === 2));
+  }
+  /** Vitesse jouée : ×2 tant qu'un bord est tenu, sinon celle du bouton. */
+  applySpeed() {
+    this.speed = this.held ? 2 : this.baseSpeed;
+    for (const a of this.anims) a.playbackRate = this.speed;
   }
   togglePause() {
     this.paused = !this.paused;
@@ -2003,6 +2036,7 @@ class AnatomyScene {
     if (!pause) return;
     // Une fois la visite finie, les deux boutons s'effacent sans libérer leur place.
     pause.parentElement.classList.toggle('is-done', done);
+    this.root.classList.toggle('is-paused', this.paused && !done);
     pause.innerHTML = icon(this.paused ? 'play' : 'pause');
     pause.setAttribute('aria-label', this.paused ? 'Reprendre' : 'Mettre en pause');
   }

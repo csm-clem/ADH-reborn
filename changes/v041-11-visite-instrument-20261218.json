@@ -1,4 +1,4 @@
 {
   "type": "improvement",
-  "text": "Animations des instruments : chaque explication reste affichée le temps de la lire, selon sa longueur, et garder le doigt sur l’image met en pause, comme des stories."
+  "text": "Animations des instruments : chaque explication reste affichée le temps de la lire, selon sa longueur. Toucher le centre de l’image met en pause, toucher un bord change d’étape, et garder le doigt sur un bord accélère ×2."
 }

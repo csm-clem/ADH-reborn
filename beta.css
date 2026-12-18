@@ -2042,8 +2042,7 @@
   filter: var(--anatomy-art-filter);
 }
 /* Barre de progression de la visite, comme des « stories » : très fine, en haut de l'image, un
-   segment arrondi par étape ; le dégradé court d'un bord à l'autre (sizeProgress). Toucher le
-   tiers gauche ou droit de l'image change d'étape (.anatomy-tap). */
+   segment arrondi par étape ; le dégradé court d'un bord à l'autre (sizeProgress). */
 .anatomy-progress {
   position: absolute;
   inset: 8px 10px auto;
@@ -2065,28 +2064,85 @@
   background: var(--anatomy-bar) no-repeat;
   clip-path: inset(0 100% 0 0);
 }
-/* Appui tenu = pause : ni loupe, ni menu, ni sélection sur l'image pendant l'appui. */
+/* Gestes sur l'image (bindHold) : centre = pause ou reprise ; bord touché = étape précédente ou
+   suivante ; bord tenu = ×2. Ni loupe, ni menu, ni sélection pendant l'appui. */
 .anatomy.is-tour .anatomy-stage {
+  cursor: pointer;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-}
-.anatomy-tap {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 30%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.anatomy-tap[data-anatomy-tap='-1'] {
-  left: 0;
+/* En pause : disque Lecture au centre de l'image, tant que la pause dure. */
+.anatomy-paused {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--anatomy-veil);
+  color: var(--anatomy-halo);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
 }
-.anatomy-tap[data-anatomy-tap='1'] {
-  right: 0;
+.anatomy-paused svg {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.anatomy.is-paused .anatomy-paused {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 240ms ease-out,
+    transform 240ms cubic-bezier(0.18, 0.8, 0.3, 1.25);
+}
+/* Bord tenu : pastille « ×2 » sous la barre, tant que l'appui dure. */
+.anatomy-boost {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px 5px 12px;
+  border-radius: 999px;
+  background: var(--anatomy-veil);
+  color: var(--anatomy-halo);
+  font: 600 14px/1 var(--font-heading);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out;
+}
+.anatomy-boost svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.anatomy.is-boosted .anatomy-boost {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .anatomy-paused,
+  .anatomy-boost {
+    transition: none;
+  }
 }
 /* Légende en une phrase : le mot nouveau en couleur dans la phrase (« Où poser les doigts »). */
 .anatomy-word {
