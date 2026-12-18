@@ -54,6 +54,9 @@ réellement construit : les recettes d’interface sont déjà passées par `ver
 - `exercise-tutorials.py` : tutoriels « Retrouvez ! » et « Jouez la suite ! » (V1-09) en 390×844,
   844×390 et 568×320 : Passer mémorisé pour l'appli, démonstration de la mélodie jusqu'à « C'est
   parti », grand manche à gauche de la suite en paysage court.
+- `position-grid.py` : grille de boutons de « Retrouvez ! », basse 4, guitares 6 et 8, 8 formats : toutes
+  les cordes visibles sans défiler (sauf 8 cordes en 320×568 : 7), cases de 44 px (40 sur petit
+  téléphone, 38 en 568×320), diagramme d'accord en paysage court, « À vide » sur une ligne.
 - `open-string-hit.py` : la zone à toucher des cordes à vide déborde sur le premier quart de la case 1
   (exercice, leçon, Explorer ; 320×568, 390×844, 844×390), vrai toucher à droite du sillet dans la leçon.
 - `dom-view.py` : moteur de rendu `dom-view.js` (identité des nœuds à clé, focus, cinq exceptions
