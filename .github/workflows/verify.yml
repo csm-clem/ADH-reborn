@@ -106,6 +106,7 @@ jobs:
           python tools/qa/course-curriculum.py
           python tools/qa/gameplay-ux.py
           python tools/qa/octave-wheel.py
+          python tools/qa/orphans.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

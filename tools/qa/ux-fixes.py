@@ -52,8 +52,9 @@ with sync_playwright() as p:
     dialog = q.locator('.reset-progress-dialog')
     assert dialog.locator('[data-reset-confirm]').is_disabled()
     assert (
-        'irréversible' in dialog.inner_text()
-        and 'tous les accordages' in dialog.inner_text().lower()
+        'irréversible' in dialog.inner_text().replace('\u00a0', ' ').replace('\u202f', ' ')
+        and 'tous les accordages'
+        in dialog.inner_text().replace('\u00a0', ' ').replace('\u202f', ' ').lower()
     )
     dialog.locator('[data-reset-cancel]').click()
     current = q.evaluate(
@@ -66,7 +67,9 @@ with sync_playwright() as p:
     q.locator('[data-action=reset-instrument]').click()
     dialog.locator('[data-reset-ack]').check()
     dialog.locator('[data-reset-confirm]').click()
-    assert 'Vos données sont conservées' in dialog.inner_text()
+    assert 'Vos données sont conservées' in dialog.inner_text().replace('\u00a0', ' ').replace(
+        '\u202f', ' '
+    )
     assert (
         len(
             q.evaluate(
