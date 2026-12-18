@@ -28,7 +28,35 @@ def load_pending(root=ROOT):
         changes.append({'id': path.stem, 'type': item['type'], 'text': item['text']})
     dated = lambda c: (re.search(r'(\d{8})$', c['id']) or [None, '99999999'])[1]
     changes.sort(key=lambda c: (dated(c), c['id']))
-    return {'target_release': head['target_release'], 'title': head['title'], 'changes': changes}
+    rewrites = []
+    for path in sorted((folder / 'historique').glob('*.json')):
+        item = json.loads(path.read_text())
+        if set(item) != {'version', 'items'}:
+            raise ValueError('Réécriture invalide : ' + path.name)
+        rewrites.append(item)
+    return {
+        'target_release': head['target_release'],
+        'title': head['title'],
+        'changes': changes,
+        'rewrites': rewrites,
+    }
+
+
+def rewrite_history(ledger, rewrites):
+    """Published versions whose journal text is regrouped; applied to the lab and at promotion only."""
+    history = [dict(e) for e in ledger['history']]
+    versions = {e['version']: e for e in history}
+    for r in rewrites:
+        if r['version'] not in versions:
+            raise ValueError('Version réécrite absente du registre live : ' + str(r['version']))
+        items = [list(i) for i in r['items']]
+        if not items or any(
+            len(i) != 2 or i[0] not in TYPES or not isinstance(i[1], str) or not i[1].strip()
+            for i in items
+        ):
+            raise ValueError('Réécriture invalide : v' + r['version'])
+        versions[r['version']]['items'] = items
+    return {**ledger, 'history': history}
 
 
 def published(name):
@@ -301,8 +329,11 @@ def make_sandbox(source, number, commit, ledger, pending, output, iteration=None
         'base_live_digest': digest(ledger),
         'base_live_version': ledger['live_version'],
         'changes': changes,
+        'rewrites': pending.get('rewrites', []),
     }
-    files = environment(files, 'sandbox', target, trial, build, ledger)
+    files = environment(
+        files, 'sandbox', target, trial, build, rewrite_history(ledger, candidate['rewrites'])
+    )
     files['candidate.json'] = json.dumps(candidate, ensure_ascii=True, indent=2).encode()
     files['LISEZ-MOI.txt'] = (
         f'DFT — Bac à sable v{trial}\nEssai technique : {build}\nProgression indépendante du live.\n'.encode()
@@ -354,7 +385,7 @@ def promote(archive, meta, ledger, version, title, confirmation, output):
     new_ledger = {
         'schema': 1,
         'live_version': version,
-        'history': [entry] + ledger['history'],
+        'history': [entry] + rewrite_history(ledger, candidate.get('rewrites', []))['history'],
         'included_change_ids': approved,
     }
     files = environment(files, 'live', version, version, 'live-' + version, new_ledger)

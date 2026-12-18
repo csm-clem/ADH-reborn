@@ -49,7 +49,7 @@ La promotion :
 4. Regroupe tous les changements en attente capturés dans cet essai dans **une seule entrée** du journal live. Les versions intermédiaires ne sont jamais ajoutées au journal public.
 5. Transfère via le compte FTPS restreint, sans suppression, puis vérifie en HTTPS la version, le registre et le reçu de promotion.
 
-Le reçu publié est `promotion-receipt.json`. Le registre `release-ledger.json` conserve les identifiants de changements déjà publiés. Les prochains builds les filtrent automatiquement : aucun doublon de publication. Après une promotion réussie, synchroniser ce registre dans le dépôt, retirer les identifiants publiés de `pending-changes.json` et préparer le prochain numéro candidat. Cela ne nécessite aucune permission GitHub en écriture dans les workflows.
+Le reçu publié est `promotion-receipt.json`. Le registre `release-ledger.json` conserve les identifiants de changements déjà publiés. Les prochains builds les filtrent automatiquement : aucun doublon de publication. Après une promotion réussie, synchroniser ce registre dans le dépôt, supprimer de `changes/` les fichiers des changements publiés et ceux de `changes/historique/`, puis préparer le prochain numéro candidat. Cela ne nécessite aucune permission GitHub en écriture dans les workflows.
 
 ## Journal des modifications
 

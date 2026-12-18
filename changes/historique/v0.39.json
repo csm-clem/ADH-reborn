@@ -1,0 +1,49 @@
+{
+  "version": "0.39",
+  "items": [
+    [
+      "event",
+      "L’Arcade arrive, avec son onglet : quatre modes par zones ou par cordes, en notes naturelles ou avec dièses et bémols, trois vies, combos et vies supplémentaires."
+    ],
+    [
+      "feature",
+      "Réinitialisation de la progression par instrument ou par accordage, avec confirmation explicite."
+    ],
+    [
+      "improvement",
+      "Arcade : même préparation qu’en Parcours, bonus de 50 points à cinq notes, retour aux Arcades depuis les résultats, statistiques sur la carte du manche, du rouge au vert selon votre temps moyen."
+    ],
+    [
+      "improvement",
+      "Manche plus lisible : cordes graves plus marquées, repères de touche brun foncé, cases de 40 px sur les manches longs, défilement seulement quand il le faut. Les roues de réponse restent rondes dans les deux orientations."
+    ],
+    [
+      "improvement",
+      "Un chapitre qui ne contient qu’un exercice l’ouvre directement."
+    ],
+    [
+      "improvement",
+      "Succès : vue détaillée par défaut, cinq cartes communes illustrées, cartes centrées sur le titre et la progression, célébration aux accents orange et corail."
+    ],
+    [
+      "improvement",
+      "Nouveaux dégradés des boutons, icônes de navigation arrondies au trait, transitions de lancement orange en Arcade et bleues en Parcours."
+    ],
+    [
+      "bug",
+      "Manche : centré quand il tient à l’écran, arrêté net après la case 24, sans étirement dans l’Arcade ; la pastille reste visible quand vous tournez l’écran."
+    ],
+    [
+      "bug",
+      "Sur ordinateur, partager un résultat télécharge une image ; sur mobile, si le partage échoue, le téléchargement est proposé."
+    ],
+    [
+      "bug",
+      "Immigrant Song : quatre mesures, un seul appel vocal et moins de sauts d’octave."
+    ],
+    [
+      "bug",
+      "Réglages : un trait discret sépare chaque réglage des sections Aide et Sauvegardes."
+    ]
+  ]
+}
