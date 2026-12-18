@@ -70,19 +70,15 @@
   min-width: var(--touch-size);
   padding: 0;
   border-radius: 50%;
-  border-color: var(--line);
+  border-color: var(--icon-line);
+  background: var(--icon-fill);
+  color: var(--ink);
   flex-shrink: 0;
 }
 .icon-button.on-dark {
   background: transparent;
-  border-color: #ffffff60;
+  border-color: var(--icon-on-dark-line);
   color: #fff;
-}
-.icon-button.accent,
-.icon-button.sound-toggle {
-  color: var(--purple);
-  border-color: var(--brand);
-  background: var(--purple-soft);
 }
 .text-button {
   background: transparent;
@@ -109,7 +105,6 @@
   opacity: 0.72;
 }
 .button:focus-visible,
-.icon-button:focus-visible,
 .text-button:focus-visible {
   outline: 3px solid var(--purple);
   outline-offset: 3px;
@@ -838,40 +833,38 @@ select:focus-visible {
   border-radius: 50%;
 }
 
-.hud-tools .icon-button,
-.icon-button.sound-toggle {
-  color: var(--ink);
-  border-color: transparent;
-  background: var(--surface);
-}
-
-/* ON = a pressed toggle (aria-pressed='true'), e.g. sound off. */
+/* Boutons-icônes (charte Le Compositeur, « Marque : hiérarchie », ligne Icône ; validé par Clément
+   le 18 déc. 2026). Repos : fond blanc, filet 1 px ardoise à 35 % (--icon-*, comme l'interrupteur
+   coupé). ON (aria-pressed) : couleur ON #f06b46, icône blanche. Survol : le filet passe à l'encre
+   (ON : double bordure 2 + 1). Focus : 3 px d'encre collés au bouton (ON : double bordure 2 + 3).
+   Appui : enfoncement et ombre intérieure, le fond ne change pas. Désactivé : gris de l'interrupteur,
+   ON comme OFF (l'icône barrée porte l'état). */
 .icon-button[aria-pressed='true'] {
-  color: var(--purple);
-  border-color: var(--pressed-border);
-  background: var(--purple-soft);
+  background: var(--icon-on);
+  border-color: var(--icon-on);
+  color: var(--icon-on-ink);
 }
-
-.icon-button:not([aria-pressed='true']) {
-  border-color: transparent;
-}
-.icon-button[aria-pressed='true']:not(:disabled) {
-  border-color: var(--pressed-border);
-}
-/* Disabled is one grey state, ON or OFF: the icon (e.g. a crossed speaker) carries the state. */
 .icon-button:disabled,
 .icon-button[aria-pressed='true']:disabled {
-  border-color: transparent;
+  background: var(--switch-disabled);
+  border-color: var(--switch-disabled-line);
+  color: var(--disabled-ink);
+  box-shadow: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .icon-button:hover:not(:disabled) {
+  .icon-button:hover:not(:disabled):not(:active) {
     border-color: var(--ink);
+    box-shadow: 0 0 0 2px var(--switch-gap);
   }
-  .icon-button[aria-pressed='true']:hover:not(:disabled) {
-    border-color: var(--brand);
+  .icon-button[aria-pressed='true']:hover:not(:disabled):not(:active) {
+    border-color: var(--icon-on);
+    box-shadow:
+      0 0 0 2px var(--switch-gap),
+      0 0 0 3px var(--icon-on);
   }
-  .icon-button.on-dark:hover:not(:disabled) {
+  .icon-button.on-dark:hover:not(:disabled):not(:active) {
     border-color: #fff;
+    box-shadow: none;
   }
   .button.quiet-button:hover:not(:disabled),
   .button.quiet:hover:not(:disabled) {
@@ -883,32 +876,47 @@ select:focus-visible {
 }
 .icon-button[data-demo-state='hover']:not(:disabled) {
   border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--switch-gap);
 }
 .icon-button[aria-pressed='true'][data-demo-state='hover']:not(:disabled) {
-  border-color: var(--brand);
+  border-color: var(--icon-on);
+  box-shadow:
+    0 0 0 2px var(--switch-gap),
+    0 0 0 3px var(--icon-on);
 }
 .icon-button.on-dark[data-demo-state='hover']:not(:disabled) {
   border-color: #fff;
+  box-shadow: none;
+}
+.icon-button:focus-visible,
+.icon-button[data-demo-state='focus'] {
+  outline: 0;
+  border-color: var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    0 0 0 2px var(--switch-gap);
+}
+.icon-button[aria-pressed='true']:is(:focus-visible, [data-demo-state='focus']) {
+  border-color: var(--icon-on);
+  box-shadow:
+    0 0 0 2px var(--switch-gap),
+    0 0 0 5px var(--icon-on);
+}
+.icon-button.on-dark:is(:focus-visible, [data-demo-state='focus']) {
+  border-color: #fff;
+  box-shadow: inset 0 0 0 2px #fff;
 }
 
 /* Press: the button sinks in, instantly, and springs back on release. */
 .icon-button:active:not(:disabled),
 .icon-button[data-demo-state='active']:not(:disabled) {
   transform: scale(var(--press-scale-round));
-  background: var(--press-fill);
-  border-color: var(--ink);
-  box-shadow: var(--press-shadow);
+  box-shadow: var(--switch-press);
   transition-duration: var(--motion-press-in);
-}
-.icon-button[aria-pressed='true']:active:not(:disabled),
-.icon-button[aria-pressed='true'][data-demo-state='active']:not(:disabled) {
-  background: var(--pressed-press-fill);
-  border-color: var(--brand);
 }
 .icon-button.on-dark:active:not(:disabled),
 .icon-button.on-dark[data-demo-state='active']:not(:disabled) {
   background: #ffffff26;
-  border-color: #fff;
   box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.45);
 }
 .button:active:not(:disabled),
@@ -954,8 +962,7 @@ select:focus-visible {
 .button.quiet-button[data-demo-state='hover']:not(:disabled) {
   border-color: var(--ink);
 }
-.button[data-demo-state='focus'],
-.icon-button[data-demo-state='focus'] {
+.button[data-demo-state='focus'] {
   outline: 3px solid var(--purple);
   outline-offset: 3px;
 }

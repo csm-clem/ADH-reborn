@@ -756,9 +756,6 @@ p {
 .game-header {
   flex-wrap: nowrap;
 }
-.sound-toggle:focus-visible {
-  outline-color: var(--ink);
-}
 
 .zone-hero {
   background: #f1f3f5;
