@@ -1,5 +1,7 @@
 # Composants partagés de Daily Fretboard Trainer
 
+Ce document traduit la charte de Le Compositeur pour le code (lien et règle dans `AGENTS.md`). En cas d'écart, la charte l'emporte : on corrige ce document et le code.
+
 ## Contrat de styles
 
 Le point d’entrée unique est `ui.css`. Il déclare l’ordre des couches avant leurs imports :
