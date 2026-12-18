@@ -1,7 +1,8 @@
 # Critère V1-13 (csm-clem/dft-roadmap#13) : balayage des écrans principaux, dans les 4 apparences et
 # 3 formats (320×568, 390×844, 844×390), avec « animations réduites » demandé par le système.
 # - aucune commande sous 44×44 px (zone de toucher ::before comprise ; exception : boutons des cartes
-#   à collectionner à 40 px, et cases du manche, doublées par « Répondre avec des boutons ») ;
+#   à collectionner à 40 px, cases du manche, doublées par « Répondre avec des boutons », et cases de
+#   cette grille à 40 px sur petit téléphone, 38 px en 568×320, vérifiées par position-grid.py) ;
 # - aucun défilement horizontal ;
 # - aucune animation de plus de 200 ms ni en boucle ;
 # - en 390×844 : Tab atteint les commandes avec un anneau visible et fait le tour sans piège ;
@@ -20,7 +21,8 @@ for(const e of document.querySelectorAll(sel)){if(!vis(e)||e.matches('#main-cont
  const r=e.getBoundingClientRect();let w=r.width,h=r.height;
  const lab=e.closest('label')||(e.id&&document.querySelector(`label[for="${e.id}"]`));if(lab){const l=lab.getBoundingClientRect();w=Math.max(w,l.width);h=Math.max(h,l.height)}
  const b=getComputedStyle(e,'::before');if(b.content!=='none'&&b.position==='absolute'){const n=v=>Math.max(0,-parseFloat(v)||0);h+=n(b.top)+n(b.bottom);w+=n(b.left)+n(b.right)}
- if(h<43.5||w<43.5)small.push(`${(e.getAttribute('aria-label')||e.textContent).trim().replace(/\\s+/g,' ').slice(0,40)} ${Math.round(w)}×${Math.round(h)}`)}
+ const min=e.closest('.position-grid')?37.5:43.5;
+ if(h<min||w<min)small.push(`${(e.getAttribute('aria-label')||e.textContent).trim().replace(/\\s+/g,' ').slice(0,40)} ${Math.round(w)}×${Math.round(h)}`)}
 return {small,over:Math.max(document.scrollingElement.scrollWidth,document.body.scrollWidth)-innerWidth}}"""
 ANIM = """()=>document.getAnimations().filter(a=>a.playState==='running').map(a=>{const t=a.effect.getComputedTiming();return `${a.animationName||a.transitionProperty||'js'} ${t.duration} ${t.iterations}`}).filter((a,i,all)=>/Infinity$/.test(a)||+a.split(' ')[1]>200)"""
 FOCUS = """()=>{const e=document.activeElement;if(!e||e===document.body)return null;const s=getComputedStyle(e);
