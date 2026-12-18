@@ -279,18 +279,46 @@ Instrument sans tête (guitare 8 cordes) : l'étape « tête » est sautée et l
 
 ## Procédure
 
-Trois validations de Clément : le dessin, le scénario, le rendu. Rien n'est commité avant la troisième.
+Trois validations de Clément : le dessin, la préproduction, le rendu. Rien n'est codé dans l'appli ni commité avant la troisième. Source : le protocole d'animation pédagogique validé par Clément (17 et 18 décembre 2026), qui reprend le fil de la basse 4 cordes.
 
-1. **Cadrer.** Écrire le scénario en étapes numérotées. Recenser les termes techniques et vérifier qu'ils sont dans le glossaire.
-2. **Analyser la photo.** Fond (blanc ou transparent), angle du manche, logos, pièces coupées par le cadre, type de touche, frettes droites ou en éventail, repères centrés ou décalés.
-3. **Vectoriser** avec `tools/anatomy/` (section Vectorisation).
-4. **Publier la page de validation du dessin**, se relire au zoom ×7. **Validation 1 : dessin.**
-5. **Écrire les données de l'instrument** ; vérifier sur une capture que surbrillances et pastilles tombent pile.
-6. **Faire tourner le scénario** dans un aperçu à trois cadres (téléphone portrait, téléphone paysage, grand écran), qui s'ajustent au redimensionnement. **Validation 2 : scénario et textes.**
-7. **Itérer sur l'aperçu seul**, sans commit, sans tests, sans CI ; une capture suffit. Demander à Clément de regrouper ses retours.
-8. **Mesurer la performance** avant chaque aperçu montré.
-9. **Validation 3 : rendu.** Puis une seule passe d'intégration : code, tests (`tests/anatomy.test.mjs`), recette navigateur `ANATOMY_INSTRUMENTS=<id> python3 tools/qa/anatomy.py` (portrait, paysage, bureau, mouvement réduit, scène immobile, rien ne dépasse), cohérence UI, formatage, commit, PR vers `sandbox/dft`, CI. Une PR par instrument, fusionnées une par une.
-10. **Essai réel** sur le lab : Moto g35 et iPhone 15.
+### Phase 1 : le brief
+
+1. **Écrire le brief** en étapes numérotées : chaque étape est un mouvement de caméra, une surbrillance avec sa phrase courte, ou un bouton qui apparaît ; puis les questions.
+2. **Préciser le cadre** : animation pédagogique interactive dans l'appli, pas une vidéo.
+3. **Tracer le parcours de l'élève** : ce qu'il a vu avant (premier lancement, visite de l'interface, « Votre instrument », découvertes, tutoriels, autres animations) et ce qui l'attend après. Ce qui est déjà expliqué se rappelle en une demi-phrase ; tout le reste s'explique, une notion par étape. Au Niveau 0, aucune étape ne suppose un savoir qu'on n'a pas donné.
+4. **Recenser les termes techniques** de chaque étape, vérifier qu'ils sont dans `docs/GLOSSAIRE.md`, et ranger les notions pour que chacune s'appuie sur la précédente.
+
+### Phase 2 : le dessin (validation 1)
+
+5. **Partir de l'existant** : réutiliser tout élément déjà vectorisé (dessin de l'instrument, pièces de `anatomy-<id>.js`) au lieu de revectoriser la même image. Pour un nouvel instrument : analyser la photo (fond, angle du manche, logos, pièces coupées, type de touche, frettes droites ou en éventail, repères), vectoriser avec `tools/anatomy/` (section Vectorisation), puis écrire ses données et vérifier sur une capture que surbrillances et pastilles tombent pile.
+6. **Publier la page de validation des seuls éléments nouveaux**, se relire au zoom ×7. **Validation 1 : dessin.** Sautée si l'animation n'ajoute aucun élément dessiné.
+
+### Phase 3 : la préproduction (validation 2)
+
+7. **Écrire le dossier de préproduction**, selon la procédure de préproduction de la bibliothèque de vocabulaire vidéo de Clément :
+   - **Intention** : objectif pédagogique, élève visé, message, ton, format, références, critère de réussite.
+   - **Séquencier** : un moment par ligne, avec son texte affiché (une phrase, deux au plus, 3 lignes au plus sur téléphone).
+   - **Découpage technique** : un plan par ligne, en colonnes Plan, Début–fin, Ce qu'on voit, Cadrage, Mouvement et effet, Transition, Son, Intention.
+   - **Mouvement** : uniquement le vocabulaire maison de la charte Le Compositeur (§6 Mouvement), nommé avec les termes de la bibliothèque ; durées et courbes par défaut de la charte, tempo fixé dans le dossier. Aucun effet hors univers sans l'accord de Clément.
+   - **Statut** de chaque élément : validé, proposé ou à trancher.
+   - **Questions** : ce qui surbrille, la consigne, les choix, la phrase après une bonne réponse, l'aide après une erreur.
+8. **Écrire pour l'élève** : ton engageant et adulte, au vouvoiement. Un mot nouveau s'introduit dans une phrase naturelle, le mot en couleur, jamais sous la forme « Terme : définition ». Une fois expliqué, on emploie toujours le terme officiel.
+9. **Retirer les textes inutiles** : rien qui décrit ce que l'élève voit déjà ou ce qu'il doit évidemment faire.
+10. **Validation 2** : Clément valide l'intention, le séquencier, le découpage et les textes sur document, avant tout aperçu.
+
+### Phase 4 : le rendu (validation 3)
+
+11. **Montrer d'abord les images fixes** : une image clé par plan du découpage, capturée dans le vrai moteur, puis le storyboard ; l'animatique (images calées sur le son) seulement si le rythme est en doute. **Puis monter l'aperçu dans le vrai moteur** (`anatomy-engine.js`), en trois cadres (téléphone portrait, téléphone paysage, grand écran) qui suivent le redimensionnement. Les ajouts au moteur se font dans le moteur commun.
+12. **Passer la liste de contrôle** ci-dessous.
+13. **Faire une capture par mode d'apparence** (Atelier, Studio nuit, Inclusif-contrasté, Papier).
+14. **Mesurer la performance** avant chaque aperçu montré.
+15. **Itérer sur l'aperçu seul**, sans commit, sans tests, sans CI ; Clément regroupe ses retours en un message par tour. **Validation 3 : rendu.**
+
+### Phase 5 : l'intégration
+
+16. **Une seule passe** : code, tests (`tests/anatomy.test.mjs`), recette navigateur `ANATOMY_INSTRUMENTS=<id> python3 tools/qa/anatomy.py` (portrait, paysage, bureau, mouvement réduit, scène immobile, rien ne dépasse), cohérence UI, formatage, un fichier `changes/<identifiant>.json`, commit, PR vers `sandbox/dft`, CI. Une PR par animation, fusionnées une par une.
+17. **Essai réel** sur le lab : Moto g35 et iPhone 15. Une animation qui saccade sur le g35 n'est pas finie.
+18. **Reporter chaque nouvelle correction de Clément** dans ce fichier, pour qu'aucune animation suivante ne la refasse.
 
 Ordre des instruments : guitare 6 cordes, basses 5 et 6 cordes, guitares 7 et 8 cordes. Intégrés : guitare 6 cordes, basse 5 cordes, basse 6 cordes, guitare 7 cordes, guitare 8 cordes.
 
