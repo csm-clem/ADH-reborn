@@ -18,6 +18,113 @@ const ELEMENTS = [
   option('nut', 'Sillet'),
 ];
 /**
+ * « Où poser les doigts » (Niveau 0, instruments dessinés) : animation sur le dessin, qui finit en
+ * diagramme du manche, puis quatre questions sur ce diagramme. Scénario validé par Clément le
+ * 17 déc. 2026. Après une erreur, la question revient sur l'exemple suivant (examples).
+ */
+function fingersPages(profile) {
+  const instrument = profile.instrumentId,
+    n = profile.tuning.length,
+    k = v => Math.max(1, Math.min(n, v)),
+    other = v => (v < n ? v + 1 : v - 1),
+    place = (s, c) => `Corde ${s} · ${c ? 'case ' + c : 'à vide'}`,
+    base = { instrument, kind: 'diagram', frame: 'start', tuning: profile.tuning };
+  const page = (id, title, examples) => ({
+    id,
+    title,
+    text: '',
+    visual: 'anatomy',
+    anatomy: { ...base, examples, ...examples[0].show },
+    quiz: choice(examples[0].answer, examples[0].choices),
+  });
+  const example = (dots, answer, choices, good, help) => ({
+    answer,
+    choices,
+    show: { dots, good, help },
+  });
+  const where = [
+    [3, 2],
+    [2, 4],
+    [5, 1],
+  ].map(([a, c]) => {
+    const s = k(a),
+      near = c < 5 ? c + 1 : c - 1;
+    return example(
+      [[s, c]],
+      `${s}-${c}`,
+      [
+        option(`${s}-${c}`, place(s, c)),
+        option(`${other(s)}-${c}`, place(other(s), c)),
+        option(`${s}-${near}`, place(s, near)),
+      ],
+      'Exact : la corde d’abord, la case ensuite.',
+      'Comptez la corde depuis le haut, puis la case depuis le sillet.',
+    );
+  });
+  const open = [5, 3, 2].map(a => {
+    const s = k(a);
+    return example(
+      [[s, 0]],
+      'open',
+      [
+        option('open', `Corde ${s} à vide`),
+        option('one', `Corde ${s} · case 1`),
+        option('other', `Corde ${other(s)} à vide`),
+      ],
+      'Oui : c’est une note à vide. La corde vibre depuis le sillet, aucun doigt n’appuie.',
+      'Sur le sillet, on n’appuie nulle part.',
+    );
+  });
+  const kind = [
+    [2, 1],
+    [4, 0],
+    [3, 3],
+    [1, 0],
+  ].map(([a, c]) =>
+    example(
+      [[k(a), c]],
+      c ? 'fretted' : 'open',
+      [option('open', 'À vide'), option('fretted', 'Frettée')],
+      c
+        ? `Un doigt appuie sur la case ${c}, c’est donc une note frettée.`
+        : 'À vide : la pastille est sur le sillet, aucun doigt.',
+      'Un doigt sur une case : la note est frettée.',
+    ),
+  );
+  const pitch = [
+    [3, 1, 4],
+    [3, 4, 1],
+    [2, 2, 5],
+  ].map(([a, c1, c2]) => {
+    const higher = c2 > c1 ? '2' : '1';
+    return example(
+      [
+        [k(a), c1, '1'],
+        [k(a), c2, '2'],
+      ],
+      higher,
+      [option('1', 'Pastille 1'), option('2', 'Pastille 2')],
+      `La ${higher} : plus loin du sillet, plus aiguë.`,
+      'Écoutez-les l’une après l’autre : la plus haute est la plus aiguë.',
+    );
+  });
+  return [
+    {
+      id: 'fingers-tour',
+      title: 'Où poser les doigts',
+      text: '',
+      visual: 'anatomy-tour',
+      instrument,
+      anatomy: { instrument, tour: 'fingers', tuning: profile.tuning },
+    },
+    page('fingers-where', 'Quelle est la position de cette pastille ?', where),
+    page('fingers-open', 'Comment jouer cette note ?', open),
+    page('fingers-kind', 'Note à vide ou note frettée ?', kind),
+    page('fingers-pitch', 'Laquelle est la plus aiguë ?', pitch),
+  ];
+}
+
+/**
  * Instruments dessinés (anatomy-instruments.js) : visite animée de l'instrument, puis une question
  * par élément (moteur : anatomy-engine.js).
  */
@@ -173,87 +280,95 @@ export function betaCourses(profile, catalog, notation = 'international') {
     at(profile, n - 1, 2),
     at(profile, Math.min(1, n - 1), 3),
   ];
-  add(
-    'gd-02',
-    'Le diagramme du manche',
-    'Lire une corde et une case ; distinguer les repères de touche des notes.',
-    [
-      {
-        id: 'link',
-        title: 'Votre manche, en dessin',
-        text: 'Même corde en couleur. Le dessin commence au sillet, à gauche.',
-        visual: 'instrument-link',
-        photo: true,
-        points: [at(profile, n - 1, 0)],
-        showNames: false,
-      },
-      ...(reentrant
-        ? [
-            {
-              id: 'reentrant',
-              title: 'Les numéros suivent les cordes',
-              text: 'Cet accordage ne va pas toujours du grave vers l’aigu. Gardez les numéros : la corde 1 reste en haut.',
-              visual: 'neck',
-              points: [],
-              showNames: false,
-            },
-          ]
-        : []),
-      {
-        id: 'address',
-        title: 'Une corde + une case = une position',
-        text: `Exemple : corde ${n}, case 2.`,
-        visual: 'neck',
-        points: [pressed],
-        showNames: false,
-      },
-      ...coordinates.map((target, i) => ({
-        id: 'coordinate-' + i,
-        title: `Corde ${n - target.string} · ${target.fret ? 'case ' + target.fret : 'à vide'}`,
-        text: 'Touchez cette position sur le dessin.',
-        visual: 'neck',
-        points: [],
-        quiz: { kind: 'position', target },
-      })),
-      {
-        id: 'markers',
-        title: 'Un repère n’est pas une note',
-        text: 'Le repère de touche aide à compter les cases. La pastille est posée sur une corde.',
-        visual: 'markers',
-        points: [pressed],
-      },
-      {
-        id: 'markers-check',
-        title: 'Quel point indique la note ?',
-        text: 'Le petit repère reste fixe entre les cordes.',
-        visual: 'markers',
-        points: [pressed],
-        quiz: choice('note', [
-          option('inlay', 'Le repère de touche'),
-          option('note', 'La pastille sur la corde'),
-        ]),
-      },
-      {
-        id: 'higher',
-        title: 'Vers les numéros de case plus grands : plus aigu',
-        text: 'Suivez la même corde vers la droite.',
-        visual: 'direction',
-        points: [at(profile, 0, 1), at(profile, 0, 4)],
-      },
-      {
-        id: 'higher-check',
-        title: 'Sur cette corde, vers où est-ce plus aigu ?',
-        text: 'Regardez les numéros des cases.',
-        visual: 'neck',
-        points: [at(profile, 1, 2)],
-        showNames: false,
-        quiz: choice('right', [
-          option('left', '← Vers le sillet'),
-          option('right', 'Vers les numéros plus grands →'),
-        ]),
-      },
-    ],
-  );
+  if (drawn)
+    add(
+      'gd-02',
+      'Où poser les doigts',
+      'Note à vide, note frettée, position de note, aigu et grave, diagramme du manche.',
+      fingersPages(profile),
+    );
+  else
+    add(
+      'gd-02',
+      'Le diagramme du manche',
+      'Lire une corde et une case ; distinguer les repères de touche des notes.',
+      [
+        {
+          id: 'link',
+          title: 'Votre manche, en dessin',
+          text: 'Même corde en couleur. Le dessin commence au sillet, à gauche.',
+          visual: 'instrument-link',
+          photo: true,
+          points: [at(profile, n - 1, 0)],
+          showNames: false,
+        },
+        ...(reentrant
+          ? [
+              {
+                id: 'reentrant',
+                title: 'Les numéros suivent les cordes',
+                text: 'Cet accordage ne va pas toujours du grave vers l’aigu. Gardez les numéros : la corde 1 reste en haut.',
+                visual: 'neck',
+                points: [],
+                showNames: false,
+              },
+            ]
+          : []),
+        {
+          id: 'address',
+          title: 'Une corde + une case = une position',
+          text: `Exemple : corde ${n}, case 2.`,
+          visual: 'neck',
+          points: [pressed],
+          showNames: false,
+        },
+        ...coordinates.map((target, i) => ({
+          id: 'coordinate-' + i,
+          title: `Corde ${n - target.string} · ${target.fret ? 'case ' + target.fret : 'à vide'}`,
+          text: 'Touchez cette position sur le dessin.',
+          visual: 'neck',
+          points: [],
+          quiz: { kind: 'position', target },
+        })),
+        {
+          id: 'markers',
+          title: 'Un repère n’est pas une note',
+          text: 'Le repère de touche aide à compter les cases. La pastille est posée sur une corde.',
+          visual: 'markers',
+          points: [pressed],
+        },
+        {
+          id: 'markers-check',
+          title: 'Quel point indique la note ?',
+          text: 'Le petit repère reste fixe entre les cordes.',
+          visual: 'markers',
+          points: [pressed],
+          quiz: choice('note', [
+            option('inlay', 'Le repère de touche'),
+            option('note', 'La pastille sur la corde'),
+          ]),
+        },
+        {
+          id: 'higher',
+          title: 'Vers les numéros de case plus grands : plus aigu',
+          text: 'Suivez la même corde vers la droite.',
+          visual: 'direction',
+          points: [at(profile, 0, 1), at(profile, 0, 4)],
+        },
+        {
+          id: 'higher-check',
+          title: 'Sur cette corde, vers où est-ce plus aigu ?',
+          text: 'Regardez les numéros des cases.',
+          visual: 'neck',
+          points: [at(profile, 1, 2)],
+          showNames: false,
+          quiz: choice('right', [
+            option('left', '← Vers le sillet'),
+            option('right', 'Vers les numéros plus grands →'),
+          ]),
+        },
+      ],
+    );
   const altered = profile.tuning.find(m => !isNatural(m));
   add('gd-03', 'Les noms des notes', 'Reconnaître votre notation et votre accordage.', [
     {
@@ -670,6 +785,12 @@ export function coursePage(course, record) {
     if (course.pairs.length === 1 && variant % 2) p.visual = 'pitch-cards';
   }
   if (p.anatomy?.answers) p.quiz.answer = p.anatomy.answers[variant % p.anatomy.answers.length];
+  if (p.anatomy?.examples) {
+    const ex = p.anatomy.examples[variant % p.anatomy.examples.length];
+    Object.assign(p.anatomy, ex.show);
+    p.quiz.answer = ex.answer;
+    p.quiz.choices = structuredClone(ex.choices);
+  }
   if (p.quiz.kind === 'choice' && variant % 2) p.quiz.choices.reverse();
   if (p.visual === 'note-cycle') p.cycleOffset = variant;
   if (p.visual === 'pitch-cards' && variant % 2) {

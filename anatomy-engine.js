@@ -62,8 +62,37 @@ export const DEFAULT_TOUR = [
   { show: 'twelve', frame: 'twelve' },
   { show: 'end' },
 ];
+/**
+ * Animation « Où poser les doigts » (Niveau 0, après « Votre instrument ») : note à vide, note
+ * frettée, pastille, position, aigu et grave, puis le dessin devient le diagramme du manche.
+ * Scénario validé par Clément le 17 déc. 2026 (doc « Protocole d'animation pédagogique… »).
+ * Cordes : 'lowest' = la plus grave ; un nombre au-delà du nombre de cordes est ramené dedans.
+ */
+export const FINGERS_TOUR = [
+  { show: 'resume' },
+  { show: 'openString', frame: 'start', string: 'lowest' },
+  { show: 'fretted', string: 'lowest', cell: 3 },
+  { show: 'dot' },
+  { show: 'countStrings', string: 2 },
+  { show: 'countCells', cell: 3 },
+  { show: 'position', string: 2, cell: 3 },
+  { show: 'slide', string: 4, cell: 3, caption: 'otherString' },
+  { show: 'slide', string: 'second', cell: 0, caption: 'openPosition' },
+  { show: 'climb', string: 1, to: 5 },
+  { show: 'extremes' },
+  { show: 'diagram' },
+];
+/** Scénarios disponibles : page.anatomy.tour choisit le sien (par défaut, la visite). */
+export const TOURS = { instrument: null, fingers: FINGERS_TOUR };
 
 const line = ([a, b], x) => a * x + b;
+/** Corde d'un scénario : 'lowest' = la plus grave, 'second' = l'avant-dernière, sinon ramenée. */
+const stringOf = (inst, v) =>
+  v === 'lowest'
+    ? inst.strings
+    : v === 'second'
+      ? inst.strings - 1
+      : Math.max(1, Math.min(inst.strings, v));
 const list = cells =>
   cells.length > 1 ? cells.slice(0, -1).join(', ') + ' et ' + cells.at(-1) : String(cells[0]);
 /**
@@ -164,6 +193,26 @@ export function prepareInstrument(data) {
       },
       end: { text: `Voilà votre ${short}. À vous de repérer ces éléments !` },
       missing: { text: `Le dessin de la ${short} n’a pas pu être chargé.` },
+      // « Où poser les doigts » : une phrase par étape, le mot nouveau entre ** (en couleur).
+      fingers: {
+        resume: `Voici votre ${short}, telle que vous la voyez en la prenant en mains.`,
+        openString: 'On l’a vu : une corde jouée sans appuyer fait sonner une **note à vide**.',
+        fretted:
+          'Appuyez avec un doigt dans une case et la même corde donne une autre note. C’est une **note frettée**.',
+        dot: 'Ce rond montre où poser le doigt : dans ce jeu c’est une **pastille**. Placez votre doigt dans la case, tout près de la frette du côté du corps.',
+        countStrings:
+          'Pour situer une note, deux repères suffisent.\nD’abord la corde : 1, 2, on compte depuis le haut.',
+        countCells: 'Puis la case : 1, 2, 3, on compte depuis le sillet.',
+        position: (k, c) =>
+          `Corde ${k}, case ${c} : ce point précis du manche s’appelle une **position de note**.`,
+        otherString: () => 'Même case, autre corde : autre position, autre note.',
+        openPosition: k => `Une note à vide a aussi sa position : corde ${k}, à vide.`,
+        climb:
+          'Écoutez : à chaque case vers le corps, la note monte. Une note plus haute est plus **aiguë** ; une note plus basse, plus **grave**.',
+        extremes: `D’une corde à l’autre, même logique : la corde ${n}, la plus épaisse, est la plus grave ; la corde 1, la plus fine, la plus aiguë.`,
+        diagram:
+          'Dans les exercices, votre manche se présente ainsi, épuré : c’est le **diagramme du manche**. Mêmes cordes, mêmes cases, même sens : il se lit exactement pareil.',
+      },
       ...data.captions,
     };
   const [x0, , x1] = data.bounds;
@@ -181,6 +230,7 @@ export function prepareInstrument(data) {
     frames,
     captions,
     tour: (data.tour || DEFAULT_TOUR).filter(s => !(s.show === 'parts' && !s.parts.length)),
+    tours: { ...TOURS, ...data.tours },
     rasters: (data.rasters || [1024, 2048, 4096]).map(width => ({
       width,
       src: `./instruments/${data.id}-anatomy-${width}.webp`,
@@ -231,6 +281,7 @@ export function anatomyRecall(page) {
   const t = anatomyTarget(page),
     C = instrumentOf(page).captions,
     topic = page.anatomy?.recall;
+  if (page.anatomy?.good) return { text: page.anatomy.good };
   if (topic === 'stringNumbers') return { title: `Corde ${t.value}`, text: C.stringNumbers.text };
   if (topic === 'cellNumbers') return { title: `Case ${t.value}`, text: C.cellNumbers.text };
   if (t.kind === 'part') return C[t.value];
@@ -255,15 +306,23 @@ export function anatomyMarkup(page) {
     t = anatomyTarget(page),
     inst = instrumentOf(page),
     key = `anatomy-${page.id}-${page.variant || 0}`,
+    a = page.anatomy || {},
+    tourName = a.tour && inst.tours[a.tour] ? a.tour : 'instrument',
     label = tour
-      ? `Animation : la ${inst.short}, puis chacune de ses parties en surbrillance.`
-      : `La ${inst.short}, avec un élément en surbrillance.`;
+      ? tourName === 'fingers'
+        ? `Animation : où poser les doigts sur le manche de la ${inst.short}.`
+        : `Animation : la ${inst.short}, puis chacune de ses parties en surbrillance.`
+      : t.kind === 'diagram'
+        ? 'Le diagramme du manche, avec des pastilles.'
+        : `La ${inst.short}, avec un élément en surbrillance.`,
+    // Pastilles d'une question sur le diagramme du manche : [corde, case, texte éventuel].
+    extra = `data-anatomy-tour="${esc(tourName)}" data-anatomy-dots="${esc(JSON.stringify(a.dots || []))}" data-anatomy-tuning="${esc(JSON.stringify(a.tuning || []))}"`;
   // Pause/lecture et bascule « ×2 » : deux boutons ronds côte à côte, sous la scène.
   // « Passer » et « Revoir » vivent dans la barre de navigation (anatomyNavigation).
   const controls = tour
     ? `<p class="anatomy-caption" aria-live="polite"></p><div class="anatomy-controls"><button type="button" class="icon-button" data-anatomy-action="pause" aria-label="Mettre en pause">${icon('pause')}</button><button type="button" class="icon-button anatomy-speed" data-anatomy-speed aria-pressed="false" aria-label="Vitesse double" title="Vitesse double">×2</button></div>`
     : '';
-  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-instrument="${esc(inst.id)}" data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}" data-anatomy-variant="${esc(page.variant || 0)}"><div class="anatomy-stage"><svg class="anatomy-svg anatomy-art-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" aria-hidden="true"><g class="anatomy-camera"><g class="anatomy-art"></g></g></svg><canvas class="anatomy-raster" aria-hidden="true"></canvas><svg class="anatomy-svg anatomy-fx" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="anatomy-hl-grad" x1=".933" y1=".75" x2=".067" y2=".25"><stop class="anatomy-hl-from" offset="0"/><stop class="anatomy-hl-to" offset="1"/></linearGradient></defs><g class="anatomy-camera"><g class="anatomy-overlay"></g><g class="anatomy-labels"></g></g></svg>${tour ? '<div class="anatomy-progress"></div>' : ''}</div>${controls}</div>`;
+  return `<div class="anatomy${tour ? ' is-tour' : ''}" data-view-key="${esc(key)}" data-children-owned data-anatomy-instrument="${esc(inst.id)}" data-anatomy-mode="${tour ? 'tour' : 'quiz'}" data-anatomy-frame="${esc(t.frame)}" data-anatomy-kind="${esc(t.kind || '')}" data-anatomy-value="${esc(t.value ?? '')}" data-anatomy-variant="${esc(page.variant || 0)}" ${extra}><div class="anatomy-stage"><svg class="anatomy-svg anatomy-art-svg" viewBox="0 0 ${VIEW.width} ${VIEW.height}" aria-hidden="true"><g class="anatomy-camera"><g class="anatomy-art"></g></g></svg><canvas class="anatomy-raster" aria-hidden="true"></canvas><svg class="anatomy-svg anatomy-fx" viewBox="0 0 ${VIEW.width} ${VIEW.height}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="anatomy-hl-grad" x1=".933" y1=".75" x2=".067" y2=".25"><stop class="anatomy-hl-from" offset="0"/><stop class="anatomy-hl-to" offset="1"/></linearGradient></defs><g class="anatomy-camera"><g class="anatomy-diagram"></g><g class="anatomy-overlay"></g><g class="anatomy-dots"></g><g class="anatomy-labels"></g></g></svg>${tour ? '<div class="anatomy-progress"></div>' : ''}</div>${controls}</div>`;
 }
 
 // Par instrument : le dessin, téléchargé une fois, puis analysé une fois (vectorNodes).
@@ -363,6 +422,13 @@ const READ = 1000;
  * Étapes du scénario (step.show). Durées et courbes validées sur la basse : un nouvel instrument
  * ne les change pas, il choisit seulement quoi montrer.
  */
+/** Corde et case (le sillet pour une note à vide) surbrillent ensemble. */
+function crossing(scene, k, c) {
+  scene.highlight('string', k);
+  if (c) scene.highlight('cell', c);
+  else scene.highlight('nut', 0);
+}
+
 const TOUR_STEPS = {
   // Apparition, corps à gauche : zoom avant continu, sans temps mort, jusqu'à la rotation.
   async intro(gen) {
@@ -469,6 +535,186 @@ const TOUR_STEPS = {
     this.cellChip(this.inst.twelve);
     await this.step(gen, this.inst.captions.twelve, 3600 + READ);
   },
+  // ---- « Où poser les doigts » (FINGERS_TOUR) ----
+  // L'instrument entier : il apparaît en fondu (1,2 s) pendant un zoom lent et continu, parti de
+  // loin, qui s'achève sur le cadrage où la visite l'a laissé (tête à gauche, corde 1 en haut).
+  // On le voit en entier du début à la fin.
+  async resume(gen) {
+    const to = this.whole(180),
+      from = { ...to, z: to.z * 0.55 },
+      total = 4000 + READ;
+    this.setArtOpacity(0);
+    this.setCamera(from);
+    this.say(this.lines.resume);
+    await this.tween(
+      total,
+      t => {
+        this.setArtOpacity(Math.min(1, (t * total) / 1200));
+        this.setCamera(mixCamera(from, to, 1 - (1 - t) ** 2));
+      },
+      gen,
+      t => t,
+    );
+  },
+  // Zoom sur les cases 0 à 5 ; la corde la plus grave surbrille sans sonner puis s'éteint, et
+  // la pastille de cette corde se pose sur le sillet : elle sonne à vide.
+  async openString(gen, { frame, string }) {
+    const k = this.stringOf(string);
+    await this.moveCamera(fit(this.inst.frames[frame]), 1500, gen);
+    this.clear();
+    this.say(this.lines.openString);
+    this.highlight('string', k);
+    await this.wait(1600, gen);
+    await this.fadeOut('overlay', 300, gen);
+    this.dot = this.placeDot(k, 0);
+    this.sound(k, 0);
+    await this.wait(1800 + READ, gen);
+  },
+  // La pastille à vide disparaît, une autre se pose sur la case et sonne (sans alternance).
+  async fretted(gen, { string, cell }) {
+    const k = this.stringOf(string);
+    this.say(this.lines.fretted);
+    this.dropDot(this.dot);
+    this.dot = this.placeDot(k, cell);
+    this.sound(k, cell);
+    await this.wait(1400 + READ, gen);
+  },
+  // La pastille pulse deux fois, comme une surbrillance de la visite : son fond part en onde.
+  async dot(gen) {
+    this.say(this.lines.dot);
+    await this.wait(300, gen);
+    for (let i = 0; i < 2; i++) {
+      this.rippleDot(this.dot);
+      await this.wait(1300, gen);
+    }
+    await this.wait(2600 + READ, gen);
+  },
+  // La corde : les numéros 1, 2… s'allument devant les cordes, puis la corde surbrille.
+  async countStrings(gen, { string }) {
+    const k = this.stringOf(string);
+    this.say(this.lines.countStrings);
+    await this.fadeDots(gen);
+    this.counted = { strings: {}, cells: {} };
+    for (let n = 1; n <= k; n++) {
+      this.counted.strings[n] = this.stringChip(n).parentNode;
+      await this.wait(450, gen);
+    }
+    this.highlight('string', k);
+    await this.wait(2600 + READ, gen);
+  },
+  // Puis la case : les numéros 1, 2, 3 s'allument au-dessus des cases (ceux des cordes restent).
+  async countCells(gen, { cell }) {
+    this.say(this.lines.countCells);
+    this.clear('overlay');
+    for (let c = 1; c <= cell; c++) {
+      this.counted.cells[c] = this.cellChip(c);
+      await this.wait(380, gen);
+    }
+    this.highlight('cell', cell);
+    await this.wait(2400 + READ, gen);
+  },
+  // Seuls restent les numéros de la corde 2 et de la case 3. La corde et la case surbrillent,
+  // la pastille se pose à leur croisement et sonne, puis la surbrillance s'efface (pas les
+  // numéros).
+  async position(gen, { string, cell }) {
+    const k = this.stringOf(string),
+      { strings = {}, cells = {} } = this.counted || {};
+    this.say(this.lines.position(k, cell));
+    for (const [n, node] of Object.entries(strings)) if (+n !== k) this.dropLabel(node);
+    for (const [c, node] of Object.entries(cells)) if (+c !== cell) this.dropLabel(node);
+    this.marks = { k, c: cell, string: strings[k], cell: cells[cell] };
+    this.clear('overlay');
+    crossing(this, k, cell);
+    await this.wait(900, gen);
+    this.dot = this.placeDot(k, cell);
+    this.sound(k, cell);
+    await this.wait(1500, gen);
+    await this.fadeOut('overlay', 400, gen);
+    await this.wait(1000 + READ, gen);
+  },
+  // La pastille glisse jusqu'à une autre position et sonne ; les numéros suivent, sa corde et
+  // sa case surbrillent puis s'effacent.
+  async slide(gen, { string, cell, caption }) {
+    const k = this.stringOf(string);
+    this.say(this.lines[caption](k, cell));
+    this.clear('overlay');
+    this.positionLabels(k, cell);
+    await this.glideDot(this.dot, k, cell, 750, gen);
+    this.sound(k, cell);
+    crossing(this, k, cell);
+    await this.wait(1600, gen);
+    await this.fadeOut('overlay', 400, gen);
+    await this.wait(900 + READ, gen);
+  },
+  // Les numéros précédents s'effacent ; ceux des cases restent affichés pendant que la pastille
+  // avance de case en case sur la corde 1 ; chaque case sonne un peu plus haut.
+  async climb(gen, { string, to }) {
+    const k = this.stringOf(string);
+    this.say(this.lines.climb);
+    await this.fadeOut('labels', 300, gen);
+    this.marks = null;
+    for (let c = 1; c <= to; c++) this.cellChip(c);
+    await this.glideDot(this.dot, k, 0, 650, gen);
+    this.sound(k, 0);
+    await this.wait(550, gen);
+    for (let c = 1; c <= to; c++) {
+      await this.glideDot(this.dot, k, c, 260, gen);
+      this.sound(k, c);
+      await this.wait(330, gen);
+    }
+    await this.wait(2600 + READ, gen);
+  },
+  // Les numéros de corde restent affichés pendant que chaque corde, de la plus grave à la plus
+  // aiguë, surbrille et sonne à vide.
+  async extremes(gen) {
+    const n = this.inst.strings;
+    this.say(this.lines.extremes);
+    await Promise.all([this.fadeDots(gen), this.fadeOut('labels', 300, gen)]);
+    for (let k = 1; k <= n; k++) this.stringChip(k);
+    for (let k = n; k >= 1; k--) {
+      this.clear('overlay');
+      this.highlight('string', k);
+      this.sound(k, 0);
+      await this.wait(850, gen);
+    }
+    await this.wait(2400 + READ, gen);
+  },
+  // Le dessin devient le diagramme du manche, au même cadrage : la tête disparaît, le bois devient
+  // uni (frettes et cordes restent à leur place), puis le diagramme s'élargit verticalement.
+  async diagram(gen) {
+    this.clear('overlay');
+    this.forceRaster = true;
+    this.useArt(false);
+    // Numéros et pastilles disparaissent en même temps que la tête.
+    for (const node of [...this.dotsLayer.children]) this.dropDot(node);
+    this.dot = null;
+    const labels = this.labels;
+    await this.tween(
+      700,
+      t => {
+        this.headAlpha = 1 - t;
+        labels.style.opacity = String(1 - t);
+        this.draw();
+      },
+      gen,
+    );
+    this.clear('labels');
+    labels.style.opacity = '';
+    this.say(this.lines.diagram);
+    this.buildDiagram();
+    await this.tween(
+      900,
+      t => {
+        this.diagramNode.style.opacity = String(t);
+        this.setArtOpacity(1 - t * t);
+      },
+      gen,
+    );
+    this.setArtOpacity(0);
+    await this.wait(300, gen);
+    await this.tween(1300, t => this.layoutDiagram(t), gen);
+    await this.wait(3400 + READ, gen);
+  },
   // Dézoom sur l'instrument entier, puis le bouton Suivant (finish).
   async end(gen) {
     await this.fadeOut('labels', 250, gen);
@@ -494,9 +740,9 @@ const MUTE = new Proxy(function () {}, {
  * Durée nominale (ms, vitesse 1) de chaque étape du scénario, sans rien dessiner : les étapes ne
  * mesurent le temps qu'avec wait, tween et leurs dérivés, que l'on additionne ici.
  */
-async function tourDurations(inst) {
+async function tourDurations(inst, tour) {
   const out = [];
-  for (const step of inst.tour) {
+  for (const step of tour) {
     let ms = 0;
     const add = n => ((ms += n), Promise.resolve()),
       timers = {
@@ -506,7 +752,11 @@ async function tourDurations(inst) {
         moveCamera: (_, n) => add(n),
         fadeOut: (_, n) => add(n),
         step: (_, __, n) => add(n),
+        glideDot: (_, __, ___, n) => add(n),
+        fadeDots: () => add(300),
         guard: () => {},
+        stringOf: v => stringOf(inst, v),
+        lines: inst.captions.fingers,
       },
       dry = new Proxy({}, { get: (_, k) => (k === 'inst' ? inst : (timers[k] ?? MUTE)) });
     await TOUR_STEPS[step.show].call(dry, 0, step);
@@ -516,10 +766,23 @@ async function tourDurations(inst) {
 }
 
 class AnatomyScene {
-  constructor(root, { onDone, onStart, reduced }) {
-    Object.assign(this, { root, onDone, onStart, reduced });
+  constructor(root, { onDone, onStart, reduced, playNote }) {
+    Object.assign(this, { root, onDone, onStart, reduced, playNote });
     this.inst = anatomyInstrument(root.dataset.anatomyInstrument);
     this.mode = root.dataset.anatomyMode;
+    this.tourName = root.dataset.anatomyTour || 'instrument';
+    this.tour = this.inst.tours[this.tourName] || this.inst.tour;
+    this.lines = this.inst.captions.fingers;
+    const json = v => {
+      try {
+        return JSON.parse(v || '[]');
+      } catch {
+        return [];
+      }
+    };
+    this.tuning = json(root.dataset.anatomyTuning);
+    this.quizDots = json(root.dataset.anatomyDots);
+    this.headAlpha = 1;
     this.svg = root.querySelector('.anatomy-fx');
     this.artSvg = root.querySelector('.anatomy-art-svg');
     [this.artCamera, this.camera] = root.querySelectorAll('.anatomy-camera');
@@ -527,6 +790,8 @@ class AnatomyScene {
     this.canvas = root.querySelector('.anatomy-raster');
     this.levels = [];
     this.overlay = root.querySelector('.anatomy-overlay');
+    this.diagramLayer = root.querySelector('.anatomy-diagram');
+    this.dotsLayer = root.querySelector('.anatomy-dots');
     this.labels = root.querySelector('.anatomy-labels');
     this.caption = root.querySelector('.anatomy-caption');
     this.progress = root.querySelector('.anatomy-progress');
@@ -595,6 +860,7 @@ class AnatomyScene {
         if (!this.alive()) return;
         this.sizeProgress();
         if (this.measure()) this.draw();
+        if (this.diagramParts) this.layoutDiagram(this.diagT);
       });
       this.resizer.observe(this.canvas);
     }
@@ -763,7 +1029,7 @@ class AnatomyScene {
     if (!this.alive()) return;
     const own = this.ownsVector(),
       best = this.levels.at(-1),
-      raster = !!best && (!rest || !own || this.need() <= best.width * 1.02);
+      raster = !!best && (this.forceRaster || !rest || !own || this.need() <= best.width * 1.02);
     if (raster === this.usingRaster) return;
     this.usingRaster = raster;
     this.canvas.style.visibility = raster ? '' : 'hidden';
@@ -791,7 +1057,22 @@ class AnatomyScene {
     );
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(level.bitmap, x0, y0, x1 - x0, y1 - y0);
+    if (this.headAlpha >= 1) return ctx.drawImage(level.bitmap, x0, y0, x1 - x0, y1 - y0);
+    // La tête s'efface (passage au diagramme) : le dessin est peint en deux, coupé au sillet.
+    const cut = this.inst.nutLine ? Math.max(...this.inst.nutLine) + 3 : this.inst.nut[1];
+    for (const [a, b, alpha] of [
+      [x0, cut, 1],
+      [cut, x1, this.headAlpha],
+    ]) {
+      if (alpha <= 0) continue;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.rect(a, y0, b - a, y1 - y0);
+      ctx.clip();
+      ctx.drawImage(level.bitmap, x0, y0, x1 - x0, y1 - y0);
+      ctx.restore();
+    }
   }
   setArtOpacity(v) {
     this.canvas.style.opacity = this.artSvg.style.opacity = String(v);
@@ -860,8 +1141,23 @@ class AnatomyScene {
       term.textContent = title;
       this.caption.append(term);
     }
+    // Légende en une phrase : le mot nouveau, écrit **ainsi**, s'affiche en couleur dans la phrase.
     const body = document.createElement('span');
-    body.textContent = text;
+    // « \n » = retour à la ligne voulu par le scénario ; les insécables viennent de typography.js.
+    const plain = part =>
+      part.split('\n').forEach((line, j) => {
+        if (j) body.append(document.createElement('br'));
+        if (line) body.append(line);
+      });
+    String(text)
+      .split(/\*\*(.+?)\*\*/)
+      .forEach((part, i) => {
+        if (!(i % 2)) return plain(part);
+        const word = document.createElement('strong');
+        word.className = 'anatomy-word';
+        word.textContent = part;
+        body.append(word);
+      });
     this.caption.append(body);
     this.caption.animate?.(
       [
@@ -883,6 +1179,269 @@ class AnatomyScene {
       this.clear(layer);
       g.style.opacity = '';
     });
+  }
+  // ---- pastilles de note, son et diagramme du manche (« Où poser les doigts ») ----
+  stringOf(v) {
+    return stringOf(this.inst, v);
+  }
+  /** Fait entendre la note de la corde k à la case c (0 = à vide), sauf pendant un saut. */
+  sound(k, c) {
+    if (this.skipping) return;
+    const open = this.tuning[this.inst.strings - k];
+    if (Number.isFinite(open)) this.playNote?.(open + c);
+  }
+  /** Retour à l'état de départ du scénario : dessin entier, ni diagramme, ni pastille. */
+  resetLesson() {
+    this.headAlpha = 1;
+    this.forceRaster = false;
+    this.diagT = 0;
+    this.diagramNode = null;
+    this.dot = null;
+    this.marks = this.counted = null;
+    this.diagramLayer?.replaceChildren();
+    this.dotsLayer?.replaceChildren();
+    if (this.dotsLayer) this.dotsLayer.style.opacity = '';
+    this.usingRaster = undefined;
+    this.useArt(true);
+  }
+  /** Bord haut et bas de la touche, et ordonnée des cordes : dessin, puis diagramme étiré. */
+  edge(x, side) {
+    const I = this.inst,
+      y = side ? I.neckBottom(x) : I.neckTop(x);
+    if (!this.diagT || !this.rect) return y;
+    return lerp(y, side ? this.rect.bottom : this.rect.top, this.diagT);
+  }
+  sy(k, x) {
+    const y = this.inst.stringY(k, x);
+    if (!this.diagT || !this.rect) return y;
+    const { top, bottom, f } = this.rect;
+    return lerp(y, top + f[k] * (bottom - top), this.diagT);
+  }
+  /** Point d'une position : milieu de la case, ou sur le sillet pour une note à vide. */
+  spot(k, c) {
+    const I = this.inst,
+      // Comme dans les exercices (core.js, centers) : aux deux tiers de la case, près de la frette.
+      x = c
+        ? I.fretX(c - 1) + ((I.fretX(c) - I.fretX(c - 1)) * 2) / 3
+        : I.nutLine
+          ? I.nutAt(k) - 1.5
+          : (I.nut[0] + I.nut[1]) / 2;
+    return { x, y: this.sy(k, x) };
+  }
+  /**
+   * Rayon d'une pastille (monde). Proportion des jeux (0,3 × écart entre deux cordes : r = 3,8
+   * pour 12,84 dans core.js / pilot-ui.js), bornée à l'écran entre 9 et 12 px pour garder la
+   * même présence sur tous les formats (en jeu, mesuré le 18 déc. : 8 à 11 px). Une pastille
+   * numérotée ne descend pas sous 10 px, pour que son chiffre reste lisible.
+   */
+  dotR(numbered = false) {
+    const I = this.inst,
+      x = I.cellX(3),
+      gap = Math.abs(this.sy(1, x) - this.sy(2, x)) * this.px();
+    return Math.max(numbered ? 10 : 9, Math.min(12, gap * 0.3)) / this.px();
+  }
+  placeDot(k, c, text = '') {
+    const outer = el('g', { class: 'anatomy-note' }, this.dotsLayer),
+      inner = el('g', {}, outer);
+    el('circle', { class: 'anatomy-dot' }, inner);
+    if (text)
+      el('text', { 'text-anchor': 'middle', 'font-weight': '700' }, inner).textContent = text;
+    Object.assign(outer, { k, c });
+    this.positionDot(outer);
+    // Apparition des jeux (interaction.css, dot-enter) : le même « pop », partout.
+    this.animate(
+      inner,
+      [
+        { opacity: 0, transform: 'scale(0.18)' },
+        { opacity: 1, transform: 'scale(1.28)', offset: 0.6 },
+        { transform: 'scale(0.94)', offset: 0.82 },
+        { opacity: 1, transform: 'scale(1)' },
+      ],
+      { duration: 240, easing: 'cubic-bezier(0.18, 0.8, 0.3, 1)' },
+    );
+    return outer;
+  }
+  /** Disparition des jeux (interaction.css, dot-leave) : la pastille grandit en s'effaçant. */
+  dropDot(node) {
+    if (!node?.isConnected) return;
+    const a = this.animate(
+      node.firstChild,
+      [
+        { opacity: 1, transform: 'scale(1)' },
+        { opacity: 0, transform: 'scale(1.65)' },
+      ],
+      { duration: 560, easing: 'cubic-bezier(0.18, 0.6, 0.3, 1)' },
+    );
+    if (a) a.onfinish = a.oncancel = () => node.remove();
+    else node.remove();
+  }
+  positionDot(node, at = this.spot(node.k, node.c)) {
+    const s = 1 / this.px(),
+      circle = node.querySelector('circle'),
+      text = node.querySelector('text'),
+      r = this.dotR(!!text);
+    node.setAttribute('transform', `translate(${at.x} ${at.y}) rotate(${-this.cam.r})`);
+    circle.setAttribute('r', r.toFixed(3));
+    circle.setAttribute('stroke-width', (2 * s).toFixed(3));
+    if (text) {
+      text.setAttribute('font-size', (r * 1.15).toFixed(3));
+      text.setAttribute('y', (r * 0.4).toFixed(3));
+    }
+  }
+  pulseDot(node) {
+    if (!node) return;
+    this.animate(
+      node.firstChild,
+      [
+        { transform: 'scale(1)' },
+        { transform: 'scale(1.45)', offset: 0.4 },
+        { transform: 'scale(1)' },
+      ],
+      { duration: 700, easing: 'cubic-bezier(.65,0,.35,1)' },
+    );
+  }
+  /**
+   * Onde de la pastille, comme celle d'une surbrillance de la visite (reveal) : son fond s'étend
+   * de RIPPLE_PX pixels d'écran en s'effaçant, la pastille reste en place.
+   */
+  rippleDot(node) {
+    if (!node) return;
+    const dot = node.querySelector('circle'),
+      ring = dot.cloneNode(),
+      wave = { duration: 2300, fill: 'none', easing: 'linear' };
+    ring.setAttribute('class', 'anatomy-dot-ripple');
+    ring.setAttribute('stroke-width', '0');
+    dot.before(ring);
+    this.animate(
+      ring,
+      [{ strokeWidth: 0, easing: ZOOM_OUT }, { strokeWidth: (2 * RIPPLE_PX) / this.px() }],
+      wave,
+    );
+    const fade = this.animate(ring, [{ opacity: 0.35, easing: FLASH_OUT }, { opacity: 0 }], wave);
+    if (fade) fade.onfinish = fade.oncancel = () => ring.remove();
+    else ring.remove();
+  }
+  /** La pastille glisse d'une position à l'autre (ease-in-out). */
+  glideDot(node, k, c, ms, gen) {
+    if (!node) return Promise.resolve();
+    const a = this.spot(node.k, node.c),
+      b = this.spot(k, c);
+    Object.assign(node, { k, c });
+    return this.tween(
+      ms,
+      t => this.positionDot(node, { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) }),
+      gen,
+    );
+  }
+  fadeDots(gen) {
+    for (const node of [...this.dotsLayer.children]) this.dropDot(node);
+    this.dot = null;
+    return this.wait(300, gen);
+  }
+  /** Efface un numéro (pastille de corde avec son trait, ou de case). */
+  dropLabel(node) {
+    if (!node?.isConnected) return;
+    const a = this.animate(node, [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+    if (a) a.onfinish = a.oncancel = () => node.remove();
+    else node.remove();
+  }
+  /** Numéros de la position (k, c) seuls : celui de la corde, celui de la case (0 au sillet). */
+  positionLabels(k, c) {
+    const keep = this.marks || {};
+    if (keep.k !== k) {
+      this.dropLabel(keep.string);
+      keep.string = this.stringChip(k).parentNode;
+      keep.k = k;
+    }
+    if (keep.c !== c) {
+      this.dropLabel(keep.cell);
+      const { cellX, neckTop, nut } = this.inst,
+        x = c ? cellX(c) : (nut[0] + nut[1]) / 2;
+      keep.cell = c ? this.cellChip(c) : this.chip(x, neckTop(x) - this.chipGap(), '0');
+      keep.c = c;
+    }
+    this.marks = keep;
+  }
+  /**
+   * Diagramme du manche, au cadrage courant : touche unie, frettes, sillet, cordes et repères de
+   * touche aux couleurs du manche des exercices (neck.css). D'abord posé sur le dessin, il
+   * s'étire ensuite verticalement (layoutDiagram) jusqu'à une touche droite qui remplit la scène.
+   */
+  buildDiagram() {
+    const I = this.inst,
+      g = el('g', { class: 'anatomy-board' }, this.diagramLayer),
+      last = Math.min(12, I.frets.length),
+      xm = I.cellX(3),
+      t0 = I.neckTop(xm),
+      b0 = I.neckBottom(xm),
+      half = (0.38 * VIEW.height) / this.cam.z,
+      f = {};
+    for (let k = 1; k <= I.strings; k++) f[k] = (I.stringY(k, xm) - t0) / (b0 - t0);
+    this.rect = { top: this.cam.y - half, bottom: this.cam.y + half, f };
+    g.style.opacity = '0';
+    this.diagramNode = g;
+    this.diagramParts = {
+      xa: I.fretX(last) - 6,
+      board: el('path', { class: 'neck-board' }, g),
+      inlays: I.inlays
+        .filter(i => i[3] <= last)
+        .map(i => [i, el('circle', { class: 'neck-inlay' }, g)]),
+      frets: Array.from({ length: last }, (_, i) => [
+        i + 1,
+        el('line', { class: 'neck-fret', 'stroke-linecap': 'round' }, g),
+      ]),
+      nut: el('path', { class: 'anatomy-board-nut' }, g),
+      strings: Array.from({ length: I.strings }, (_, i) => [
+        i + 1,
+        el('line', { class: 'neck-string', 'stroke-linecap': 'butt' }, g),
+      ]),
+    };
+    this.layoutDiagram(0);
+    return g;
+  }
+  /** Place le diagramme à l'étirement t (0 = sur le dessin, 1 = forme des exercices). */
+  layoutDiagram(t) {
+    this.diagT = t;
+    const P = this.diagramParts;
+    if (!P) return;
+    const I = this.inst,
+      s = 1 / this.px(),
+      xb = I.nut[0],
+      nb = I.nutLine ? Math.max(...I.nutLine) : I.nut[1],
+      top = x => this.edge(x, 0),
+      bottom = x => this.edge(x, 1);
+    P.board.setAttribute(
+      'd',
+      `M${P.xa} ${top(P.xa)}L${xb} ${top(xb)}L${xb} ${bottom(xb)}L${P.xa} ${bottom(P.xa)}Z`,
+    );
+    P.nut.setAttribute(
+      'd',
+      `M${xb} ${top(xb)}L${nb} ${top(nb)}L${nb} ${bottom(nb)}L${xb} ${bottom(xb)}Z`,
+    );
+    for (const [k, line] of P.frets) {
+      const x = I.fretX(k);
+      Object.entries({ x1: x, x2: x, y1: top(x), y2: bottom(x), 'stroke-width': 2.4 * s }).forEach(
+        ([a, v]) => line.setAttribute(a, (+v).toFixed(3)),
+      );
+    }
+    for (const [k, line] of P.strings) {
+      const w = 1.3 + (1.5 * (k - 1)) / Math.max(1, I.strings - 1);
+      // Comme dans les exercices : la corde s'arrête là où commence le sillet.
+      Object.entries({
+        x1: P.xa,
+        x2: xb,
+        y1: this.sy(k, P.xa),
+        y2: this.sy(k, xb),
+        'stroke-width': w * s,
+      }).forEach(([a, v]) => line.setAttribute(a, (+v).toFixed(3)));
+    }
+    for (const [[x, y, r], dot] of P.inlays) {
+      const f = (y - I.neckTop(x)) / (I.neckBottom(x) - I.neckTop(x));
+      dot.setAttribute('cx', x);
+      dot.setAttribute('cy', (top(x) + f * (bottom(x) - top(x))).toFixed(3));
+      dot.setAttribute('r', (r * (1 + 0.15 * t)).toFixed(3));
+    }
+    for (const node of this.dotsLayer.children) this.positionDot(node);
   }
   // ---- surbrillances ----
   /**
@@ -1045,6 +1604,14 @@ class AnatomyScene {
         g,
       );
       w = 2;
+    } else if (kind === 'ring') {
+      // Anneau autour d'une pastille (questions sur le diagramme du manche).
+      shape = el(
+        'circle',
+        { cx: value.x, cy: value.y, r: value.r, fill: HL, 'fill-opacity': '.14' },
+        g,
+      );
+      w = 3;
     } else if (kind === 'inlay') {
       for (const [x, y, r] of I.inlays.filter(i => i[3] === value)) {
         const c = el(
@@ -1303,7 +1870,7 @@ class AnatomyScene {
    */
   async buildProgress() {
     if (!this.progress || this.durations) return;
-    this.durations = await tourDurations(this.inst);
+    this.durations = await tourDurations(this.inst, this.tour);
     this.progress.innerHTML = this.durations
       .map(() => '<span class="anatomy-segment"><i></i></span>')
       .join('');
@@ -1312,9 +1879,9 @@ class AnatomyScene {
   }
   /** Étape précédente ou suivante ; après la dernière, fin de visite. */
   stepBy(d) {
-    const cur = this.done ? this.inst.tour.length : (this.stepIndex ?? 0),
+    const cur = this.done ? this.tour.length : (this.stepIndex ?? 0),
       next = cur + d;
-    if (next >= this.inst.tour.length) return this.done || this.finish();
+    if (next >= this.tour.length) return this.done || this.finish();
     this.play(Math.max(0, next));
   }
   /** Le dégradé de la barre court d'un bord à l'autre de la scène, à travers les segments. */
@@ -1347,19 +1914,27 @@ class AnatomyScene {
     this.onStart?.();
     if (!this.alive()) return;
     this.clear();
+    this.resetLesson();
+    this.atEnd = false;
     this.time = 0;
-    this.setCamera({ ...this.whole(0), z: this.whole(0).z * 0.82 });
-    this.setArtOpacity(0);
+    if (this.tour[0]?.show === 'resume') {
+      this.setCamera(this.whole(180));
+      this.setArtOpacity(1);
+    } else {
+      this.setCamera({ ...this.whole(0), z: this.whole(0).z * 0.82 });
+      this.setArtOpacity(0);
+    }
     await this.buildProgress();
     try {
       // Saut à une étape : les précédentes s'exécutent instantanément (cadrage, numéros…).
-      for (const [i, step] of this.inst.tour.entries()) {
+      for (const [i, step] of this.tour.entries()) {
         this.skipping = i < from;
         this.stepIndex = i;
         this.stepStart = this.time;
         await TOUR_STEPS[step.show].call(this, gen, step);
       }
       this.skipping = false;
+      this.atEnd = true;
       this.finish();
     } catch (error) {
       if (error !== ABORT) throw error;
@@ -1372,15 +1947,20 @@ class AnatomyScene {
   }
   /** Fin de visite (ou « Passer ») : basse entière tournée, bouton Suivant disponible. */
   finish() {
+    // Autre scénario que la visite : « Passer » joue instantanément les étapes restantes, pour
+    // finir sur leur dernière image (le diagramme du manche).
+    if (this.tourName !== 'instrument' && !this.atEnd) return void this.play(this.tour.length);
     this.gen++;
     this.paused = false;
     this.skipping = false;
     this.done = true;
     this.drawProgress();
-    this.clear();
-    this.setArtOpacity(1);
-    this.setCamera(this.whole(180));
-    this.say(this.inst.captions.end);
+    if (this.tourName === 'instrument') {
+      this.clear();
+      this.setArtOpacity(1);
+      this.setCamera(this.whole(180));
+      this.say(this.inst.captions.end);
+    }
     this.syncControls(true);
     this.onDone?.();
   }
@@ -1405,7 +1985,30 @@ class AnatomyScene {
     pause.setAttribute('aria-label', this.paused ? 'Reprendre' : 'Mettre en pause');
   }
   // ---- page de question : la caméra rejoint le cadrage, puis la surbrillance s'anime ----
+  /**
+   * Question sur le diagramme du manche : même cadrage que la fin de l'animation, diagramme étiré,
+   * pastilles de la question entourées d'une surbrillance qui respire. Toucher une pastille la
+   * fait entendre.
+   */
+  showDiagramQuiz() {
+    this.setCamera(fit(this.inst.frames[this.root.dataset.anatomyFrame] || this.inst.frames.start));
+    this.setArtOpacity(0);
+    this.buildDiagram().style.opacity = '1';
+    this.layoutDiagram(1);
+    for (const [k, c, text] of this.quizDots) {
+      const node = this.placeDot(k, c, text || '');
+      node.classList.add('is-touchable');
+      node.addEventListener('pointerdown', () => this.sound(k, c));
+      const at = this.spot(k, c);
+      this.highlight(
+        'ring',
+        { ...at, r: Number(node.querySelector('circle').getAttribute('r')) + 4 / this.px() },
+        { pulse: true },
+      );
+    }
+  }
   async showQuiz() {
+    if (this.root.dataset.anatomyKind === 'diagram') return this.showDiagramQuiz();
     const gen = ++this.gen,
       { anatomyFrame: frame, anatomyKind: kind } = this.root.dataset,
       raw = this.root.dataset.anatomyValue,

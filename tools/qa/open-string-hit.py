@@ -19,7 +19,8 @@ BLEED = 0.25
 PROBE = """({root,attr})=>{const svg=document.querySelector(root+' svg:has(.neck-nut)'),nut=svg.querySelector('.neck-nut').getBoundingClientRect(),
  wire=[...svg.querySelectorAll('.neck-fret:not(.neck-nut)')].map(e=>e.getBoundingClientRect()).sort((a,b)=>a.left-b.left)[0],
  x0=nut.left+nut.width/2,x1=wire.left+wire.width/2,w=x1-x0,edge=x0+w*%s,out=[];
- for(const g of svg.querySelectorAll(`[${attr}-fret="0"]`)){const s=g.getAttribute(attr+'-string'),r=g.querySelector('rect').getBoundingClientRect(),y=r.top+r.height/2,
+ for(const g of svg.querySelectorAll(`[${attr}-fret="0"]`)){const s=g.getAttribute(attr+'-string'),r=g.querySelector('rect').getBoundingClientRect(),y=r.top+r.height/2;if(!svg.contains(document.elementFromPoint(x0+w/2,y)))continue; // hors écran ou caché
+  const
   at=x=>{const e=document.elementFromPoint(x,y)?.closest(`[${attr}-fret]`);return e?e.getAttribute(attr+'-string')+':'+e.getAttribute(attr+'-fret'):null};
   out.push({s,before:at(edge-2),after:at(edge+2),nut:at(x0+1),mid:at(x0+w/2)})}
  return {w,bleed:w*%s,rows:out}}""" % (BLEED, BLEED)
@@ -50,7 +51,7 @@ def check(q, where, root, attr):
 def open_lesson(q):
     h['seed'](q, 'guitar6')
     q.evaluate("""()=>{const k='fretboard-trainer:pilot:stable',s=JSON.parse(localStorage.getItem(k)),d=Object.values(s.profiles)[0];
-      d.navigation={branch:'guided',route:'beginner',chapter:'gd-02'};d.courses={'gd-02':{index:2,visited:[],correct:[],completed:false}};
+      d.navigation={branch:'targeted',route:'cs1',chapter:'cs1-entry'};d.courses={'cs1-entry':{index:2,visited:[],correct:[],completed:false}};
       localStorage.setItem(k,JSON.stringify(s))}""")
     q.reload()
     q.locator('[data-pilot-action=beta-course]').first.click()
@@ -74,9 +75,15 @@ with sync_playwright() as p:
         h['launch'](q, 'mix-4-find')
         q.wait_for_timeout(900)
         check(q, f'exercice {w}×{hh}', '#pilot-neck', 'data-pilot')
-        # Leçon « Le diagramme du manche », question « Corde 6 · à vide » (neck-view.js).
+        # Leçon d'entrée de la corde 6, question « Corde 6 · à vide » (neck-view.js). Le cours gd-02
+        # est devenu l'animation « Où poser les doigts », sans manche à toucher.
         open_lesson(q)
+        # Paysage court : le manche de la leçon défile ; on amène la corde 6 à l'écran.
+        q.locator(
+            '.course-page [data-lesson-string="0"][data-lesson-fret="0"]'
+        ).scroll_into_view_if_needed()
         m = check(q, f'leçon {w}×{hh}', '.course-page', 'data-lesson')
+        assert any(r['s'] == '0' for r in m['rows']), 'corde 6 hors de l’écran'
         box = q.locator(
             '.course-page [data-lesson-string="0"][data-lesson-fret="0"] rect'
         ).bounding_box()
@@ -85,7 +92,7 @@ with sync_playwright() as p:
             nut['x'] + nut['width'] / 2 + m['bleed'] * 0.6, box['y'] + box['height'] / 2
         )
         q.wait_for_timeout(300)
-        record = h['snap'](q)['courses']['gd-02']
+        record = h['snap'](q)['courses']['cs1-entry']
         assert record['correct'], ('toucher à droite du sillet', record)
         q.screenshot(path=str(OUT / f'lecon-{w}.png'))
         # Explorer : même générateur que la leçon, manche 0–24.

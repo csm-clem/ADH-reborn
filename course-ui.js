@@ -176,7 +176,8 @@ export class CourseController {
         if (this.active !== course || this.record.index !== index) return;
         this.record.variants ||= {};
         this.record.variants[page.id] = (this.record.variants[page.id] || 0) + 1;
-        this.message = 'Essayez sur ce nouvel exemple.';
+        // Diagramme du manche : l'aide de la question remplace la consigne générique.
+        this.message = page.anatomy.help || 'Essayez sur ce nouvel exemple.';
         this.save();
         this.renderApp();
       }, 1000);
@@ -380,7 +381,7 @@ export class CourseController {
               )
               .join('')}</div></details>`
           : '';
-    return `<main id="main-content" tabindex="-1" class="course-page"><header class="game-header"><button class="icon-button" data-course-action="close" aria-label="Retour au chapitre">${this.icon('back')}</button><div><strong>${esc(c.title)}</strong><small>${this.record.index + 1} / ${c.pages.length}</small></div><button class="text-button" data-course-action="skip">Ignorer</button></header><section class="course-content">${!anatomy && p.quiz ? '<p class="eyebrow">À vous de repérer</p>' : ''}<h1 tabindex="-1"${tour ? ' class="visually-hidden"' : ''}>${esc(p.title)}</h1><p>${esc(p.text)}</p><div class="course-visual">${this.visual(p)}</div>${choices}<p class="course-feedback ${this.lastCorrect ? 'is-correct' : ''}" role="status">${esc(this.message || '')}</p>${p.anatomy ? `<p class="anatomy-recall">${recall ? `<strong>${esc(recall.title)}</strong>${esc(recall.text)}` : ''}</p>` : ''}</section><nav class="course-navigation">${tour && tourDone ? anatomyNavigation(true) : this.record.index ? '<button class="button secondary" data-course-action="back">Précédent</button>' : '<span></span>'}${p.listen ? `<button class="icon-button" data-course-action="listen" aria-label="Écouter cet exemple" ${this.getState().sound ? '' : 'disabled'}>${this.icon('play')}</button>` : ''}${tour && !tourDone ? anatomyNavigation(false) : `<button class="button primary${tour ? ' anatomy-next' : ''}" data-course-action="next" ${p.quiz && !passed ? 'disabled' : ''}>${this.record.index === c.pages.length - 1 ? 'Terminer' : 'Suivant →'}</button>`}</nav></main>`;
+    return `<main id="main-content" tabindex="-1" class="course-page"><header class="game-header"><button class="icon-button" data-course-action="close" aria-label="Retour au chapitre">${this.icon('back')}</button><div><strong>${esc(c.title)}</strong><small>${this.record.index + 1} / ${c.pages.length}</small></div><button class="text-button" data-course-action="skip">Ignorer</button></header><section class="course-content">${!anatomy && p.quiz ? '<p class="eyebrow">À vous de repérer</p>' : ''}<h1 tabindex="-1"${tour ? ' class="visually-hidden"' : ''}>${esc(p.title)}</h1><p>${esc(p.text)}</p><div class="course-visual">${this.visual(p)}</div>${choices}<p class="course-feedback ${this.lastCorrect ? 'is-correct' : ''}" role="status">${esc(this.message || '')}</p>${p.anatomy ? `<p class="anatomy-recall">${recall ? `${recall.title ? `<strong>${esc(recall.title)}</strong>` : ''}${esc(recall.text)}` : ''}</p>` : ''}</section><nav class="course-navigation">${tour && tourDone ? anatomyNavigation(true) : this.record.index ? '<button class="button secondary" data-course-action="back">Précédent</button>' : '<span></span>'}${p.listen ? `<button class="icon-button" data-course-action="listen" aria-label="Écouter cet exemple" ${this.getState().sound ? '' : 'disabled'}>${this.icon('play')}</button>` : ''}${tour && !tourDone ? anatomyNavigation(false) : `<button class="button primary${tour ? ' anatomy-next' : ''}" data-course-action="next" ${p.quiz && !passed ? 'disabled' : ''}>${this.record.index === c.pages.length - 1 ? 'Terminer' : 'Suivant →'}</button>`}</nav></main>`;
   }
   layout() {
     const scene = document.querySelector('.course-page .anatomy');
@@ -389,6 +390,7 @@ export class CourseController {
         id = this.page?.id;
       const key = course + ':' + id;
       mountAnatomy(scene, {
+        playNote: midi => this.playSequence([midi], { step: 1.4 }),
         onDone: () => {
           if (this.active !== course || this.toursSeen.has(key)) return;
           this.toursSeen.add(key);

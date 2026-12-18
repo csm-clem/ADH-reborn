@@ -2088,6 +2088,32 @@
 .anatomy-tap[data-anatomy-tap='1'] {
   right: 0;
 }
+/* Légende en une phrase : le mot nouveau en couleur dans la phrase (« Où poser les doigts »). */
+.anatomy-word {
+  font-weight: 800;
+  color: var(--anatomy-term);
+}
+/* Pastilles de note et diagramme du manche : couleurs du manche des exercices (neck.css). */
+.anatomy-dot-ripple {
+  fill: var(--note-neutral);
+  stroke: var(--note-neutral);
+  pointer-events: none;
+}
+.anatomy-dot {
+  fill: var(--note-neutral);
+  stroke: var(--on-note);
+}
+.anatomy-note text {
+  fill: var(--on-note);
+  font-family: var(--font-heading);
+}
+.anatomy-note.is-touchable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.anatomy-board-nut {
+  fill: var(--neck-nut);
+}
 .anatomy-hl-from {
   stop-color: var(--anatomy-hl-from, var(--anatomy-hl-line));
 }

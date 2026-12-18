@@ -129,8 +129,12 @@ test('Wrong course answers produce another figure and retain a valid reachable t
       return '';
     },
   });
-  c.open('gd-02');
-  c.record.index = c.course.pages.findIndex(p => p.id === 'markers-check');
+  // gd-02 est devenu l'animation « Où poser les doigts » : première question sans animation.
+  const [id, index] = [...betaCourses(bass5, betaCatalog(bass5)).entries()]
+    .map(([key, co]) => [key, co.pages.findIndex(p => p.quiz?.choices && !p.anatomy)])
+    .find(([, i]) => i >= 0);
+  c.open(id);
+  c.record.index = index;
   const before = c.page;
   c.answer(before.quiz.choices.find(o => o.value !== before.quiz.answer).value);
   assert.equal(c.page.variant, before.variant + 1);

@@ -60,7 +60,7 @@ test('Le texte affiché respecte le lexique et le vouvoiement', () => {
 // Longueur des textes (docs/ECRITURE.md, règles 3 et 5 ; critère V1-13, csm-clem/dft-roadmap#13) :
 // une consigne (phrase à l'impératif) tient en 12 mots au plus, et une phrase affichée pendant le jeu
 // en 14 mots au plus. Les fragments `${…}` comptent pour un mot. Hors périmètre : les pages de cours
-// (beta-courses.js) et le guide des altérations des Réglages (spelling-guide.js), textes d'explication.
+// (beta-courses.js, COURSE_TEXT) et le guide des altérations des Réglages (spelling-guide.js), textes d'explication.
 const GAME = new Set([
   'pilot-ui.js',
   'pilot.js',
@@ -76,8 +76,11 @@ const words = s => s.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
 // Verbe en -ez à l'impératif : pas « vous avez », « vous la réussissez », ni « chez » ou « assez ».
 const imperative = s =>
   /(?<!vous (?:(?:la|le|les|l’|en|y|me|nous) ?)?|\p{L})(?!chez|assez)\p{L}+ez(?!\p{L})/iu.test(s);
+// Légendes des cours animés (bloc `fingers` des légendes du moteur) : textes de cours, hors
+// périmètre comme beta-courses.js. Les légendes de la visite de l'instrument restent vérifiées.
+const COURSE_TEXT = { 'anatomy-engine.js': /\n {6}fingers: \{[\s\S]*?\n {6}\},\n/ };
 const sentencesOf = file => {
-  let src = source(file);
+  let src = source(file).replace(COURSE_TEXT[file] || /$^/, '\n');
   for (let k = 0; k < 6; k++) src = src.replace(/\$\{[^{}`]*\}/g, 'X');
   // Gabarits imbriqués : chaque morceau entre deux accents graves est lu, quelle que soit sa parité.
   const pieces = [
