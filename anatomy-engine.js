@@ -158,13 +158,16 @@ export function prepareInstrument(data) {
         text: 'Il porte les micros, qui captent la vibration des cordes.',
       },
       head: { title: 'La tête', text: 'Ses mécaniques servent à accorder les cordes.' },
-      neck: { title: 'Le manche', text: 'C’est là que vos doigts appuient sur les cordes.' },
+      neck: { title: 'Le manche', text: 'C’est là que les doigts appuient sur les cordes.' },
       closer: { text: 'Regardons le début du manche de plus près.' },
       string: {
         title: 'Une corde',
         text: `Elle vibre et produit la note. Votre ${short} en a ${n}.`,
       },
-      cell: { title: 'Une case', text: 'L’espace entre deux frettes. C’est là que vous appuyez.' },
+      cell: {
+        title: 'Une case',
+        text: 'L’espace entre deux frettes. C’est là qu’il faut appuyer.',
+      },
       fret: { title: 'Une frette', text: 'La barrette de métal qui sépare deux cases.' },
       nut: {
         title: 'Le sillet',
@@ -198,8 +201,8 @@ export function prepareInstrument(data) {
         resume: `Voici votre ${short}, telle que vous la voyez en la prenant en mains.`,
         openString: 'On l’a vu : une corde jouée sans appuyer fait sonner une **note à vide**.',
         fretted:
-          'Appuyez avec un doigt dans une case et la même corde donne une autre note. C’est une **note frettée**.',
-        dot: 'Ce rond montre où poser le doigt : dans ce jeu c’est une **pastille**. Placez votre doigt dans la case, tout près de la frette du côté du corps.',
+          'Appuyer avec un doigt dans une case : la même corde donne une autre note. C’est une **note frettée**.',
+        dot: 'Ce rond montre où poser le doigt : dans ce jeu c’est une **pastille**. Placer un doigt dans la case, tout près de la frette, du côté du corps.',
         countStrings:
           'Pour situer une note, deux repères suffisent.\nD’abord la corde : 1, 2, on compte depuis le haut.',
         countCells: 'Puis la case : 1, 2, 3, on compte depuis le sillet.',
@@ -415,9 +418,19 @@ const el = (name, attrs = {}, parent) => {
   return n;
 };
 
-// Chaque texte reste affiché 1 s de plus que le mouvement qui l’accompagne (2 s le 12 déc.,
-// ramené à 1 s par Clément le 15 déc. : trop lent).
-const READ = 1000;
+// Temps de lecture : une fois le mouvement d’une étape terminé, son texte reste affiché 200 ms par
+// mot, titre compris (règle de Clément du 18 déc. 2026 ; avant : 1 s fixe par texte). Un « mot »
+// contient au moins une lettre ou un chiffre : « : », « … » ou « ♯ » seuls ne comptent pas.
+export const READ_PER_WORD = 200;
+export function readTime(caption) {
+  if (!caption) return 0;
+  const { title = '', text = '' } = typeof caption === 'string' ? { text: caption } : caption;
+  const words = `${title} ${text}`
+    .replace(/\*\*/g, '')
+    .split(/[\s\u00a0\u202f]+/)
+    .filter(w => /[\p{L}\p{N}]/u.test(w));
+  return words.length * READ_PER_WORD;
+}
 /**
  * Étapes du scénario (step.show). Durées et courbes validées sur la basse : un nouvel instrument
  * ne les change pas, il choisit seulement quoi montrer.
@@ -435,7 +448,7 @@ const TOUR_STEPS = {
     const z0 = this.whole(0).z;
     this.say(this.inst.captions.intro);
     await this.tween(
-      2400 + READ,
+      2400 + this.read(),
       t => {
         this.setArtOpacity(Math.min(1, t * 5));
         this.setCamera({ ...this.cam, z: z0 * lerp(0.82, 1, t) });
@@ -448,14 +461,14 @@ const TOUR_STEPS = {
   async turn(gen) {
     this.say(this.inst.captions.turn);
     await this.rotate(1700, gen);
-    await this.wait(1300 + READ, gen);
+    await this.wait(1300 + this.read(), gen);
   },
   // Corps, tête, manche (instrument sans tête : la tête est sautée).
   async parts(gen, { parts }) {
     for (const part of parts.filter(p => this.inst.parts[p])) {
       this.clear();
       this.highlight('part', part);
-      await this.step(gen, this.inst.captions[part], 2800 + READ);
+      await this.step(gen, this.inst.captions[part], 2800, true);
     }
     this.clear();
   },
@@ -463,7 +476,7 @@ const TOUR_STEPS = {
   async closer(gen, { frame }) {
     this.say(this.inst.captions.closer);
     await this.moveCamera(fit(this.inst.frames[frame]), 1500, gen);
-    await this.wait(500 + READ, gen);
+    await this.wait(500 + this.read(), gen);
   },
   // Corde, case, frette, sillet : un élément à la fois.
   async elements(gen, { items }) {
@@ -471,7 +484,7 @@ const TOUR_STEPS = {
       const value = raw === 'lowest' ? this.inst.strings : raw;
       this.clear();
       this.highlight(kind, value);
-      await this.step(gen, this.inst.captions[kind], 3000 + READ);
+      await this.step(gen, this.inst.captions[kind], 3000, true);
     }
     this.clear();
   },
@@ -487,7 +500,7 @@ const TOUR_STEPS = {
       line.style.opacity = '.55';
       await this.wait(380, gen);
     }
-    await this.wait(2600 + READ, gen);
+    await this.wait(2600 + this.read(), gen);
     this.clear('overlay');
   },
   async cellNumbers(gen, { count }) {
@@ -500,7 +513,7 @@ const TOUR_STEPS = {
       this.cellChip(k);
       await this.wait(300, gen);
     }
-    await this.wait(2300 + READ, gen);
+    await this.wait(2300 + this.read(), gen);
   },
   // Le sillet, case 0.
   async open(gen) {
@@ -509,7 +522,7 @@ const TOUR_STEPS = {
     this.highlight('nut', 0);
     const x = nutLine ? nutLine[0] : (nut[0] + nut[1]) / 2;
     this.chip(x, neckTop(x) - this.chipGap(), '0');
-    await this.wait(3200 + READ, gen);
+    await this.wait(3200 + this.read(), gen);
   },
   // Repères de touche : les numéros s'effacent, la caméra recule, puis chaque repère s'allume
   // avec le numéro de sa case.
@@ -523,7 +536,7 @@ const TOUR_STEPS = {
       this.cellChip(k);
       await this.wait(420, gen);
     }
-    await this.wait(3000 + READ, gen);
+    await this.wait(3000 + this.read(), gen);
   },
   // Déplacement jusqu'au repère à deux points.
   async twelve(gen, { frame }) {
@@ -533,7 +546,7 @@ const TOUR_STEPS = {
     await this.moveCamera(fit(this.inst.frames[frame]), 1900, gen);
     this.highlight('inlay', this.inst.twelve);
     this.cellChip(this.inst.twelve);
-    await this.step(gen, this.inst.captions.twelve, 3600 + READ);
+    await this.step(gen, this.inst.captions.twelve, 3600, true);
   },
   // ---- « Où poser les doigts » (FINGERS_TOUR) ----
   // L'instrument entier : il apparaît en fondu (1,2 s) pendant un zoom lent et continu, parti de
@@ -542,7 +555,7 @@ const TOUR_STEPS = {
   async resume(gen) {
     const to = this.whole(180),
       from = { ...to, z: to.z * 0.55 },
-      total = 4000 + READ;
+      total = 4000 + readTime(this.lines.resume);
     this.setArtOpacity(0);
     this.setCamera(from);
     this.say(this.lines.resume);
@@ -568,7 +581,7 @@ const TOUR_STEPS = {
     await this.fadeOut('overlay', 300, gen);
     this.dot = this.placeDot(k, 0);
     this.sound(k, 0);
-    await this.wait(1800 + READ, gen);
+    await this.wait(1800 + this.read(), gen);
   },
   // La pastille à vide disparaît, une autre se pose sur la case et sonne (sans alternance).
   async fretted(gen, { string, cell }) {
@@ -577,7 +590,7 @@ const TOUR_STEPS = {
     this.dropDot(this.dot);
     this.dot = this.placeDot(k, cell);
     this.sound(k, cell);
-    await this.wait(1400 + READ, gen);
+    await this.wait(1400 + this.read(), gen);
   },
   // La pastille pulse deux fois, comme une surbrillance de la visite : son fond part en onde.
   async dot(gen) {
@@ -587,7 +600,7 @@ const TOUR_STEPS = {
       this.rippleDot(this.dot);
       await this.wait(1300, gen);
     }
-    await this.wait(2600 + READ, gen);
+    await this.wait(2600 + this.read(), gen);
   },
   // La corde : les numéros 1, 2… s'allument devant les cordes, puis la corde surbrille.
   async countStrings(gen, { string }) {
@@ -600,7 +613,7 @@ const TOUR_STEPS = {
       await this.wait(450, gen);
     }
     this.highlight('string', k);
-    await this.wait(2600 + READ, gen);
+    await this.wait(2600 + this.read(), gen);
   },
   // Puis la case : les numéros 1, 2, 3 s'allument au-dessus des cases (ceux des cordes restent).
   async countCells(gen, { cell }) {
@@ -611,7 +624,7 @@ const TOUR_STEPS = {
       await this.wait(380, gen);
     }
     this.highlight('cell', cell);
-    await this.wait(2400 + READ, gen);
+    await this.wait(2400 + this.read(), gen);
   },
   // Seuls restent les numéros de la corde 2 et de la case 3. La corde et la case surbrillent,
   // la pastille se pose à leur croisement et sonne, puis la surbrillance s'efface (pas les
@@ -630,7 +643,7 @@ const TOUR_STEPS = {
     this.sound(k, cell);
     await this.wait(1500, gen);
     await this.fadeOut('overlay', 400, gen);
-    await this.wait(1000 + READ, gen);
+    await this.wait(1000 + this.read(), gen);
   },
   // La pastille glisse jusqu'à une autre position et sonne ; les numéros suivent, sa corde et
   // sa case surbrillent puis s'effacent.
@@ -644,7 +657,7 @@ const TOUR_STEPS = {
     crossing(this, k, cell);
     await this.wait(1600, gen);
     await this.fadeOut('overlay', 400, gen);
-    await this.wait(900 + READ, gen);
+    await this.wait(900 + this.read(), gen);
   },
   // Les numéros précédents s'effacent ; ceux des cases restent affichés pendant que la pastille
   // avance de case en case sur la corde 1 ; chaque case sonne un peu plus haut.
@@ -662,7 +675,7 @@ const TOUR_STEPS = {
       this.sound(k, c);
       await this.wait(330, gen);
     }
-    await this.wait(2600 + READ, gen);
+    await this.wait(2600 + this.read(), gen);
   },
   // Les numéros de corde restent affichés pendant que chaque corde, de la plus grave à la plus
   // aiguë, surbrille et sonne à vide.
@@ -677,7 +690,7 @@ const TOUR_STEPS = {
       this.sound(k, 0);
       await this.wait(850, gen);
     }
-    await this.wait(2400 + READ, gen);
+    await this.wait(2400 + this.read(), gen);
   },
   // Le dessin devient le diagramme du manche, au même cadrage : la tête disparaît, le bois devient
   // uni (frettes et cordes restent à leur place), puis le diagramme s'élargit verticalement.
@@ -713,7 +726,7 @@ const TOUR_STEPS = {
     this.setArtOpacity(0);
     await this.wait(300, gen);
     await this.tween(1300, t => this.layoutDiagram(t), gen);
-    await this.wait(3400 + READ, gen);
+    await this.wait(3400 + this.read(), gen);
   },
   // Dézoom sur l'instrument entier, puis le bouton Suivant (finish).
   async end(gen) {
@@ -743,15 +756,18 @@ const MUTE = new Proxy(function () {}, {
 async function tourDurations(inst, tour) {
   const out = [];
   for (const step of tour) {
-    let ms = 0;
+    let ms = 0,
+      said = null;
     const add = n => ((ms += n), Promise.resolve()),
       timers = {
+        say: c => void (said = c),
+        read: () => readTime(said),
         wait: add,
         tween: add,
         rotate: add,
         moveCamera: (_, n) => add(n),
         fadeOut: (_, n) => add(n),
-        step: (_, __, n) => add(n),
+        step: (_, c, n, read) => ((said = c || said), add(n + (read ? readTime(c) : 0))),
         glideDot: (_, __, ___, n) => add(n),
         fadeDots: () => add(300),
         guard: () => {},
@@ -1132,6 +1148,7 @@ class AnatomyScene {
     return (w / VIEW.width) * z;
   }
   say(caption) {
+    this.said = caption;
     if (!this.caption) return;
     const { title, text } = typeof caption === 'string' ? { text: caption } : caption;
     this.caption.replaceChildren();
@@ -1858,10 +1875,15 @@ class AnatomyScene {
     );
     return outer;
   }
-  async step(gen, caption, ms) {
+  /** Affiche la légende, puis attend ms (et son temps de lecture si read). */
+  async step(gen, caption, ms, read = false) {
     this.guard(gen);
     if (caption) this.say(caption);
-    await this.wait(ms, gen);
+    await this.wait(ms + (read ? readTime(caption) : 0), gen);
+  }
+  /** Temps de lecture de la dernière légende affichée. */
+  read() {
+    return readTime(this.said);
   }
   // ---- visite guidée : le scénario (données) dit quoi montrer, chaque étape sait comment ----
   /**
