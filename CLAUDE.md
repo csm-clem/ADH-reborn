@@ -101,6 +101,8 @@ modification d'`anatomy-engine.js`). Les recettes retirées le 14 déc. 2026 res
 - Toute modification publiable ajoute un fichier `changes/<identifiant>.json` (identifiant inédit).
 - Travail visuel : itérer sur un aperçu sans commit ni CI ; intégrer (tests, recettes, push) une
   seule fois après validation de Clément.
+- Tout visuel suit la charte de Le Compositeur (lien dans `AGENTS.md`), à lire avec l'outil Docs
+  avant le premier aperçu.
 
 ## Branches et CI
 
