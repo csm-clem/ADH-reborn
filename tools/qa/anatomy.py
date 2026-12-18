@@ -100,8 +100,7 @@ with sync_playwright() as p:
             # ×2 : bascule ronde à côté de la pause.
             q.locator('[data-anatomy-speed]').click()
             assert q.locator('[data-anatomy-speed]').get_attribute('aria-pressed') == 'true'
-            # Barre « stories » : un segment par étape, en haut de l'image ; toucher le bord droit
-            # passe à l'étape suivante (segment précédent plein), le bord gauche revient en arrière.
+            # Barre « stories » : un segment par étape, en haut de l'image.
             segs = q.locator('.anatomy-segment').count()
             assert segs >= 10, segs
             bar_top = q.evaluate(
@@ -109,26 +108,53 @@ with sync_playwright() as p:
             )
             assert 0 <= bar_top <= 12, bar_top
             full_segs = """()=>[...document.querySelectorAll('.anatomy-segment i')].filter(i=>i.style.clipPath==='inset(0px 0% 0px 0px)'||i.style.clipPath==='inset(0 0% 0 0)').length"""
+            stage = q.locator('.anatomy-stage').bounding_box()
+            mid_y = stage['y'] + stage['height'] / 2
+            left_x = stage['x'] + stage['width'] * 0.1
+            right_x = stage['x'] + stage['width'] * 0.9
+            center_x = stage['x'] + stage['width'] / 2
+            label = lambda: q.locator('[data-anatomy-action=pause]').get_attribute('aria-label')
+            # Toucher bref sur un bord (décision du 18 déc. 2026) : bord droit = étape suivante
+            # (segment précédent plein), bord gauche = étape précédente.
             before = q.evaluate(full_segs)
-            q.locator('[data-anatomy-tap="1"]').click()
+            q.mouse.click(right_x, mid_y)
             q.wait_for_timeout(300)
             assert q.evaluate(full_segs) == before + 1, (before, q.evaluate(full_segs))
-            q.locator('[data-anatomy-tap="-1"]').click()
+            q.mouse.click(left_x, mid_y)
             q.wait_for_timeout(300)
             assert q.evaluate(full_segs) == before, (before, q.evaluate(full_segs))
-            # Appui tenu sur le bord droit : pause pendant l'appui, reprise au relâcher, sans
-            # changer d'étape (comme des « stories »).
-            box = q.locator('[data-anatomy-tap="1"]').bounding_box()
-            q.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+            # Bouton ×2 allumé : tenir un bord ne fait rien (ni ×2, ni étape).
+            q.mouse.move(right_x, mid_y)
             q.mouse.down()
             q.wait_for_timeout(600)
-            pause_label = q.locator('[data-anatomy-action=pause]').get_attribute('aria-label')
-            assert pause_label == 'Reprendre', pause_label
+            assert 'is-boosted' not in q.locator('.anatomy').get_attribute('class')
             q.mouse.up()
             q.wait_for_timeout(200)
-            pause_label = q.locator('[data-anatomy-action=pause]').get_attribute('aria-label')
-            assert pause_label == 'Mettre en pause', pause_label
-            assert q.evaluate(full_segs) == before, ('appui tenu', before, q.evaluate(full_segs))
+            assert q.evaluate(full_segs) == before, ('bord tenu, ×2 allumé', before)
+            # ×2 éteint : bord tenu = ×2 tant qu'on tient, sans pause ni changement d'étape.
+            q.locator('[data-anatomy-speed]').click()
+            q.mouse.click(left_x, mid_y)
+            q.wait_for_timeout(200)
+            before = q.evaluate(full_segs)
+            q.mouse.move(right_x, mid_y)
+            q.mouse.down()
+            q.wait_for_timeout(500)
+            assert 'is-boosted' in q.locator('.anatomy').get_attribute('class')
+            assert q.locator('.anatomy-boost').is_visible()
+            assert label() == 'Mettre en pause', label()
+            q.mouse.up()
+            q.wait_for_timeout(200)
+            assert 'is-boosted' not in q.locator('.anatomy').get_attribute('class')
+            assert q.evaluate(full_segs) == before, ('bord tenu', before, q.evaluate(full_segs))
+            # Centre : toucher = pause (disque Lecture visible), toucher encore = reprise.
+            q.mouse.click(center_x, mid_y)
+            q.wait_for_timeout(300)
+            assert label() == 'Reprendre', label()
+            assert q.locator('.anatomy-paused').evaluate('e=>getComputedStyle(e).opacity') == '1'
+            q.mouse.click(center_x, mid_y)
+            q.wait_for_timeout(200)
+            assert label() == 'Mettre en pause', label()
+            assert q.evaluate(full_segs) == before, ('centre', before, q.evaluate(full_segs))
             q.locator('[data-anatomy-nav=skip]').click()
         else:
             q.locator('[data-anatomy-nav=skip]').click()
@@ -138,7 +164,7 @@ with sync_playwright() as p:
         )
         q.wait_for_timeout(600)
         assert f'Voilà votre {INSTRUMENTS[inst]}' in q.locator('.anatomy-caption').text_content()
-        assert q.locator('.anatomy-tap').count() == 2, 'touchers aux bords pendant la visite'
+        assert q.locator('.anatomy-paused, .anatomy-boost').count() == 2, 'signaux de la visite'
         # Performance : vue d'ensemble peinte par l'image pré-calculée (canvas), pas par les tracés.
         assert (
             q.evaluate('getComputedStyle(document.querySelector(".anatomy-raster")).visibility')
@@ -188,8 +214,8 @@ with sync_playwright() as p:
             assert not fits(q), (page['id'], fits(q))
             assert q.locator('.anatomy-hl').count() >= 1, page['id']
             assert q.locator('.hl-ripple').count() == 0, 'pas d’onde dans les questions'
-            assert q.locator('.anatomy-tap, .anatomy-progress').count() == 0, (
-                'ni barre ni touchers aux bords en question'
+            assert q.locator('.anatomy-progress, .anatomy-paused, .anatomy-boost').count() == 0, (
+                'ni barre ni gestes sur l’image en question'
             )
             q.locator(f'[data-course-action=answer][data-value="{page["quiz"]["answer"]}"]').click()
             q.wait_for_timeout(300)

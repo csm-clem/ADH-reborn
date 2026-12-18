@@ -424,6 +424,7 @@
    --anatomy-hl-line : traits fins (corde, fil) et pastilles, en aplat ;
    --anatomy-hl-from / -to : arrêts du dégradé ; --anatomy-halo : liseré et texte des pastilles ;
    --anatomy-term : titre de la légende ; --anatomy-stage : fond de scène ;
+   --anatomy-veil : tuile des signaux posés sur l'image (pause, ×2), icône en --anatomy-halo ;
    --anatomy-art-filter : rendu de l'instrument ; --anatomy-chip : fond des pastilles (sinon
    --anatomy-hl-line) ; --anatomy-bar / -bar-track : barre « stories » (rempli / fond). */
 :root {
@@ -436,6 +437,7 @@
   --anatomy-term: #c2410c;
   --anatomy-bar: linear-gradient(90deg, #f8a744, #e94647);
   --anatomy-bar-track: rgba(51, 60, 78, 0.16);
+  --anatomy-veil: rgba(51, 60, 78, 0.72);
   --anatomy-stage: radial-gradient(ellipse at 50% 40%, #fff 0%, #eef2f7 75%);
   --anatomy-art-filter: none;
 }
@@ -450,6 +452,7 @@
   --anatomy-term: #7cc0e0;
   --anatomy-bar: linear-gradient(90deg, #57abcf, #9fd3ec);
   --anatomy-bar-track: rgba(255, 255, 255, 0.22);
+  --anatomy-veil: rgba(10, 14, 22, 0.62);
   --anatomy-stage: radial-gradient(ellipse at 50% 40%, #3a4558 0%, #232c3b 75%);
 }
 /* Noir à liseré blanc : se voit par la clarté sur tous les bois, y compris la basse 4 bleue. */
@@ -461,6 +464,7 @@
   --anatomy-term: #005a9c;
   --anatomy-bar: #111827;
   --anatomy-bar-track: rgba(17, 24, 39, 0.2);
+  --anatomy-veil: #111827;
 }
 :root[data-theme='paper'] {
   --anatomy-hl: #111;
@@ -470,6 +474,7 @@
   --anatomy-term: #222;
   --anatomy-bar: #111;
   --anatomy-bar-track: rgba(0, 0, 0, 0.18);
+  --anatomy-veil: rgba(17, 17, 17, 0.8);
   --anatomy-stage: radial-gradient(ellipse at 50% 40%, #fff 0%, #f0f0f0 75%);
   --anatomy-art-filter: grayscale(1);
 }

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const MODES = ['light', 'dark', 'accessible', 'paper'];
-const KEYS = ['hl', 'hl-line', 'halo', 'term', 'stage', 'art-filter', 'bar', 'bar-track'];
+const KEYS = ['hl', 'hl-line', 'halo', 'term', 'stage', 'art-filter', 'bar', 'bar-track', 'veil'];
 const HEX = /#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi;
 
 /** Variables de tokens.css vues par un mode : blocs :root puis :root[data-theme], dans l'ordre. */
