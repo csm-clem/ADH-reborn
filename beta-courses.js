@@ -125,6 +125,232 @@ function fingersPages(profile) {
 }
 
 /**
+ * Animations 2 « Sept noms pour tout le manche » et 3 « Même nom, autre hauteur » (Niveau 0,
+ * instruments dessinés) : l'animation, puis des questions sur le diagramme du manche (cases 0 à
+ * 5). Préproduction validée par Clément le 18 déc. 2026. Comme pour « Où poser les doigts »,
+ * chaque question a plusieurs exemples : après une erreur, elle revient sur le suivant.
+ */
+function tourPage(profile, notation, tour, title) {
+  const instrument = profile.instrumentId;
+  return {
+    id: `${tour}-tour`,
+    title,
+    text: '',
+    visual: 'anatomy-tour',
+    instrument,
+    anatomy: { instrument, tour, tuning: profile.tuning, notation },
+  };
+}
+// Questions sur le diagramme : mêmes règles que fingersPages (page, example).
+function diagramQuiz(profile, notation) {
+  const instrument = profile.instrumentId,
+    n = profile.tuning.length,
+    base = { instrument, kind: 'diagram', frame: 'start', tuning: profile.tuning, notation },
+    // Corde k (1 = la plus aiguë), case c.
+    midi = (k, c) => profile.tuning[n - k] + c,
+    name = m => noteName(m, notation),
+    full = m => pitchLabel(m, notation),
+    // Note naturelle suivante (ou précédente) d'une note naturelle.
+    step = (m, d) => {
+      let x = m + d;
+      while (!NATURALS.includes(((x % 12) + 12) % 12)) x += d;
+      return x;
+    },
+    // Notes naturelles de a à b compris, en montant.
+    run = (a, b) => {
+      const out = [a];
+      while (out.at(-1) < b) out.push(step(out.at(-1), 1));
+      return out;
+    },
+    page = (id, title, examples) => ({
+      id,
+      title,
+      text: '',
+      visual: 'anatomy',
+      anatomy: { ...base, examples, ...examples[0].show },
+      quiz: choice(examples[0].answer, examples[0].choices),
+    }),
+    example = (dots, answer, choices, good, help, more = {}) => ({
+      answer,
+      choices,
+      show: { dots, good, help, ...more },
+    }),
+    // Positions de cordes 1 à n, cases 0 à 5, qui vérifient test(k, c).
+    spots = test =>
+      Array.from({ length: n }, (_, i) => n - i).flatMap(k =>
+        [0, 1, 2, 3, 4, 5].filter(c => test(k, c)).map(c => [k, c]),
+      ),
+    natural = m => NATURALS.includes(((m % 12) + 12) % 12),
+    pick = (list, count = 3) => list.slice(0, count);
+  return { midi, name, full, step, run, page, example, spots, natural, pick, n };
+}
+/** Animation 2 et ses trois questions : un nom, en comptant les cases depuis la corde à vide. */
+function notesPages(profile, notation) {
+  const Q = diagramQuiz(profile, notation),
+    { midi, name, step, run, page, example, spots, natural, pick, n } = Q,
+    nameChoice = (m, others) => [
+      option(String(m % 12), name(m)),
+      ...others.map(o => option(String(o % 12), name(o))),
+    ];
+  // Q1 : sur la corde grave (à vide naturelle), une note à quelques cases.
+  const low = [n, n - 1, n - 2].find(k => natural(midi(k, 0))) || n,
+    q1 = pick(
+      [5, 3, 1, 4, 2]
+        .filter(c => natural(midi(low, c)))
+        .map(c => {
+          const m = midi(low, c),
+            seq = run(midi(low, 0), m).map(name);
+          return example(
+            [[low, c]],
+            String(m % 12),
+            nameChoice(m, [step(m, -1), step(m, 1)]),
+            `${name(m)} : ${seq.join(', ')}, en remontant la corde ${low}.`,
+            `Partez du ${name(midi(low, 0))} à vide et avancez dans l’ordre : ${seq.slice(0, 3).join(', ')}…`,
+          );
+        }),
+    );
+  // Q2 : deux cases après une corde à vide dont la suivante est à deux cases.
+  const q2 = pick(
+    spots((k, c) => c === 2 && natural(midi(k, 0)) && step(midi(k, 0), 1) === midi(k, 2))
+      .sort((a, b) => (a[0] === n - 1 ? -1 : b[0] === n - 1 ? 1 : 0))
+      .map(([k]) => {
+        const o = midi(k, 0),
+          m = midi(k, 2);
+        return example(
+          [[k, 2]],
+          String(m % 12),
+          nameChoice(m, [step(m, 1), o]),
+          `${name(m)} : la corde ${k} donne ${name(o)}, et deux cases plus loin vient ${name(m)}.`,
+          `La corde ${k} à vide est un ${name(o)}. Après ${name(o)}, deux cases.`,
+        );
+      }),
+  );
+  // Q3 : une seule case après Mi ou Si à vide.
+  const q3 = pick(
+    spots((k, c) => c === 1 && natural(midi(k, 0)) && step(midi(k, 0), 1) === midi(k, 1))
+      .reverse()
+      .map(([k]) => {
+        const o = midi(k, 0),
+          m = midi(k, 1);
+        return example(
+          [[k, 1]],
+          String(m % 12),
+          nameChoice(m, [step(m, 1), o]),
+          `${name(m)} : de ${name(o)} à ${name(m)}, on avance d’une seule case.`,
+          `La corde ${k} à vide est un ${name(o)}. De ${name(o)} à ${name(m)}, on avance d’une seule case.`,
+        );
+      }),
+  );
+  const ask = 'Quel est le nom de cette note ?';
+  return [
+    tourPage(profile, notation, 'notes', 'Sept noms pour tout le manche'),
+    ...[q1, q2, q3].map((ex, i) => ex.length && page(`notes-q${i + 1}`, ask, ex)).filter(Boolean),
+  ];
+}
+/** Animation 3 et ses quatre questions : hauteur, octave, nom complet avec son chiffre. */
+function octavePages(profile, notation) {
+  const Q = diagramQuiz(profile, notation),
+    { midi, full, step, run, page, example, spots, natural, pick, n } = Q,
+    fullChoice = (m, others) => [
+      option(String(m), full(m)),
+      ...others.map(o => option(String(o), full(o))),
+    ];
+  // Q1 : deux pastilles à une octave l'une de l'autre, sur deux cordes.
+  const pairs = [];
+  for (const [a, ca] of spots(() => true))
+    for (const [b, cb] of spots(() => true))
+      if (b < a && midi(b, cb) === midi(a, ca) + 12 && !pairs.some(p => p[0][0] === a))
+        pairs.push([
+          [a, ca],
+          [b, cb],
+        ]);
+  const q1 = pick(
+    pairs.map(([lo, hi], i) => {
+      // Une fois sur deux, la plus aiguë porte le numéro 1.
+      const first = i % 2 ? hi : lo,
+        second = i % 2 ? lo : hi,
+        h = i % 2 ? '1' : '2';
+      return example(
+        [
+          [...first, '1'],
+          [...second, '2'],
+        ],
+        h,
+        [option('1', 'Pastille 1'), option('2', 'Pastille 2')],
+        `La ${h} : c’est ${full(midi(...hi))}, une octave au-dessus de ${full(midi(...lo))}.`,
+        'Écoutez-les l’une après l’autre : la plus haute est la plus aiguë.',
+      );
+    }),
+  );
+  // Q2 : le nom complet d'une corde à vide ; l'aide fait revenir les noms au sillet.
+  const q2 = pick(
+    [n - 1, n - 2, n - 3, 2, 1]
+      .filter((k, i, all) => k >= 1 && k < n && all.indexOf(k) === i)
+      .map(k => {
+        const m = midi(k, 0);
+        return example(
+          [[k, 0]],
+          String(m),
+          fullChoice(m, [m + 12, midi(k - 1, 0)]),
+          `${full(m)}, la note de votre corde ${k}.`,
+          '',
+          { openNames: true },
+        );
+      }),
+  );
+  // Q3 : deux cases après une corde à vide, sans passer par Do.
+  const q3 = pick(
+    spots(
+      (k, c) =>
+        c === 2 &&
+        natural(midi(k, 0)) &&
+        step(midi(k, 0), 1) === midi(k, 2) &&
+        midi(k, 2) % 12 !== 0,
+    )
+      .sort((a, b) => (a[0] === n - 2 ? -1 : b[0] === n - 2 ? 1 : 0))
+      .map(([k]) => {
+        const o = midi(k, 0),
+          m = midi(k, 2);
+        return example(
+          [[k, 2]],
+          String(m),
+          fullChoice(m, [m - 12, m + 12]),
+          `${full(m)} : ${full(o)} à vide, deux cases plus loin.`,
+          `Partez de la corde à vide : ${full(o)}.`,
+        );
+      }),
+  );
+  // Q4 : un Do atteint en montant depuis une corde à vide naturelle : le chiffre augmente.
+  const q4 = pick(
+    spots((k, c) => c > 0 && midi(k, c) % 12 === 0 && natural(midi(k, 0)))
+      .sort((a, b) => (a[0] === n - 1 ? -1 : b[0] === n - 1 ? 1 : 0))
+      .map(([k, c]) => {
+        const m = midi(k, c),
+          seq = run(midi(k, 0), m).slice(0, -1).map(full),
+          C = Q.name(m);
+        return example(
+          [[k, c]],
+          String(m),
+          fullChoice(m, [m - 12, step(m, -1)]),
+          `${full(m)} : le chiffre augmente en passant à ${C}.`,
+          `${seq.join(', ')}… et au ${C}, le chiffre augmente.`,
+        );
+      }),
+  );
+  return [
+    tourPage(profile, notation, 'octave', 'Même nom, autre hauteur'),
+    ...[
+      ['octave-q1', 'Laquelle est la plus aiguë ?', q1],
+      ['octave-q2', 'Quel est son nom complet ?', q2],
+      ['octave-q3', 'Quel est son nom complet ?', q3],
+      ['octave-q4', 'Quel est son nom complet ?', q4],
+    ]
+      .filter(([, , ex]) => ex.length)
+      .map(([id, title, ex]) => page(id, title, ex)),
+  ];
+}
+
+/**
  * Instruments dessinés (anatomy-instruments.js) : visite animée de l'instrument, puis une question
  * par élément (moteur : anatomy-engine.js).
  */
@@ -733,6 +959,21 @@ export function betaCourses(profile, catalog, notation = 'international') {
       listen: [59, 59],
     });
   courses.get('gd-04').pages.unshift(...heightPages);
+  // Instruments dessinés : les animations 2 et 3 remplacent les deux cours (même place).
+  if (drawn) {
+    add(
+      'gd-03',
+      'Sept noms pour tout le manche',
+      'Les notes naturelles et la règle Mi–Fa, Si–Do.',
+      notesPages(profile, notation),
+    );
+    add(
+      'gd-04',
+      'Même nom, autre hauteur',
+      'Hauteur, octave et chiffre d’octave.',
+      octavePages(profile, notation),
+    );
+  }
   return courses;
 }
 

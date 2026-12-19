@@ -32,6 +32,7 @@ import {
   miniatureNeck,
   noteTagSVG,
   layoutNoteTags,
+  NOTE_DOT,
   layoutMiniature,
   bindScrollableNeck,
 } from './neck-view.js';
@@ -1946,7 +1947,7 @@ export class PilotController {
       .forEach(t => (t.style.fontWeight = '750'));
     inner
       .querySelectorAll('.pilot-marker,.echo-dot')
-      .forEach(point => point.setAttribute('r', Math.max(3.8, 8 / scale)));
+      .forEach(point => point.setAttribute('r', Math.max(NOTE_DOT.units, NOTE_DOT.minPx / scale)));
     layoutNoteTags(inner.querySelector('svg'), g);
     viewport.dataset.limit = '0';
     viewport.dataset.scrollStart = viewport.scrollLeft <= 2 ? 'true' : 'false';

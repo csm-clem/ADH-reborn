@@ -130,7 +130,10 @@ export function miniatureNeck(
         }),
       )
     : '';
-  const pointRadius = scrollable || fit ? Math.max(8, 3.8 * (g.visualScale || 1)) : 3.8;
+  const pointRadius =
+    scrollable || fit
+      ? Math.max(NOTE_DOT.minPx, NOTE_DOT.units * (g.visualScale || 1))
+      : NOTE_DOT.units;
   const validPoints = points.filter(
     p => g.visibleFrets.includes(p.fret) && g.visibleStrings.includes(p.string),
   );
@@ -161,6 +164,29 @@ export function miniatureNeck(
     ? `<div class="lesson-neck-frame"><div class="lesson-neck-scroll" role="region" aria-label="Manche défilable horizontalement">${markup}</div></div>`
     : markup;
 }
+/**
+ * Pastille de note et encart de son nom : mesures uniques, pour les jeux comme pour les animations
+ * (anatomy-engine.js). Ne pas les recopier ailleurs : les importer.
+ * Pastille : 3,8 unités d'un manche dont les cordes sont espacées de 12,84 (soit 0,296 × l'écart
+ * entre deux cordes), jamais moins de 8 px à l'écran. Sans texte et sans liseré.
+ */
+export const NOTE_DOT = { units: 3.8, minPx: 8, ratio: 0.296 };
+/**
+ * Rayon à l'écran (px) d'une pastille posée sur un manche dont les cordes sont espacées de gapPx.
+ * C'est la pastille des jeux dès 16 px d'écart ; sur un manche plus serré (dessin réaliste d'une
+ * animation), elle ne dépasse jamais l'écart entre deux cordes.
+ */
+export const noteDotRadius = gapPx =>
+  Math.max(NOTE_DOT.ratio * gapPx, Math.min(NOTE_DOT.minPx, 0.5 * gapPx));
+/**
+ * Encart du nom, à côté de la pastille (px d'écran) : corps de 14 px, réduit si les cordes sont
+ * serrées (0,72 × l'écart, 11 px au moins) ; largeur selon le nombre de caractères ; à `gap` px du
+ * bord de la pastille. Fond --surface à 96 %, texte 650 en --neck-ink (refinement.css).
+ */
+export function noteTagBox(chars, gapPx) {
+  const font = Math.max(11, Math.min(14, gapPx * 0.72));
+  return { font, w: (chars * 0.6 + 0.6) * font, h: font * 1.2, gap: 6, rx: font * 0.3 };
+}
 export function noteTagSVG(p, g, notation = 'international', color = 'var(--neck-ink)') {
   const text = pitchLabel(p.midi, notation),
     left = g.centers[p.fret] - 12,
@@ -176,9 +202,10 @@ export function layoutNoteTags(svg, g) {
     const chars = Number(tag.dataset.length),
       fret = Number(tag.dataset.fret),
       row = g.visibleStrings?.length === 1 ? 28 : Math.abs(g.ys[0] - g.ys[1]),
-      f = Math.min(14 / scale, row * 0.72),
-      w = (chars * 0.6 + 0.6) * f,
-      offset = Math.max(3.8, 8 / scale) + 6 / scale + w / 2,
+      m = noteTagBox(chars, row * scale),
+      f = m.font / scale,
+      w = m.w / scale,
+      offset = Math.max(NOTE_DOT.units, NOTE_DOT.minPx / scale) + m.gap / scale + w / 2,
       left = g.centers[fret] - offset,
       x =
         left - w / 2 < (svg.dataset.lessonLayout === 'true' ? 10 : 1 / scale)

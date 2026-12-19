@@ -737,6 +737,7 @@ const courses = new CourseController({
   },
   home: () => setScreen('home'),
   playSequence,
+  playArrangement,
   icon,
 });
 const bugReports = new BugReportController({

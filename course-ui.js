@@ -14,13 +14,14 @@ import {
 import { esc } from './html.js';
 
 export class CourseController {
-  constructor({ pilot, getState, render, home, playSequence, icon }) {
+  constructor({ pilot, getState, render, home, playSequence, playArrangement, icon }) {
     Object.assign(this, {
       pilot,
       getState,
       renderApp: render,
       home,
       playSequence,
+      playArrangement,
       icon,
     });
     this.active = null;
@@ -390,7 +391,14 @@ export class CourseController {
         id = this.page?.id;
       const key = course + ':' + id;
       mountAnatomy(scene, {
-        playNote: midi => this.playSequence([midi], { step: 1.4 }),
+        // Une note, ou plusieurs ensemble (accord) : playSequence couperait la précédente.
+        playNote: midi =>
+          Array.isArray(midi)
+            ? this.playArrangement?.({
+                step: 1.4,
+                events: midi.map(m => ({ midi: m, start: 0, beats: 1 })),
+              })
+            : this.playSequence([midi], { step: 1.4 }),
         onDone: () => {
           if (this.active !== course || this.toursSeen.has(key)) return;
           this.toursSeen.add(key);

@@ -1994,6 +1994,21 @@
   border: 1px solid var(--line);
   overflow: hidden;
   position: relative;
+  isolation: isolate;
+}
+/* Vignette (charte, §6) sous le dessin : les bords de la scène s'assombrissent un peu. */
+.anatomy-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 75% 85% at 50% 45%,
+    transparent 55%,
+    var(--anatomy-vignette) 100%
+  );
 }
 /* Format large (2,39:1) : la largeur du téléphone suffit, la hauteur reste aux explications. */
 .anatomy-svg {
@@ -2157,7 +2172,17 @@
 }
 .anatomy-dot {
   fill: var(--note-neutral);
+  stroke: none;
+}
+/* Pastille numérotée (doigts) : liseré clair, chiffre dedans. Une pastille de note est celle
+   des jeux : aplat sans liseré, nom à côté dans l'encart (neck.css, refinement.css). */
+.anatomy-note.is-numbered .anatomy-dot {
   stroke: var(--on-note);
+}
+:root[data-theme='accessible'] .anatomy-note:not(.is-numbered) .anatomy-dot {
+  stroke: var(--neck-ink);
+  stroke-width: 1pt;
+  vector-effect: non-scaling-stroke;
 }
 .anatomy-note text {
   fill: var(--on-note);
@@ -2166,6 +2191,63 @@
 .anatomy-note.is-touchable {
   pointer-events: auto;
   cursor: pointer;
+}
+.anatomy-link,
+.anatomy-wave {
+  fill: none;
+  stroke: var(--anatomy-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Encart du nom à côté de la pastille : même dessin que .note-tag des jeux (refinement.css). */
+.anatomy-tag {
+  pointer-events: none;
+}
+.anatomy-tag rect {
+  fill: var(--surface);
+  fill-opacity: 0.96;
+}
+.anatomy-note .anatomy-tag text {
+  fill: var(--neck-ink);
+}
+.anatomy-note .anatomy-digit.is-accent {
+  fill: var(--anatomy-digit);
+  text-decoration: underline;
+}
+/* Roue des notes : le composant .answer-wheel des jeux (answer-wheel.css), posé dans la scène. */
+.anatomy-wheel-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 10px;
+  pointer-events: none;
+}
+.anatomy-wheel-layer .answer-wheel {
+  width: var(--wheel-size);
+  margin: 0;
+}
+.anatomy-wheel-layer .answer-wheel button {
+  cursor: default;
+}
+/* Double bordure de 1 px : un trait à l'encre du mode, doublé d'un trait de la teinte opposée,
+   pour que le cercle et les boutons se lisent sur n'importe quel fond (bois clair ou sombre). */
+.anatomy-wheel-layer .answer-wheel button {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--anatomy-wheel-halo);
+}
+.anatomy-wheel-layer .wheel-orbit {
+  border-color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--anatomy-wheel-halo),
+    inset 0 0 0 1px var(--anatomy-wheel-halo);
+}
+.anatomy-wheel-arrow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 .anatomy-board-nut {
   fill: var(--neck-nut);

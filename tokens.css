@@ -440,6 +440,13 @@
   --anatomy-veil: rgba(51, 60, 78, 0.72);
   --anatomy-stage: radial-gradient(ellipse at 50% 40%, #fff 0%, #eef2f7 75%);
   --anatomy-art-filter: none;
+  /* Cours du manche : liaisons, roue et ondes à l'encre du mode ; chiffre d'octave mis en avant
+     sur une pastille (couleur d'accent, plus un soulignement : la couleur n'est jamais seule). */
+  --anatomy-ink: var(--neck-ink);
+  --anatomy-digit: #c2410c;
+  /* Vignette de la charte, posée sous le dessin : assombrit les bords de la scène. */
+  --anatomy-vignette: rgb(51 60 78 / 7%);
+  --anatomy-wheel-halo: #fff;
 }
 /* Bleu marine de la charte de marque en dégradé (#202980 → #57abcf, 300°), choix de Clément.
    Seul, le marine ne se voit pas sur fond sombre : le liseré blanc le porte. */
@@ -454,6 +461,9 @@
   --anatomy-bar-track: rgba(255, 255, 255, 0.22);
   --anatomy-veil: rgba(10, 14, 22, 0.62);
   --anatomy-stage: radial-gradient(ellipse at 50% 40%, #3a4558 0%, #232c3b 75%);
+  --anatomy-digit: #f8a744;
+  --anatomy-vignette: rgb(0 0 0 / 24%);
+  --anatomy-wheel-halo: #333c4e;
 }
 /* Noir à liseré blanc : se voit par la clarté sur tous les bois, y compris la basse 4 bleue. */
 :root[data-theme='accessible'] {
@@ -465,6 +475,9 @@
   --anatomy-bar: #111827;
   --anatomy-bar-track: rgba(17, 24, 39, 0.2);
   --anatomy-veil: #111827;
+  --anatomy-digit: #9a3412;
+  --anatomy-vignette: transparent;
+  --anatomy-wheel-halo: #fff;
 }
 :root[data-theme='paper'] {
   --anatomy-hl: #111;
@@ -477,6 +490,9 @@
   --anatomy-veil: rgba(17, 17, 17, 0.8);
   --anatomy-stage: radial-gradient(ellipse at 50% 40%, #fff 0%, #f0f0f0 75%);
   --anatomy-art-filter: grayscale(1);
+  --anatomy-digit: #111;
+  --anatomy-vignette: transparent;
+  --anatomy-wheel-halo: #fff;
 }
 
 /* Voile derrière toutes les fenêtres (dialog::backdrop). */

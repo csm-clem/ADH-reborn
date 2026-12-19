@@ -40,4 +40,6 @@ export default {
     [813.24, 181.56, 3.5, 3],
   ],
   parts: { body: 'ia-body', head: 'ia-head', neck: 'ia-fb' },
+  // Boîte de la tête (mécaniques comprises), mesurée sur le dessin : [x0, y0, x1, y1].
+  headBox: [904.7, 141, 1130, 246.1],
 };
