@@ -177,8 +177,9 @@ export class CourseController {
         if (this.active !== course || this.record.index !== index) return;
         this.record.variants ||= {};
         this.record.variants[page.id] = (this.record.variants[page.id] || 0) + 1;
-        // Diagramme du manche : l'aide de la question remplace la consigne générique.
-        this.message = page.anatomy.help || 'Essayez sur ce nouvel exemple.';
+        // Diagramme du manche : l'aide de la question remplace la consigne générique. Celle du
+        // nouvel exemple, qui est à l'écran (pas celle de l'exemple manqué).
+        this.message = this.page?.anatomy?.help || 'Essayez sur ce nouvel exemple.';
         this.save();
         this.renderApp();
       }, 1000);

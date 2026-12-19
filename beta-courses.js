@@ -351,6 +351,192 @@ function octavePages(profile, notation) {
 }
 
 /**
+ * Animation 4 « Les notes du milieu » et ses trois questions : une note altérée nommée en dièse,
+ * puis en bémol, puis une case sans note altérée (Mi–Fa, Si–Do). Préproduction validée par
+ * Clément le 18 déc. 2026 (Q1-Q2 corrigées le 19 déc.) ; positions calculées par accordage.
+ */
+function sharpsPages(profile, notation) {
+  const Q = diagramQuiz(profile, notation),
+    { midi, name, step, page, example, spots, natural, pick, n } = Q,
+    system = typeof notation === 'object' ? notation.system : notation,
+    sharp = m => noteName(m, system, 'sharp'),
+    flat = m => noteName(m, system, 'flat'),
+    named = list => list.map(([value, label]) => option(value, label));
+  // Q1 : une case au-dessus d'une note naturelle, de préférence sur la corde grave.
+  const q1 = pick(
+    spots((k, c) => c > 1 && !natural(midi(k, c)) && natural(midi(k, c - 1)))
+      .sort((a, b) => b[0] - a[0] || b[1] - a[1])
+      .map(([k, c]) => {
+        const m = midi(k, c),
+          below = natural(m - 2) ? m - 3 : m - 2;
+        return example(
+          [[k, c]],
+          'a',
+          named([
+            ['a', sharp(m)],
+            ['b', sharp(below)],
+            ['c', name(m + 1)],
+          ]),
+          `${sharp(m)} : une case au-dessus de ${name(m - 1)}. Son autre nom est ${flat(m)}.`,
+          `${name(m - 1)} est à la case ${c - 1}. Une case au-dessus, on ajoute un ♯.`,
+        );
+      }),
+  );
+  // Q2 : la case 1 d'une corde à vide naturelle suivie, deux cases plus loin, de la suivante.
+  const q2 = pick(
+    spots((k, c) => c === 1 && natural(midi(k, 0)) && step(midi(k, 0), 1) === midi(k, 2))
+      .sort((a, b) => (a[0] === n - 1 ? -1 : b[0] === n - 1 ? 1 : 0))
+      .map(([k]) => {
+        const o = midi(k, 0),
+          m = midi(k, 1);
+        return example(
+          [[k, 1]],
+          'a',
+          named([
+            ['a', flat(m)],
+            ['b', name(m + 1)],
+            ['c', name(o)],
+          ]),
+          `${flat(m)} : une case au-dessous de ${name(m + 1)}. Son autre nom est ${sharp(m)}.`,
+          `Votre corde ${k} donne ${name(o)}, et ${name(m + 1)} est deux cases plus loin. Cette case est juste avant ${name(m + 1)}.`,
+        );
+      }),
+  );
+  // Q3 : une seule case après Mi ou Si à vide : pas de note altérée entre les deux.
+  const q3 = pick(
+    spots((k, c) => c === 1 && natural(midi(k, 0)) && natural(midi(k, 1)))
+      // Si–Do d'abord (corde 2 en standard), puis Mi–Fa.
+      .sort((a, b) => (midi(b[0], 0) % 12 === 11) - (midi(a[0], 0) % 12 === 11) || a[0] - b[0])
+      .map(([k]) => {
+        const o = midi(k, 0),
+          m = midi(k, 1);
+        return example(
+          [[k, 1]],
+          'a',
+          named([
+            ['a', name(m)],
+            ['b', sharp(m + 1)],
+            ['c', name(o)],
+          ]),
+          `${name(m)} : entre ${name(o)} et ${name(m)}, pas de note altérée.`,
+          `Votre corde ${k} donne ${name(o)}. Entre ${name(o)} et ${name(m)}, pas de case vide.`,
+        );
+      }),
+  );
+  const ask = 'Quel est le nom de cette note ?';
+  return [
+    tourPage(profile, notation, 'sharps', 'Les notes du milieu'),
+    ...[q1, q2, q3].map((ex, i) => ex.length && page(`sharps-q${i + 1}`, ask, ex)).filter(Boolean),
+  ];
+}
+/**
+ * Animation 5 « Même son, autre corde » et ses quatre questions : la case de la corde voisine
+ * (5 en général, l'exception de l'accordage sinon), puis la position nommée par la consigne.
+ * Même validation que l'animation 4 ; positions calculées par accordage.
+ */
+function unisonPages(profile, notation) {
+  const Q = diagramQuiz(profile, notation),
+    { midi, full, page, example, pick, n } = Q,
+    // Paires de cordes voisines : corde k (plus grave), corde k - 1, écart en cases.
+    pairs = Array.from({ length: n - 1 }, (_, i) => n - i).map(k => [
+      k,
+      midi(k - 1, 0) - midi(k, 0),
+    ]),
+    usual = pairs.filter(([, d]) => d === 5),
+    other = pairs.filter(([, d]) => d !== 5 && d > 0 && d <= 5),
+    at = c => (c ? `Case ${c}` : 'À vide'),
+    cases = d => [d, d === 5 ? 4 : 5, d === 3 ? 4 : 3].map(c => option(`c${c}`, at(c))),
+    withTitle = (ex, title, text = '') => ({ ...ex, show: { ...ex.show, title, text } });
+  // Q1 : la case 5 d'une corde donne la corde voisine à vide.
+  const q1 = pick(
+    usual.map(([k, d]) =>
+      example(
+        [[k, d]],
+        'a',
+        [
+          option('a', `Corde ${k - 1} à vide`),
+          option('b', k > 2 ? `Corde ${k - 2} à vide` : `Corde ${k} à vide`),
+          option('c', `Corde ${k - 1} · case 1`),
+        ],
+        `Corde ${k - 1} à vide : la case ${d} rejoint la corde voisine.`,
+        `Case ${d} : regardez la corde juste en dessous, à vide.`,
+      ),
+    ),
+  );
+  // Q2 : une corde à vide ; même son sur la corde voisine plus grave.
+  const q2 = pick(
+    usual
+      .slice()
+      // La corde avant-dernière d'abord (corde 4 à vide, sur la corde 5, en standard).
+      .sort((a, b) => (b[0] === n - 1) - (a[0] === n - 1))
+      .map(([k, d]) =>
+        withTitle(
+          example(
+            [[k - 1, 0]],
+            `c${d}`,
+            cases(d),
+            `Case ${d}, comme d’habitude.`,
+            `D’une corde à la suivante, c’est la case ${d}.`,
+          ),
+          `Où trouver le même son sur la corde ${k} ?`,
+        ),
+      ),
+  );
+  // Q3 : l'exception de l'accordage (Sol–Si en standard), s'il y en a une.
+  const q3 = pick(
+    other.map(([k, d]) =>
+      withTitle(
+        example(
+          [[k - 1, 0]],
+          `c${d}`,
+          cases(d),
+          `Case ${d} : l’exception entre ${Q.name(midi(k, 0))} et ${Q.name(midi(k - 1, 0))}.`,
+          `Entre votre corde de ${Q.name(midi(k, 0))} et celle de ${Q.name(midi(k - 1, 0))}, c’est la case ${d}.`,
+        ),
+        `Où trouver le même son sur la corde ${k} ?`,
+      ),
+    ),
+  );
+  // Q4 : deux positions du même son ; la consigne nomme la corde à jouer.
+  const [k4, d4] = other[0] || usual.at(-1) || [2, 5],
+    m4 = midi(k4 - 1, 0),
+    high = `Corde ${k4 - 1} à vide`,
+    low = `Corde ${k4} · case ${d4}`,
+    q4 = [
+      [k4 - 1, high],
+      [k4, low],
+    ].map(([named, label]) =>
+      withTitle(
+        example(
+          [
+            [k4 - 1, 0],
+            [k4, d4],
+          ],
+          label === high ? 'a' : 'b',
+          [option('a', high), option('b', low)],
+          `${label} : la consigne nomme la corde ${named}.`,
+          'Quand la consigne nomme une corde, on joue sur celle-là.',
+        ),
+        'Quelle position jouer ?',
+        `Consigne : « Retrouvez ${full(m4)} sur la corde ${named} »`,
+      ),
+    );
+  const pages = [
+    ['unison-q1', 'Quelle autre position donne le même son ?', q1],
+    ['unison-q2', '', q2],
+    ['unison-q3', '', q3],
+    ['unison-q4', '', q4],
+  ]
+    .filter(([, , ex]) => ex.length)
+    .map(([id, title, ex]) => {
+      const p = page(id, ex[0].show.title || title, ex);
+      p.text = ex[0].show.text || '';
+      return p;
+    });
+  return [tourPage(profile, notation, 'unison', 'Même son, autre corde'), ...pages];
+}
+
+/**
  * Instruments dessinés (anatomy-instruments.js) : visite animée de l'instrument, puis une question
  * par élément (moteur : anatomy-engine.js).
  */
@@ -973,6 +1159,19 @@ export function betaCourses(profile, catalog, notation = 'international') {
       'Hauteur, octave et chiffre d’octave.',
       octavePages(profile, notation),
     );
+    // WIP aperçu (non commité) : animations 4 et 5 (niveau 1 ; place définitive à l'intégration).
+    add(
+      'alt-04',
+      'Les notes du milieu',
+      'Dièse, bémol, notes altérées.',
+      sharpsPages(profile, notation),
+    );
+    add(
+      'alt-05',
+      'Même son, autre corde',
+      'Deux positions, un même son.',
+      unisonPages(profile, notation),
+    );
   }
   return courses;
 }
@@ -1029,6 +1228,9 @@ export function coursePage(course, record) {
   if (p.anatomy?.examples) {
     const ex = p.anatomy.examples[variant % p.anatomy.examples.length];
     Object.assign(p.anatomy, ex.show);
+    // Exemple qui change le titre ou la consigne de la question (animation 5).
+    if (ex.show.title) p.title = ex.show.title;
+    if (ex.show.text != null) p.text = ex.show.text;
     p.quiz.answer = ex.answer;
     p.quiz.choices = structuredClone(ex.choices);
   }
