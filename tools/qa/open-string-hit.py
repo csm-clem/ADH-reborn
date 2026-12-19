@@ -76,7 +76,7 @@ with sync_playwright() as p:
         q.wait_for_timeout(900)
         check(q, f'exercice {w}×{hh}', '#pilot-neck', 'data-pilot')
         # Leçon d'entrée de la corde 6, question « Corde 6 · à vide » (neck-view.js). Le cours gd-02
-        # est devenu l'animation « Où poser les doigts », sans manche à toucher.
+        # est devenu l'animation « Situer une note », sans manche à toucher.
         open_lesson(q)
         # Paysage court : le manche de la leçon défile ; on amène la corde 6 à l'écran.
         q.locator(

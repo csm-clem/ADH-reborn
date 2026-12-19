@@ -68,7 +68,7 @@ export const DEFAULT_TOUR = [
   { show: 'end' },
 ];
 /**
- * Animation « Où poser les doigts » (Niveau 0, après « Votre instrument ») : note à vide, note
+ * Animation « Situer une note » (Niveau 0, après « Votre instrument ») : note à vide, note
  * frettée, pastille, position, aigu et grave, puis le dessin devient le diagramme du manche.
  * Scénario validé par Clément le 17 déc. 2026 (doc « Protocole d'animation pédagogique… »).
  * Cordes : 'lowest' = la plus grave ; un nombre au-delà du nombre de cordes est ramené dedans.
@@ -201,13 +201,13 @@ export function prepareInstrument(data) {
       },
       end: { text: `Voilà votre ${short}. À vous de repérer ces éléments !` },
       missing: { text: `Le dessin de la ${short} n’a pas pu être chargé.` },
-      // « Où poser les doigts » : une phrase par étape, le mot nouveau entre ** (en couleur).
+      // « Situer une note » : une phrase par étape, le mot nouveau entre ** (en couleur).
       fingers: {
         resume: `Voici votre ${short}, telle que vous la voyez en la prenant en mains.`,
         openString: 'On l’a vu : une corde jouée sans appuyer fait sonner une **note à vide**.',
         fretted:
           'Appuyer avec un doigt dans une case : la même corde donne une autre note. C’est une **note frettée**.',
-        dot: 'Ce rond montre où poser le doigt : dans ce jeu c’est une **pastille**. Placer un doigt dans la case, tout près de la frette, du côté du corps.',
+        dot: 'Ce rond marque la note sur le manche : dans ce jeu, c’est une **pastille**.',
         countStrings:
           'Pour situer une note, deux repères suffisent.\nD’abord la corde : 1, 2, on compte depuis le haut.',
         countCells: 'Puis la case : 1, 2, 3, on compte depuis le sillet.',
@@ -318,7 +318,7 @@ export function anatomyMarkup(page) {
     tourName = a.tour && inst.tours[a.tour] ? a.tour : 'instrument',
     label = tour
       ? tourName === 'fingers'
-        ? `Animation : où poser les doigts sur le manche de la ${inst.short}.`
+        ? `Animation : situer une note sur le manche de la ${inst.short}.`
         : `Animation : la ${inst.short}, puis chacune de ses parties en surbrillance.`
       : t.kind === 'diagram'
         ? 'Le diagramme du manche, avec des pastilles.'
@@ -553,7 +553,7 @@ const TOUR_STEPS = {
     this.cellChip(this.inst.twelve);
     await this.step(gen, this.inst.captions.twelve, 3600, true);
   },
-  // ---- « Où poser les doigts » (FINGERS_TOUR) ----
+  // ---- « Situer une note » (FINGERS_TOUR) ----
   // L'instrument entier : il apparaît en fondu (1,2 s) pendant un zoom lent et continu, parti de
   // loin, qui s'achève sur le cadrage où la visite l'a laissé (tête à gauche, corde 1 en haut).
   // On le voit en entier du début à la fin.
@@ -1222,7 +1222,7 @@ class AnatomyScene {
       g.style.opacity = '';
     });
   }
-  // ---- pastilles de note, son et diagramme du manche (« Où poser les doigts ») ----
+  // ---- pastilles de note, son et diagramme du manche (« Situer une note ») ----
   stringOf(v) {
     return stringOf(this.inst, v);
   }

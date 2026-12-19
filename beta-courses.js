@@ -18,7 +18,7 @@ const ELEMENTS = [
   option('nut', 'Sillet'),
 ];
 /**
- * « Où poser les doigts » (Niveau 0, instruments dessinés) : animation sur le dessin, qui finit en
+ * « Situer une note » (Niveau 0, instruments dessinés) : animation sur le dessin, qui finit en
  * diagramme du manche, puis quatre questions sur ce diagramme. Scénario validé par Clément le
  * 17 déc. 2026. Après une erreur, la question revient sur l'exemple suivant (examples).
  */
@@ -111,7 +111,7 @@ function fingersPages(profile) {
   return [
     {
       id: 'fingers-tour',
-      title: 'Où poser les doigts',
+      title: 'Situer une note',
       text: '',
       visual: 'anatomy-tour',
       instrument,
@@ -283,7 +283,7 @@ export function betaCourses(profile, catalog, notation = 'international') {
   if (drawn)
     add(
       'gd-02',
-      'Où poser les doigts',
+      'Situer une note',
       'Note à vide, note frettée, position de note, aigu et grave, diagramme du manche.',
       fingersPages(profile),
     );
