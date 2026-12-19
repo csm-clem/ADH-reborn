@@ -276,7 +276,7 @@ test('Questions : la consigne ne change pas d’un exemple à l’autre, et un n
   }
 });
 
-test('« Où poser les doigts » (gd-02) : chaque étape a sa légende, quatre questions avec aide et exemples', () => {
+test('« Situer une note » (gd-02) : chaque étape a sa légende, quatre questions avec aide et exemples', () => {
   for (const { id } of INSTRUMENTS) {
     const profile = makeProfile(id),
       course = betaCourses(profile, betaCatalog(profile)).get('gd-02'),

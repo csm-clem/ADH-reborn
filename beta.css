@@ -2144,7 +2144,7 @@
     transition: none;
   }
 }
-/* Légende en une phrase : le mot nouveau en couleur dans la phrase (« Où poser les doigts »). */
+/* Légende en une phrase : le mot nouveau en couleur dans la phrase (« Situer une note »). */
 .anatomy-word {
   font-weight: 800;
   color: var(--anatomy-term);

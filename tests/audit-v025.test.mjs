@@ -129,7 +129,7 @@ test('Wrong course answers produce another figure and retain a valid reachable t
       return '';
     },
   });
-  // gd-02 est devenu l'animation « Où poser les doigts » : première question sans animation.
+  // gd-02 est devenu l'animation « Situer une note » : première question sans animation.
   const [id, index] = [...betaCourses(bass5, betaCatalog(bass5)).entries()]
     .map(([key, co]) => [key, co.pages.findIndex(p => p.quiz?.choices && !p.anatomy)])
     .find(([, i]) => i >= 0);
