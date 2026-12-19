@@ -235,7 +235,7 @@ const rows = [
   ],
   [
     'perfect-chromatic',
-    'Le grand bain de toutes les notes',
+    'Le grand bain chromatique',
     4,
     'landmarks',
     'Réussir à 100 % un exercice final de toutes les notes, et chacune de ses positions.',
